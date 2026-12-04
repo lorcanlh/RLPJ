@@ -1,0 +1,135 @@
+{
+  "headless": {
+    "SDL_VIDEODRIVER": "dummy",
+    "MPLBACKEND": "Agg"
+  },
+  "videos": {
+    "demo_ddqn_iqn": {
+      "video": "/data/home/linnhaooliu/RLPJ/pj/results/videos/demo_ddqn_iqn.mp4",
+      "keyframes_pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_ddqn_iqn_keyframes.pdf",
+      "keyframe_pngs": [
+        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_ddqn_iqn_frame_00.png",
+        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_ddqn_iqn_frame_10.png",
+        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_ddqn_iqn_frame_20.png",
+        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_ddqn_iqn_frame_30.png"
+      ],
+      "poster_png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_ddqn_iqn_frame_00.png",
+      "frames": 40,
+      "fps": 5,
+      "key_steps": [
+        0,
+        10,
+        20,
+        30
+      ],
+      "episode_seed": 20099,
+      "eval_env": "Nominal",
+      "panels": [
+        "Double DQN",
+        "IQN alpha=1.0"
+      ]
+    },
+    "demo_alpha_control": {
+      "video": "/data/home/linnhaooliu/RLPJ/pj/results/videos/demo_alpha_control.mp4",
+      "keyframes_pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_alpha_control_keyframes.pdf",
+      "keyframe_pngs": [
+        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_alpha_control_frame_00.png",
+        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_alpha_control_frame_10.png",
+        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_alpha_control_frame_20.png",
+        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_alpha_control_frame_30.png"
+      ],
+      "poster_png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_alpha_control_frame_00.png",
+      "frames": 40,
+      "fps": 5,
+      "key_steps": [
+        0,
+        10,
+        20,
+        30
+      ],
+      "episode_seed": 20099,
+      "eval_env": "Nominal-Stoch",
+      "panels": [
+        "IQN alpha=1.0",
+        "IQN alpha=0.1"
+      ]
+    },
+    "demo_shield": {
+      "video": "/data/home/linnhaooliu/RLPJ/pj/results/videos/demo_shield.mp4",
+      "keyframes_pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_shield_keyframes.pdf",
+      "keyframe_pngs": [
+        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_shield_frame_00.png",
+        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_shield_frame_10.png",
+        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_shield_frame_20.png",
+        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_shield_frame_30.png"
+      ],
+      "poster_png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_shield_frame_00.png",
+      "frames": 40,
+      "fps": 5,
+      "key_steps": [
+        0,
+        10,
+        20,
+        30
+      ],
+      "episode_seed": 20035,
+      "eval_env": "Dense",
+      "panels": [
+        "No shield",
+        "Test-only shield",
+        "Train+Test shield"
+      ]
+    }
+  },
+  "video_count": 3,
+  "attention_diagnostic": {
+    "checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T7-attn_seed0/ckpt_030000.pt",
+    "max_q_difference_after_neighbor_permutation": 9.5367431640625e-07,
+    "attention_shape": [
+      2,
+      8
+    ],
+    "observation_seed": 20000
+  },
+  "available_groups": [
+    "T1-norm",
+    "T2-base",
+    "T2-sweep-clc0",
+    "T2-sweep-crash1",
+    "T2-sweep-crash5",
+    "T3-iqn",
+    "T3-stoch-ddqn",
+    "T3-stoch-iqn",
+    "T4-align",
+    "T5-dr",
+    "T6-shield",
+    "T7-attn"
+  ],
+  "animation_frames": {
+    "demo_ddqn_iqn": {
+      "frame_dir": "report/figs/anim/ddqniqn",
+      "frame_prefix": "anim/ddqniqn/frame_",
+      "frame_count": 40,
+      "decoded_frames": 40,
+      "held_frames": 0,
+      "fps": 5
+    },
+    "demo_alpha_control": {
+      "frame_dir": "report/figs/anim/alphacontrol",
+      "frame_prefix": "anim/alphacontrol/frame_",
+      "frame_count": 40,
+      "decoded_frames": 40,
+      "held_frames": 0,
+      "fps": 5
+    },
+    "demo_shield": {
+      "frame_dir": "report/figs/anim/shield",
+      "frame_prefix": "anim/shield/frame_",
+      "frame_count": 40,
+      "decoded_frames": 40,
+      "held_frames": 0,
+      "fps": 5
+    }
+  },
+  "animation_frame_count": 3
+}

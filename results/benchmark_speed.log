@@ -1,0 +1,10 @@
+{"workers": 1, "seconds": 60.127166509628296, "env_steps": 357, "steps_per_second": 5.93741599220101, "steps_per_worker_per_second": 5.93741599220101, "phase": "worker_grid"}
+{"workers": 2, "seconds": 60.14683768339455, "env_steps": 706, "steps_per_second": 11.737940466900287, "steps_per_worker_per_second": 5.868970233450144, "phase": "worker_grid"}
+{"workers": 4, "seconds": 60.13142108358443, "env_steps": 1380, "steps_per_second": 22.949732022493862, "steps_per_worker_per_second": 5.7374330056234655, "phase": "worker_grid"}
+{"workers": 8, "seconds": 60.16113627329469, "env_steps": 2696, "steps_per_second": 44.812983381046024, "steps_per_worker_per_second": 5.601622922630753, "phase": "worker_grid"}
+{"workers": 12, "seconds": 60.13254409097135, "env_steps": 3924, "steps_per_second": 65.25584538820755, "steps_per_worker_per_second": 5.4379871156839625, "phase": "worker_grid"}
+{"workers": 16, "seconds": 60.199382077902555, "env_steps": 4192, "steps_per_second": 69.63526626527884, "steps_per_worker_per_second": 4.352204141579928, "phase": "worker_grid"}
+{"workers": 24, "seconds": 60.2152562495321, "env_steps": 5208, "steps_per_second": 86.48970915971927, "steps_per_worker_per_second": 3.6037378816549697, "phase": "worker_grid"}
+{"workers": 30, "seconds": 60.02316929399967, "env_steps": 6390, "steps_per_second": 106.45889037783262, "steps_per_worker_per_second": 3.5486296792610874, "phase": "worker_grid"}
+{"workers": 30, "seconds": 116.80232030339539, "env_steps": 12480, "steps_per_second": 106.84719248370284, "steps_per_worker_per_second": 3.561573082790095, "phase": "chosen_worker_validation"}
+{"parallel_envs": 30, "max_concurrent_runs": 3, "benchmark_seconds": 600.5715803280473, "grid_seconds_per_setting": 60.0, "worker_grid": [1, 2, 4, 8, 12, 16, 24, 30], "chosen_grid_steps_per_second": 106.45889037783262, "chosen_validation_steps_per_second": 106.84719248370284, "cpu_count_logical": 96, "selection_rule": "maximum measured absolute env steps/s among counts dividing total_timesteps=30000", "versions": {"python": "3.11.6", "numpy": "2.4.6"}}

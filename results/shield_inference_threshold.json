@@ -1,0 +1,33 @@
+{
+  "group": "T6-shield",
+  "train_seed": 0,
+  "eval_env": "Dense",
+  "episodes_per_rule": 40,
+  "summary": [
+    {
+      "rule": "fixed",
+      "crash_pct": 97.5,
+      "speed_ms": 27.04,
+      "danger_pct": 29.41,
+      "trigger_pct": 52.26,
+      "length": 10.55
+    },
+    {
+      "rule": "speed-aware",
+      "crash_pct": 70.0,
+      "speed_ms": 25.41,
+      "danger_pct": 24.4,
+      "trigger_pct": 62.37,
+      "length": 19.3
+    }
+  ],
+  "fixed_crash_pct": 97.5,
+  "speed_aware_crash_pct": 70.0,
+  "difference_pp": -27.5,
+  "caveats": [
+    "实验只替换推理期安全掩码阈值，权重完全来自已训练的 T6-shield（train_test），没有重新训练。",
+    "因此不能判定『用速度相关阈值重新训练后 Train+Test 反常是否消失』；重新训练该组 1 个种子约需 46 分钟，3 种子不在本项目剩余预算内。",
+    "若两种阈值下反常仍在，说明固定阈值本身不是充分解释；若消失，也只提示阈值可能是主因，仍需重训确认。",
+    "单种子、40 个固定测试回合，属探索性对照，不纳入正式的配对 Bootstrap 结论。"
+  ]
+}

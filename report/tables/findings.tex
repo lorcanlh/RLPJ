@@ -1,0 +1,10 @@
+\paragraph{$H_1$：配置校准。}
+在 Nominal 车流中，$K=5/8/10$ 的最近前车漏检率分别为 \PJeZeroKFiveNominal{}\%、\PJeZeroKEightNominal{}\%、\PJeZeroKTenNominal{}\%。默认归一化奖励在 collision\_reward 从 $-1$ 调至 $-5$ 时，速度与车道奖励的动态范围由 \PJeOneRangeMinusOne{}\ 压缩至 \PJeOneRangeMinusFive{}；解耦奖励保持固定尺度。
+\paragraph{$H_2$：风险敏感调控与随机性边界。}
+Nominal 上 IQN 的碰撞率与平均速度分别为 \PJiqnCrash{}\%、\PJiqnSpeed{}\ m/s；同奖励 Double DQN 为 \PJddqnCrash{}\%、\PJddqnSpeed{}\ m/s。将 $\alpha_{\rm eval}$ 从 $1.0$ 调至 $0.25$ 的碰撞率配对差值为 \PJalphaCrashDiff{}\ 个百分点，95\% Bootstrap CI 为 [\PJalphaCrashCILow{}, \PJalphaCrashCIHigh{}]，该区间\PJalphaNominalCIStatus{}；速度配对差值为 \PJalphaSpeedDiff{}\ m/s。
+在随机急刹车流中，同一 $\alpha$ 调整的碰撞率配对差值为 \PJstochAlphaCrashDiff{}\ 个百分点，CI 为 [\PJstochAlphaCrashCILow{}, \PJstochAlphaCrashCIHigh{}]，该区间\PJalphaStochCIStatus{}。
+标准车流中已观察到统计上可分辨的 $\alpha$ 调控；随机急刹对照用于检验该效应是否具有更强的左尾敏感性。
+\paragraph{$H_3$：护栏、域随机化与表示。}
+Dense 环境中 Test-Only Shield 相对无护栏的碰撞率配对差值为 \PJshieldTestNoCrashDiff{}\ 个百分点；Train+Test Shield 相对 Test-Only 的碰撞率差值为 \PJshieldTrainTestCrashDiff{}\ 个百分点、速度差值为 \PJshieldTrainTestSpeedDiff{}\ m/s。Ultra-Dense OOD 上混合密度训练与 Nominal 训练的碰撞率分别为 \PJoodDrCrash{}\%、\PJoodNominalCrash{}\%。Dense 上 Ego-Attention 与展平 MLP 的碰撞率分别为 \PJattnDenseCrash{}\%、\PJmlpDenseCrash{}\%；排列扰动后的最大 Q 差异为 \PJattentionMaxDiff{}，用于核验排列不变实现，而非作为性能提升证据。
+\paragraph{边界说明。}
+启发式动作掩码仅读取 $K$ 槽位局部观测，不是形式化验证 Shield；静态 CVaR 在多步 MDP 中存在时间不一致性；本报告只对数据表中实际完成的训练组作结论，未运行或缺失的配置以“--”表示。

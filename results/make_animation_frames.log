@@ -1,0 +1,4 @@
+demo_ddqn_iqn decoded 40 padded 0
+demo_alpha_control decoded 40 padded 0
+demo_shield decoded 40 padded 0
+{"animations": 3, "frames_each": 40}

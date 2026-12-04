@@ -1,0 +1,97 @@
+{
+  "all_pass": true,
+  "course_human_compliance_complete": true,
+  "user_pause": "确认全部采用",
+  "checks": {
+    "unit_tests": {
+      "pass": true,
+      "detail": "9 passed in 4.16s"
+    },
+    "locked_dependencies": {
+      "pass": true,
+      "detail": null
+    },
+    "source_audit": {
+      "pass": true,
+      "detail": null
+    },
+    "ten_minute_benchmark": {
+      "pass": true,
+      "detail": null
+    },
+    "e0_calibration": {
+      "pass": true,
+      "detail": null
+    },
+    "training_runs": {
+      "pass": true,
+      "detail": null
+    },
+    "fixed_test_evaluation": {
+      "pass": true,
+      "detail": null
+    },
+    "paired_bootstrap": {
+      "pass": true,
+      "detail": null
+    },
+    "summary_and_ci": {
+      "pass": true,
+      "detail": null
+    },
+    "vector_figures": {
+      "pass": true,
+      "detail": null
+    },
+    "demo_videos": {
+      "pass": true,
+      "detail": null
+    },
+    "beamer_animation_frames": {
+      "pass": true,
+      "detail": {
+        "sequences": 3
+      }
+    },
+    "beamer_animation_markup": {
+      "pass": true,
+      "detail": null
+    },
+    "slides_page_review": {
+      "pass": true,
+      "detail": null
+    },
+    "slides_content_depth": {
+      "pass": true,
+      "detail": null
+    },
+    "course_human_compliance": {
+      "pass": true,
+      "detail": {
+        "names": [
+          "刘林昊",
+          "郭宇翔"
+        ],
+        "source_placeholders": false,
+        "pdf_placeholders": false
+      }
+    },
+    "tex_compile_and_visual": {
+      "pass": true,
+      "detail": null
+    },
+    "data_driven_report_numbers": {
+      "pass": true,
+      "detail": null
+    },
+    "readme": {
+      "pass": true,
+      "detail": null
+    },
+    "tuning_notes": {
+      "pass": true,
+      "detail": null
+    }
+  },
+  "manual_items": []
+}

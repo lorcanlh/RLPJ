@@ -1,0 +1,1 @@
+{"runs": 15, "ok": 15, "failed": 0, "parallel": 10, "num_envs": 8, "total_timesteps": 30000, "manifest": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoint_manifest.json"}

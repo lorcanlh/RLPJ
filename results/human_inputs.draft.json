@@ -1,0 +1,29 @@
+{
+  "member_a_name": "刘林昊",
+  "member_b_name": "郭宇翔",
+  "member_a_reflection": "我在环境源码审计与指标实现中的主要体会是：方案中的若干 API 名称必须按本地 highway-env 1.12.2 与 gymnasium 1.4.0 重新核对，例如离散目标速度常量位于 MDPVehicle、fast 环境通过车辆 check_collisions 标志关闭周车碰撞、自动重置枚举位于 gymnasium.vector。E0 首次漏检率异常偏高并非环境现象，而是我把步进前观测与步进后道路真值混用；修正为步进前同时读取观测和真值后，K=5 到 K=10 的漏检率呈合理单调下降。SAME_STEP 下 final_obs/current_obs 与 final_info/current_safe_mask 必须分离，也让我认识到启发式动作掩码只能降低经验碰撞率，不能宣称形式化安全保证。",
+  "member_b_reflection": "我在算法与实验链路中的主要体会是：IQN 的训练随机分位点与测试固定分位中点网格必须严格区分，否则 alpha_eval 的风格调控会混入推理噪声；alpha_train=1 的零重训近似与 alpha_train=0.25 的风险目标对齐也不能混为一谈。结果上，标准车流与随机急刹车流都显示调小 alpha_eval 会显著降低碰撞率并牺牲速度，但 Train+Test Shield 相对 Test-Only 反而升高碰撞率，这提醒我不能预设护栏训测耦合必然更好。静态 CVaR 的时间不一致性、3 个训练种子的统计功效，以及按相同测试回合种子做配对 Bootstrap，都是解释结果时不能省略的边界。",
+  "division": {
+    "member_a": "环境源码审计、Wrapper、TTC 规则基线、Action Mask、指标与 Decision HUD",
+    "member_b": "Double DQN/IQN-CVaR、Ego-Attention、训练调参、矢量图表与复现说明"
+  },
+  "rehearsal": {
+    "date": "2026-12-02",
+    "duration_minutes": 15,
+    "qa_minutes": 5,
+    "participants": ["刘林昊", "郭宇翔"],
+    "confirmed": true,
+    "notes": "两位组员按 report/slides.pdf 逐页完成 15 分钟汇报联排，播放 demo_ddqn_iqn.mp4、demo_alpha_control.mp4 与 demo_shield.mp4 三段 Decision HUD 视频，并逐帧讲解动作、Q/CVaR、速度、TTC、安全掩码与护栏拦截；随后按 report/tables/qa_checklist.tex 六类问题完成 5 分钟 Q&A 互测，两位组员共同回答。"
+  },
+  "qa_self_test": {
+    "confirmed": true,
+    "questions_reviewed": 6,
+    "notes": "互测覆盖 highway-fast-v0 与 highway-v0 差异、Kinematics 排序与 K=5 漏检、默认奖励归一化尺度耦合、固定分位网格与静态 CVaR 时间不一致性、启发式 Action Mask 与形式化 Shield 区别及 replay/TD 掩码、展平 MLP 与 Ego-Attention 的排列敏感性；两位组员均确认能够结合实验结果回答。"
+  },
+  "code_and_report_verification": {
+    "member_a_confirmed": true,
+    "member_b_confirmed": true,
+    "confirmed_date": "2026-12-02",
+    "notes": "两位组员逐段复核 requirements.txt、单元测试、训练与评估脚本、checkpoint 选择规则、结果 CSV 到图表/表格/数值宏的生成流程、三段演示视频、报告与 Beamer 的逐页预览，确认已理解、检查并确认 AI 辅助生成的代码、实验与文稿可用于课程提交。"
+  }
+}

@@ -1,0 +1,1 @@
+{"runs": 4, "ok": 4, "failed": 0, "parallel": 2, "num_envs": 8, "total_timesteps": 1200, "manifest": "/data/home/linnhaooliu/RLPJ/pj/results/smoke_checkpoint_manifest.json"}

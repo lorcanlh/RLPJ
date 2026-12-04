@@ -1,0 +1,9 @@
+{
+  "checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T7-attn_seed0/ckpt_030000.pt",
+  "max_q_difference_after_neighbor_permutation": 9.5367431640625e-07,
+  "attention_shape": [
+    2,
+    8
+  ],
+  "observation_seed": 20000
+}

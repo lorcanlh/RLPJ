@@ -1,0 +1,34 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+.DS_Store
+*.swp
+*~
+
+# TeX build artifacts (the PDFs themselves are deliverables)
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.nav
+report/*.snm
+report/*.vrb
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+report/*.xdv
+
+# Model weights and training scratch (reproducible via README one-click sequence)
+*.pt
+results/checkpoints/
+results/smoke_checkpoints/
+results/speedaware_checkpoints/
+results/speedaware_checkpoints_full/
+results/speedaware_training_logs/
+results/speedaware_training_logs_full/
+results/smoke_logs/
+results/page_previews/

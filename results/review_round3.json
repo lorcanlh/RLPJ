@@ -1,0 +1,146 @@
+{
+  "interaction": {
+    "definition": "theta = (p_stoch,a0.25 - p_stoch,a1) - (p_nom,a0.25 - p_nom,a1)",
+    "n_train_seeds": 3,
+    "n_episode_seeds": 100,
+    "n_bootstrap": 10000,
+    "seed": 20261203,
+    "point_estimate_pp": -20.0,
+    "ci95": [
+      -40.0,
+      -2.0
+    ],
+    "p_two_sided": 0.025797,
+    "ci_excludes_zero": true,
+    "nominal_effect_pp": -30.0,
+    "stoch_effect_pp": -50.0,
+    "nominal_baseline_crash_pct": 32.33,
+    "stoch_baseline_crash_pct": 53.33,
+    "nominal_relative_reduction_pct": -92.8,
+    "stoch_relative_reduction_pct": -93.8,
+    "per_train_seed_theta_pp": [
+      -7.0,
+      -41.0,
+      -12.0
+    ]
+  },
+  "exposure": [
+    {
+      "label": "DDQN, Nominal",
+      "eval_id": "T2_base__Nominal__alpha1p0__no",
+      "distance_m": 537.8,
+      "crash_rate_pct": 94.33,
+      "crashes_per_100m": 0.175,
+      "full_survival_pct": 5.67,
+      "mean_speed_ms": 28.53,
+      "episode_length": 18.74
+    },
+    {
+      "label": "IQN α=1, Nominal",
+      "eval_id": "T3_iqn__Nominal__alpha1p0__no",
+      "distance_m": 751.7,
+      "crash_rate_pct": 32.33,
+      "crashes_per_100m": 0.043,
+      "full_survival_pct": 67.67,
+      "mean_speed_ms": 23.19,
+      "episode_length": 33.02
+    },
+    {
+      "label": "IQN α=0.25, Nominal",
+      "eval_id": "T3_iqn__Nominal__alpha0p25__no",
+      "distance_m": 821.9,
+      "crash_rate_pct": 2.33,
+      "crashes_per_100m": 0.003,
+      "full_survival_pct": 97.67,
+      "mean_speed_ms": 20.84,
+      "episode_length": 39.52
+    },
+    {
+      "label": "IQN α=1, 急刹流",
+      "eval_id": "T3_stoch_iqn__Nominal_Stoch__alpha1p0__no",
+      "distance_m": 670.4,
+      "crash_rate_pct": 53.33,
+      "crashes_per_100m": 0.08,
+      "full_survival_pct": 46.67,
+      "mean_speed_ms": 24.02,
+      "episode_length": 28.65
+    },
+    {
+      "label": "IQN α=0.25, 急刹流",
+      "eval_id": "T3_stoch_iqn__Nominal_Stoch__alpha0p25__no",
+      "distance_m": 798.2,
+      "crash_rate_pct": 3.33,
+      "crashes_per_100m": 0.004,
+      "full_survival_pct": 96.67,
+      "mean_speed_ms": 20.49,
+      "episode_length": 39.1
+    },
+    {
+      "label": "IQN α=1, Dense",
+      "eval_id": "T3_iqn__Dense__alpha1p0__no",
+      "distance_m": 452.1,
+      "crash_rate_pct": 72.33,
+      "crashes_per_100m": 0.16,
+      "full_survival_pct": 27.67,
+      "mean_speed_ms": 22.23,
+      "episode_length": 21.4
+    },
+    {
+      "label": "Test-Only Shield, Dense",
+      "eval_id": "T3_iqn__Dense__alpha1p0__test_only",
+      "distance_m": 587.2,
+      "crash_rate_pct": 42.67,
+      "crashes_per_100m": 0.073,
+      "full_survival_pct": 57.33,
+      "mean_speed_ms": 21.43,
+      "episode_length": 28.71
+    },
+    {
+      "label": "Train+Test Shield, Dense",
+      "eval_id": "T6_shield__Dense__alpha1p0__train_test",
+      "distance_m": 283.0,
+      "crash_rate_pct": 99.67,
+      "crashes_per_100m": 0.352,
+      "full_survival_pct": 0.33,
+      "mean_speed_ms": 27.16,
+      "episode_length": 10.3
+    }
+  ],
+  "rule_baseline": [
+    {
+      "density": "Sparse",
+      "rule_crash_pct": 0.0,
+      "rule_speed_ms": 28.86,
+      "learned_crash_pct": 19.0,
+      "learned_speed_ms": 24.84
+    },
+    {
+      "density": "Nominal",
+      "rule_crash_pct": 1.0,
+      "rule_speed_ms": 25.53,
+      "learned_crash_pct": 32.33,
+      "learned_speed_ms": 23.19
+    },
+    {
+      "density": "Dense",
+      "rule_crash_pct": 12.0,
+      "rule_speed_ms": 21.84,
+      "learned_crash_pct": 72.33,
+      "learned_speed_ms": 22.23
+    },
+    {
+      "density": "Ultra-Dense",
+      "rule_crash_pct": 28.0,
+      "rule_speed_ms": 20.63,
+      "learned_crash_pct": 84.0,
+      "learned_speed_ms": 21.27
+    }
+  ],
+  "caveats": [
+    "交互效应在同一 (train_seed, episode_seed) 单元格上取两个环境效应之差，两层 Bootstrap 同时重采样训练与测试维度。",
+    "分别显著不等于交互显著；本检验直接估计 θ 并给出区间，同时报告相对风险变化以缓解基线碰撞率不同的影响。",
+    "规则基线来自 E0 校准（K=10 观测、400 回合），学习策略为 K=8 观测、固定测试种子；观测容量不同，比较仅作量级参照。",
+    "风险暴露量按 distance = mean_speed × episode_length / policy_frequency 估算，policy_frequency 取自锁定的环境配置。",
+    "危险 TTC 帧占比受回合提前终止影响，分母与访问状态分布随策略变化，只能支持机制假说。"
+  ]
+}

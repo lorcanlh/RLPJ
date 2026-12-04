@@ -1,0 +1,114 @@
+{
+  "main": {
+    "compile": {
+      "outputs": [
+        {
+          "command": "xelatex -interaction=nonstopmode -halt-on-error -output-directory=report report/main.tex",
+          "exit_code": 0,
+          "stdout": ") in paragraph at lines 190--191\n[]\\TU/FandolSong-Regular(0)/m/n/10.95 单 个 动 作 的 左 尾 $[][]$ 随 $\\OML/cmm/m/it/10.\n95 ^^K$ \\TU/FandolSong-Regular(0)/m/n/10.95 单 调 不 减，|  但 最 终 动 作 来 自 $\\OML/cmm/\nm/it/10.95 a[]\\OT1/cmr/m/n/10.95 (\\OML/cmm/m/it/10.95 s; ^^K\\OT1/cmr/m/n/10.95 \n) =\n\nUnderfull \\hbox (badness 1048) in paragraph at lines 190--191\n[] [][] [][]\\OT1/cmr/m/n/10.95 (\\OML/cmm/m/it/10.95 Z\\OT1/cmr/m/n/10.95 (\\OML/c\nmm/m/it/10.95 s; a\\OT1/cmr/m/n/10.95 ))$\\TU/FandolSong-Regular(0)/m/n/10.95 ，| \n 离 散 \\TU/lmr/m/n/10.95 argmax \\TU/FandolSong-Regular(0)/m/n/10.95 可 能 使 动 作 突 变\n；| \\TU/lmr/m/n/10.95 CVaR \\TU/FandolSong-Regular(0)/m/n/10.95 优 化 累 计 回 报 左 尾 而\n 非 直\n(./report/tables/failures_summary.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 2--3\n[]\\TU/FandolSong-Regular(0)/m/n/10.95 下 列 条 目 均 由 真 实 运 行 日 志 或 失 败 测 试 实 时 记 录\n，|  完 整 记 录 见 附 录 中 的\n[20]) (./report/tables/division_table.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 9--10\n[]|\\TU/lmr/m/n/10.95 Double DQN/IQN-CVaR\\TU/FandolSong-Regular(0)/m/n/10.95 、| \n\\TU/lmr/m/n/10.95 Ego-\n) (./report/tables/human_compliance.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 10--11\n[]|\\TU/lmr/m/n/10.95 Double DQN/IQN-CVaR\\TU/FandolSong-Regular(0)/m/n/10.95 、| \n\\TU/lmr/m/n/10.95 Ego-\n[21]) (./report/tables/qa_checklist.tex [22])\n(./report/tables/failures_summary.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 2--3\n[]\\TU/FandolSong-Regular(0)/m/n/10.95 下 列 条 目 均 由 真 实 运 行 日 志 或 失 败 测 试 实 时 记 录\n，|  完 整 记 录 见 附 录 中 的\n[23]) (./report/tables/checkpoint_table.tex [24]) [25] [26] (report/main.aux)\n\nLaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.\n\n\nPackage rerunfilecheck Warning: File `main.out' has changed.\n(rerunfilecheck)                Rerun to get outlines right\n(rerunfilecheck)                or use package `bookmark'.\n\n )\n(see the transcript file for additional information)\nOutput written on report/main.pdf (26 pages).\nTranscript written on report/main.log.\n",
+          "stderr": ""
+        },
+        {
+          "command": "xelatex -interaction=nonstopmode -halt-on-error -output-directory=report report/main.tex",
+          "exit_code": 0,
+          "stdout": " 病 理  |— \n—|  在 动 作 选 择 阶 段 用\n\nUnderfull \\hbox (badness 3954) in paragraph at lines 187--188\n\\TU/lmtt/m/n/10.95 action_type.get_available_actions() \\TU/FandolSong-Regular(0\n)/m/n/10.95 屏 蔽 越 界 动 作，|  就 能 让 无 效 指 令 不 再 免 费。|  护 栏\n[19]\nUnderfull \\hbox (badness 10000) in paragraph at lines 190--191\n[]\\TU/FandolSong-Regular(0)/m/n/10.95 单 个 动 作 的 左 尾 $[][]$ 随 $\\OML/cmm/m/it/10.\n95 ^^K$ \\TU/FandolSong-Regular(0)/m/n/10.95 单 调 不 减，|  但 最 终 动 作 来 自 $\\OML/cmm/\nm/it/10.95 a[]\\OT1/cmr/m/n/10.95 (\\OML/cmm/m/it/10.95 s; ^^K\\OT1/cmr/m/n/10.95 \n) =\n\nUnderfull \\hbox (badness 1048) in paragraph at lines 190--191\n[] [][] [][]\\OT1/cmr/m/n/10.95 (\\OML/cmm/m/it/10.95 Z\\OT1/cmr/m/n/10.95 (\\OML/c\nmm/m/it/10.95 s; a\\OT1/cmr/m/n/10.95 ))$\\TU/FandolSong-Regular(0)/m/n/10.95 ，| \n 离 散 \\TU/lmr/m/n/10.95 argmax \\TU/FandolSong-Regular(0)/m/n/10.95 可 能 使 动 作 突 变\n；| \\TU/lmr/m/n/10.95 CVaR \\TU/FandolSong-Regular(0)/m/n/10.95 优 化 累 计 回 报 左 尾 而\n 非 直\n(./report/tables/failures_summary.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 2--3\n[]\\TU/FandolSong-Regular(0)/m/n/10.95 下 列 条 目 均 由 真 实 运 行 日 志 或 失 败 测 试 实 时 记 录\n，|  完 整 记 录 见 附 录 中 的\n[20]) (./report/tables/division_table.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 9--10\n[]|\\TU/lmr/m/n/10.95 Double DQN/IQN-CVaR\\TU/FandolSong-Regular(0)/m/n/10.95 、| \n\\TU/lmr/m/n/10.95 Ego-\n) (./report/tables/human_compliance.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 10--11\n[]|\\TU/lmr/m/n/10.95 Double DQN/IQN-CVaR\\TU/FandolSong-Regular(0)/m/n/10.95 、| \n\\TU/lmr/m/n/10.95 Ego-\n[21]) (./report/tables/qa_checklist.tex [22])\n(./report/tables/failures_summary.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 2--3\n[]\\TU/FandolSong-Regular(0)/m/n/10.95 下 列 条 目 均 由 真 实 运 行 日 志 或 失 败 测 试 实 时 记 录\n，|  完 整 记 录 见 附 录 中 的\n[23]) (./report/tables/checkpoint_table.tex [24]) [25] [26] (report/main.aux) )\n(see the transcript file for additional information)\nOutput written on report/main.pdf (26 pages).\nTranscript written on report/main.log.\n",
+          "stderr": ""
+        }
+      ],
+      "overfull_hbox": 0,
+      "underfull_hbox": 31,
+      "pdf": "/data/home/linnhaooliu/RLPJ/pj/report/main.pdf"
+    },
+    "render": {
+      "pages": 26,
+      "pngs": [
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-01.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-02.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-03.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-04.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-05.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-06.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-07.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-08.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-09.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-10.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-11.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-12.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-13.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-14.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-15.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-16.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-17.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-18.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-19.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-20.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-21.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-22.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-23.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-24.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-25.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main-26.png"
+      ],
+      "contact_sheet": "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/main_contact.png"
+    }
+  },
+  "slides": {
+    "compile": {
+      "outputs": [
+        {
+          "command": "xelatex -interaction=nonstopmode -halt-on-error -output-directory=report report/slides.tex",
+          "exit_code": 0,
+          "stdout": "-environment-dict\nionary-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/translator/translator-months-dictionar\ny-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/translator/translator-numbers-dictiona\nry-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/translator/translator-theorem-dictiona\nry-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/dictionary/translator-theorem-dic\ntionary-ChineseUTF8.dict) (report/slides.nav)\n(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd)\n(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd) [1] [2] [3] [4]\n[5] [6] [7] [8] [9] [10] [11] [12] [13] [14] [15] [16] [17] [18] [19] [20]\n[21] [22] [23] [24] <a0,fr0> <a0,fr1> <a0,fr2> <a0,fr3> <a0,fr4> <a0,fr5>\n<a0,fr6> <a0,fr7> <a0,fr8> <a0,fr9> <a0,fr10> <a0,fr11> <a0,fr12> <a0,fr13>\n<a0,fr14> <a0,fr15> <a0,fr16> <a0,fr17> <a0,fr18> <a0,fr19> <a0,fr20>\n<a0,fr21> <a0,fr22> <a0,fr23> <a0,fr24> <a0,fr25> <a0,fr26> <a0,fr27>\n<a0,fr28> <a0,fr29> <a0,fr30> <a0,fr31> <a0,fr32> <a0,fr33> <a0,fr34>\n<a0,fr35> <a0,fr36> <a0,fr37> <a0,fr38> <a0,fr39> [25] <a1,fr0> <a1,fr1>\n<a1,fr2> <a1,fr3> <a1,fr4> <a1,fr5> <a1,fr6> <a1,fr7> <a1,fr8> <a1,fr9>\n<a1,fr10> <a1,fr11> <a1,fr12> <a1,fr13> <a1,fr14> <a1,fr15> <a1,fr16>\n<a1,fr17> <a1,fr18> <a1,fr19> <a1,fr20> <a1,fr21> <a1,fr22> <a1,fr23>\n<a1,fr24> <a1,fr25> <a1,fr26> <a1,fr27> <a1,fr28> <a1,fr29> <a1,fr30>\n<a1,fr31> <a1,fr32> <a1,fr33> <a1,fr34> <a1,fr35> <a1,fr36> <a1,fr37>\n<a1,fr38> <a1,fr39> [26] <a2,fr0> <a2,fr1> <a2,fr2> <a2,fr3> <a2,fr4> <a2,fr5>\n<a2,fr6> <a2,fr7> <a2,fr8> <a2,fr9> <a2,fr10> <a2,fr11> <a2,fr12> <a2,fr13>\n<a2,fr14> <a2,fr15> <a2,fr16> <a2,fr17> <a2,fr18> <a2,fr19> <a2,fr20>\n<a2,fr21> <a2,fr22> <a2,fr23> <a2,fr24> <a2,fr25> <a2,fr26> <a2,fr27>\n<a2,fr28> <a2,fr29> <a2,fr30> <a2,fr31> <a2,fr32> <a2,fr33> <a2,fr34>\n<a2,fr35> <a2,fr36> <a2,fr37> <a2,fr38> <a2,fr39> [27] [28] [29] [30] [31]\n(report/slides.aux) )\nOutput written on report/slides.pdf (31 pages).\nTranscript written on report/slides.log.\n",
+          "stderr": ""
+        },
+        {
+          "command": "xelatex -interaction=nonstopmode -halt-on-error -output-directory=report report/slides.tex",
+          "exit_code": 0,
+          "stdout": "-environment-dict\nionary-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/translator/translator-months-dictionar\ny-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/translator/translator-numbers-dictiona\nry-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/translator/translator-theorem-dictiona\nry-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/dictionary/translator-theorem-dic\ntionary-ChineseUTF8.dict) (report/slides.nav)\n(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd)\n(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd) [1] [2] [3] [4]\n[5] [6] [7] [8] [9] [10] [11] [12] [13] [14] [15] [16] [17] [18] [19] [20]\n[21] [22] [23] [24] <a0,fr0> <a0,fr1> <a0,fr2> <a0,fr3> <a0,fr4> <a0,fr5>\n<a0,fr6> <a0,fr7> <a0,fr8> <a0,fr9> <a0,fr10> <a0,fr11> <a0,fr12> <a0,fr13>\n<a0,fr14> <a0,fr15> <a0,fr16> <a0,fr17> <a0,fr18> <a0,fr19> <a0,fr20>\n<a0,fr21> <a0,fr22> <a0,fr23> <a0,fr24> <a0,fr25> <a0,fr26> <a0,fr27>\n<a0,fr28> <a0,fr29> <a0,fr30> <a0,fr31> <a0,fr32> <a0,fr33> <a0,fr34>\n<a0,fr35> <a0,fr36> <a0,fr37> <a0,fr38> <a0,fr39> [25] <a1,fr0> <a1,fr1>\n<a1,fr2> <a1,fr3> <a1,fr4> <a1,fr5> <a1,fr6> <a1,fr7> <a1,fr8> <a1,fr9>\n<a1,fr10> <a1,fr11> <a1,fr12> <a1,fr13> <a1,fr14> <a1,fr15> <a1,fr16>\n<a1,fr17> <a1,fr18> <a1,fr19> <a1,fr20> <a1,fr21> <a1,fr22> <a1,fr23>\n<a1,fr24> <a1,fr25> <a1,fr26> <a1,fr27> <a1,fr28> <a1,fr29> <a1,fr30>\n<a1,fr31> <a1,fr32> <a1,fr33> <a1,fr34> <a1,fr35> <a1,fr36> <a1,fr37>\n<a1,fr38> <a1,fr39> [26] <a2,fr0> <a2,fr1> <a2,fr2> <a2,fr3> <a2,fr4> <a2,fr5>\n<a2,fr6> <a2,fr7> <a2,fr8> <a2,fr9> <a2,fr10> <a2,fr11> <a2,fr12> <a2,fr13>\n<a2,fr14> <a2,fr15> <a2,fr16> <a2,fr17> <a2,fr18> <a2,fr19> <a2,fr20>\n<a2,fr21> <a2,fr22> <a2,fr23> <a2,fr24> <a2,fr25> <a2,fr26> <a2,fr27>\n<a2,fr28> <a2,fr29> <a2,fr30> <a2,fr31> <a2,fr32> <a2,fr33> <a2,fr34>\n<a2,fr35> <a2,fr36> <a2,fr37> <a2,fr38> <a2,fr39> [27] [28] [29] [30] [31]\n(report/slides.aux) )\nOutput written on report/slides.pdf (31 pages).\nTranscript written on report/slides.log.\n",
+          "stderr": ""
+        }
+      ],
+      "overfull_hbox": 0,
+      "underfull_hbox": 0,
+      "pdf": "/data/home/linnhaooliu/RLPJ/pj/report/slides.pdf"
+    },
+    "render": {
+      "pages": 31,
+      "pngs": [
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-01.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-02.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-03.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-04.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-05.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-06.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-07.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-08.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-09.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-10.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-11.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-12.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-13.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-14.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-15.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-16.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-17.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-18.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-19.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-20.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-21.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-22.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-23.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-24.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-25.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-26.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-27.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-28.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-29.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-30.png",
+        "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides-31.png"
+      ],
+      "contact_sheet": "/data/home/linnhaooliu/RLPJ/pj/results/page_previews/slides_contact.png"
+    }
+  },
+  "compile_ok": true
+}

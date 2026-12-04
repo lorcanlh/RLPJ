@@ -1,0 +1,24 @@
+{
+  "parallel_envs": 30,
+  "max_concurrent_runs": 3,
+  "benchmark_seconds": 600.5715803280473,
+  "grid_seconds_per_setting": 60.0,
+  "worker_grid": [
+    1,
+    2,
+    4,
+    8,
+    12,
+    16,
+    24,
+    30
+  ],
+  "chosen_grid_steps_per_second": 106.45889037783262,
+  "chosen_validation_steps_per_second": 106.84719248370284,
+  "cpu_count_logical": 96,
+  "selection_rule": "maximum measured absolute env steps/s among counts dividing total_timesteps=30000",
+  "versions": {
+    "python": "3.11.6",
+    "numpy": "2.4.6"
+  }
+}

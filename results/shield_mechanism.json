@@ -1,0 +1,186 @@
+{
+  "stratified": [
+    {
+      "mode": "Test-Only",
+      "speed_bin": "<20",
+      "n": 110,
+      "crash_pct": 15.45,
+      "length": 37.15,
+      "danger_pct": 5.27,
+      "trigger_pct": 52.19,
+      "danger_frames_abs": 1.96
+    },
+    {
+      "mode": "Test-Only",
+      "speed_bin": "20-24",
+      "n": 134,
+      "crash_pct": 41.04,
+      "length": 30.67,
+      "danger_pct": 9.09,
+      "trigger_pct": 46.36,
+      "danger_frames_abs": 2.79
+    },
+    {
+      "mode": "Test-Only",
+      "speed_bin": "24-28",
+      "n": 48,
+      "crash_pct": 100.0,
+      "length": 7.56,
+      "danger_pct": 27.71,
+      "trigger_pct": 40.6,
+      "danger_frames_abs": 2.1
+    },
+    {
+      "mode": "Test-Only",
+      "speed_bin": ">=28",
+      "n": 8,
+      "crash_pct": 100.0,
+      "length": 6.62,
+      "danger_pct": 20.71,
+      "trigger_pct": 16.39,
+      "danger_frames_abs": 1.37
+    },
+    {
+      "mode": "Train+Test",
+      "speed_bin": "20-24",
+      "n": 23,
+      "crash_pct": 100.0,
+      "length": 8.48,
+      "danger_pct": 47.82,
+      "trigger_pct": 70.44,
+      "danger_frames_abs": 4.05
+    },
+    {
+      "mode": "Train+Test",
+      "speed_bin": "24-28",
+      "n": 165,
+      "crash_pct": 99.39,
+      "length": 8.82,
+      "danger_pct": 33.11,
+      "trigger_pct": 49.7,
+      "danger_frames_abs": 2.92
+    },
+    {
+      "mode": "Train+Test",
+      "speed_bin": ">=28",
+      "n": 112,
+      "crash_pct": 100.0,
+      "length": 12.87,
+      "danger_pct": 23.8,
+      "trigger_pct": 39.21,
+      "danger_frames_abs": 3.06
+    },
+    {
+      "mode": "无护栏",
+      "speed_bin": "<20",
+      "n": 63,
+      "crash_pct": 50.79,
+      "length": 30.19,
+      "danger_pct": 9.37,
+      "trigger_pct": 0.0,
+      "danger_frames_abs": 2.83
+    },
+    {
+      "mode": "无护栏",
+      "speed_bin": "20-24",
+      "n": 166,
+      "crash_pct": 68.67,
+      "length": 23.63,
+      "danger_pct": 12.43,
+      "trigger_pct": 0.0,
+      "danger_frames_abs": 2.94
+    },
+    {
+      "mode": "无护栏",
+      "speed_bin": "24-28",
+      "n": 57,
+      "crash_pct": 100.0,
+      "length": 8.84,
+      "danger_pct": 21.66,
+      "trigger_pct": 0.0,
+      "danger_frames_abs": 1.92
+    },
+    {
+      "mode": "无护栏",
+      "speed_bin": ">=28",
+      "n": 14,
+      "crash_pct": 100.0,
+      "length": 6.5,
+      "danger_pct": 18.52,
+      "trigger_pct": 0.0,
+      "danger_frames_abs": 1.2
+    }
+  ],
+  "rule_experiment": [
+    {
+      "density": "Dense",
+      "rule": "fixed",
+      "crash_pct": 20.0,
+      "speed_ms": 22.41,
+      "danger_pct": 9.19,
+      "length": 33.1
+    },
+    {
+      "density": "Dense",
+      "rule": "speed_aware",
+      "crash_pct": 20.0,
+      "speed_ms": 22.28,
+      "danger_pct": 8.94,
+      "length": 33.1
+    },
+    {
+      "density": "Nominal",
+      "rule": "fixed",
+      "crash_pct": 0.0,
+      "speed_ms": 25.66,
+      "danger_pct": 0.83,
+      "length": 40.0
+    },
+    {
+      "density": "Nominal",
+      "rule": "speed_aware",
+      "crash_pct": 0.0,
+      "speed_ms": 25.66,
+      "danger_pct": 0.83,
+      "length": 40.0
+    },
+    {
+      "density": "Sparse",
+      "rule": "fixed",
+      "crash_pct": 0.0,
+      "speed_ms": 29.28,
+      "danger_pct": 0.0,
+      "length": 40.0
+    },
+    {
+      "density": "Sparse",
+      "rule": "speed_aware",
+      "crash_pct": 0.0,
+      "speed_ms": 29.28,
+      "danger_pct": 0.0,
+      "length": 40.0
+    },
+    {
+      "density": "Ultra-Dense",
+      "rule": "fixed",
+      "crash_pct": 26.67,
+      "speed_ms": 20.91,
+      "danger_pct": 12.62,
+      "length": 30.77
+    },
+    {
+      "density": "Ultra-Dense",
+      "rule": "speed_aware",
+      "crash_pct": 26.67,
+      "speed_ms": 20.7,
+      "danger_pct": 13.12,
+      "length": 30.7
+    }
+  ],
+  "caveats": [
+    "速度分层使用回合级 mean_speed_ms，是策略结果而非外生处理，不能作因果解释。",
+    "危险 TTC 帧占比的分母是实际存活帧数；以 danger_pct/100 x episode_length 估算绝对危险帧数，仅用于观察分母偏差。",
+    "速度相关阈值实验不重训任何策略，只检验启发式阈值本身的能力边界；不能据此判定 Train+Test Shield 的反常是否消失。",
+    "固定阈值为 12 m / TTC 2 s；速度相关版本按接近速度与自车速度增大所需净距。"
+  ]
+}

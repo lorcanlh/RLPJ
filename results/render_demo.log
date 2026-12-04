@@ -1,0 +1,4 @@
+[vost#0:0/libx264 @ 0x55c0e7152640] Multiple -pix_fmt options specified for stream 0, only the last option '-pix_fmt yuv420p' will be used.
+[vost#0:0/libx264 @ 0x5641f3f13640] Multiple -pix_fmt options specified for stream 0, only the last option '-pix_fmt yuv420p' will be used.
+[vost#0:0/libx264 @ 0x557667971640] Multiple -pix_fmt options specified for stream 0, only the last option '-pix_fmt yuv420p' will be used.
+{"videos": 3, "attention": true, "manifest": "/data/home/linnhaooliu/RLPJ/pj/results/demo_manifest.json"}

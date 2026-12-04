@@ -1,0 +1,67 @@
+{
+  "t1_norm": {
+    "crash": 10.67,
+    "speed": 20.19,
+    "survival": 89.33,
+    "length": 37.25,
+    "return": 33.61,
+    "invalid_lc": 44.79
+  },
+  "t2_base": {
+    "crash": 94.33,
+    "speed": 28.53,
+    "survival": 5.67,
+    "length": 18.74,
+    "return": 15.22,
+    "invalid_lc": 45.86
+  },
+  "sweep": [
+    {
+      "label": "c_crash=1",
+      "crash": 96.0,
+      "speed": 28.65,
+      "survival": 4.0,
+      "length": 16.3,
+      "return": 14.9,
+      "invalid_lc": 30.48
+    },
+    {
+      "label": "c_crash=3",
+      "crash": 94.33,
+      "speed": 28.53,
+      "survival": 5.67,
+      "length": 18.74,
+      "return": 15.22,
+      "invalid_lc": 45.86
+    },
+    {
+      "label": "c_crash=5",
+      "crash": 93.33,
+      "speed": 28.63,
+      "survival": 6.67,
+      "length": 17.92,
+      "return": 12.8,
+      "invalid_lc": 39.81
+    },
+    {
+      "label": "c_crash=3, c_lc=0",
+      "crash": 96.67,
+      "speed": 27.94,
+      "survival": 3.33,
+      "length": 16.47,
+      "return": 12.3,
+      "invalid_lc": 33.4
+    }
+  ],
+  "crash_gap_pp": 83.66,
+  "speed_gap_ms": 8.34,
+  "sweep_crash_range": [
+    93.33,
+    96.67
+  ],
+  "notes": [
+    "T1-norm 使用源码归一化奖励（normalize_reward=True, collision_reward=-3）；T2-base 使用解耦四项显式奖励（normalize_reward=False, c_crash=3.0, c_lc=0.05）。",
+    "两组均为 Double DQN、30,000 环境步、训练种子 0/1/2、同一批 100 个固定测试回合；差异是奖励模式与尺度的组合，不是单一变量的因果分解。",
+    "解耦奖励的价值在于尺度可控与可复现，不在于自动降低碰撞率。"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "member_a_name": "",
+  "member_b_name": "",
+  "member_a_reflection": "",
+  "member_b_reflection": "",
+  "division": {
+    "member_a": "环境源码审计、Wrapper、TTC 规则基线、Action Mask、指标与 Decision HUD",
+    "member_b": "Double DQN/IQN-CVaR、Ego-Attention、训练调参、矢量图表与复现说明"
+  },
+  "rehearsal": {
+    "date": "",
+    "duration_minutes": 15,
+    "qa_minutes": 5,
+    "participants": [],
+    "confirmed": false,
+    "notes": ""
+  },
+  "qa_self_test": {
+    "confirmed": false,
+    "questions_reviewed": 6,
+    "notes": ""
+  },
+  "code_and_report_verification": {
+    "member_a_confirmed": false,
+    "member_b_confirmed": false,
+    "confirmed_date": "",
+    "notes": ""
+  }
+}

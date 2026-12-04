@@ -1,0 +1,231 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[fontset=fandol]{ctex}
+\usepackage[margin=2.35cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array,multirow}
+\usepackage{graphicx,xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{caption,subcaption}
+\usepackage{float}
+\usepackage{fancyvrb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\hypersetup{hidelinks,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\setlength{\emergencystretch}{3em}
+\input{report/tables/result_macros.tex}
+
+\newcommand{\resultfigure}[3]{%
+  \IfFileExists{#1}{%
+    \begin{figure}[htbp]\centering
+    \includegraphics[width=0.86\textwidth]{#1}
+    \caption{#2}\label{#3}
+    \end{figure}
+  }{%
+    \begin{figure}[htbp]\centering
+    \fbox{\parbox{0.78\textwidth}{\centering 数据文件 \texttt{\detokenize{#1}} 尚未生成}}
+    \caption{#2（待实验生成）}\label{#3}
+    \end{figure}
+  }%
+}
+
+\title{高速公路换道决策：风险敏感分布强化学习、安全动作掩码与跨密度泛化}
+\author{成员 A：刘林昊 \quad 成员 B：郭宇翔}
+\date{2026 年 12 月}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+本报告围绕 HighwayEnv 高速公路换道任务，研究奖励尺度耦合、分布强化学习的风险调控边界，以及跨密度泛化、启发式动作掩码与排列不变表示的作用。所有实验数值均由 \texttt{results/eval\_episodes.csv}、\texttt{results/eval\_summary.csv} 与 \texttt{results/paired\_bootstrap.csv} 自动生成；报告正文通过数据生成的宏引用结果，不手工填写实验数字。报告同时区分源码审计、实际调试失败与理论局限，并明确标注须由课程组员在提交前完成的人工核验事项。
+\end{abstract}
+\tableofcontents
+\newpage
+
+\section{问题定义、课程约束与研究问题}
+课程要求两人组队完成强化学习应用项目，禁止直接打包提交现有开源项目；提交材料含项目报告 PDF、代码与运行说明、展示材料，并完成 15 分钟含具体运行与决策过程演示的课堂汇报及 5 分钟问答。课程说明还要求如实记录未成功尝试、个人思考与明确分工，并规定 AI 辅助代码须由本人理解、检查并确认。
+
+本项目仅使用 \texttt{highway-env}、\texttt{gymnasium} 与 \texttt{PyTorch} 作为外部基础库；源码审计、解耦奖励、观测漏检统计、TTC 规则基线、Double DQN、IQN-CVaR、确定性分位网格评估、动作掩码、Ego-Attention、配对 Bootstrap、Decision HUD 与统计图表均为本项目独立实现。围绕三个递进问题：
+\begin{enumerate}[label=RQ\arabic*.]
+  \item 默认奖励归一化在调节碰撞惩罚时如何产生尺度耦合；解耦奖励下期望回报最大化策略如何权衡效率与碰撞风险？
+  \item 不重新训练时，IQN 与 $\operatorname{CVaR}_\alpha$ 能否平滑调控驾驶风格；准确定性车流与随机急刹车流的有效边界分别是什么？
+  \item 标准密度策略迁移到稀疏、拥挤及 OOD 超密交通时为何退化；混合密度域随机化、局部运动学动作掩码与排列不变注意力编码器各自发挥什么作用？
+\end{enumerate}
+
+\section{环境源码审计与配置校准}
+\subsection{锁定版本与关键事实}
+本地审计锁定 Python \PJpythonVersion{}、Gymnasium \PJgymVersion{}、highway-env \PJhighwayVersion{}、torch \PJtorchVersion{}。审计结果写入 \texttt{results/source\_audit.md}。正式实验统一使用 \texttt{highway-v0}：4 车道、50 辆周车、40 秒、15 Hz 物理仿真、1 Hz 决策、检查全部车辆间碰撞；\texttt{highway-fast-v0} 的 3 车道、20 辆周车、5 Hz 与非受控车辆碰撞检查关闭仅作为链路烟雾测试依据。
+
+离散目标速度默认常量位于 \texttt{MDPVehicle.DEFAULT\_TARGET\_SPEEDS}，值为 $[20,25,30]$ m/s；正式配置显式扩展为 $[15,20,25,30]$ m/s。\texttt{KinematicObservation} 默认 \texttt{see\_behind=False}，\texttt{order="sorted"} 按 $|\Delta x|$ 升序保留前 $K-1$ 辆周车。开启后视后，$K=5$ 的四个周车槽位可能被侧后或隔道近车占满，导致本车道前方慢车不可见；E0 使用 $K=10$ 观测并按前缀统计 $K=5,8,10$ 的真实前车漏检率。
+
+默认 \texttt{normalize\_reward=True} 通过 \texttt{lmap} 把原始奖励从 $[\texttt{collision\_reward},\texttt{high\_speed\_reward}+\texttt{right\_lane\_reward}]$ 映射到 $[0,1]$；增大碰撞惩罚绝对值会同时抬高零速基线并压缩速度/车道奖励动态范围。配置中保留的 \texttt{lane\_change\_reward} 未出现在 \texttt{\_rewards()} 返回值中，因此不能用于换道代价。以上事实均由安装版本的源码函数核验，而非仅依据在线文档。
+
+\subsection{解耦奖励与观测校准}
+正式环境设 \texttt{normalize\_reward=False}，由自定义 Wrapper 实现
+\begin{equation}
+r_t=w_v\,\operatorname{clip}\!\left(\frac{v_{x,t}-15}{15},0,1\right)+w_r\,\frac{l_t^{\rm target}}{3}
+ -c_{\rm crash}\mathbb{I}_{\rm crash}-c_{\rm lc}\mathbb{I}_{\rm actual\_lc},
+\end{equation}
+其中速度项直接使用源码的纵向速度分量，不重复乘 $\cos\psi$；换道代价只在 \texttt{ego.target\_lane\_index[2]} 实际变化时触发。观测设 $K=8$、\texttt{see\_behind=True}，并按本地 \texttt{features\_range} 反归一化到 SI 单位，扣除 5 m 车长后计算净距与 TTC。
+
+\section{方法}
+\subsection{TTC 规则基线与启发式动作掩码}
+规则基线与安全掩码共享反归一化、净距与 TTC 底层函数。掩码始终保留 \texttt{SLOWER} 兜底；换道侧要求目标车道最近前车净距大于 12 m 且 TTC 大于 2 s，最近后车净距大于 8 m 且仅在相对接近时要求 TTC 大于 2 s；本车道前车过近时屏蔽 \texttt{FASTER} 或同时屏蔽 \texttt{IDLE}。规则基线用固定优先级直接输出动作，掩码只在安全子集内保留学习的价值排序。该掩码受限于 $K$ 槽位局部视野和每步只降一档目标速度，提供经验碰撞率降低，不提供形式化零碰撞保证。
+
+\subsection{Double DQN 与 IQN-CVaR}
+Double DQN 目标为
+\begin{equation}
+y^{\rm DDQN}=r+\gamma(1-\mathbb{I}_{\rm terminated})Q_{\theta^-}\!\left(s',\arg\max_{a'}Q_\theta(s',a')\right).
+\end{equation}
+IQN 使用 64 维余弦基嵌入，把 $\psi(s)$ 与 $\phi(\tau)$ 逐元素相乘后输出 $Z_\tau(s,a)$。训练采样 $N_\tau=N'_\tau=32$ 个在线与目标分位点，最小化阈值 $\kappa=1$ 的成对 Quantile Huber Loss；目标动作由在线网络在 $(0,\alpha_{\rm train}]$ 采样选取。评估使用确定性中点网格 $\tau_k=\alpha_{\rm eval}(k-0.5)/32$，以 32 个分位值的均值作为 $\hat{Q}_{\alpha_{\rm eval}}(s,a)$，消除动作选择随机噪声。
+
+静态 $\operatorname{CVaR}_\alpha$ 在多步序贯 MDP 中时间不一致：逐步贪心优化嵌套风险算子可能收敛到静态 CVaR 次优解。部分静态累计回报 CVaR 优化问题可通过扩展状态空间求解，但这与嵌套条件风险度量是不同的优化目标，不能混为一谈。本文将 $\alpha_{\rm train}=1$ 称为零重训近似，$\alpha_{\rm train}=0.25$ 称为「风险目标对齐」对照：它只检验训练与推理风险偏好一致时的经验表现，并不保证动态风险度量意义下的时间一致性。
+
+\subsection{排列不变 Ego-Attention}
+展平 MLP 固定读取按纵向距离排序的 $K$ 个槽位，对邻车行序交换敏感。Ego-Attention 用主车特征生成两头 Query，用全部车辆特征生成 Key/Value，以 \texttt{presence==0} 作 Padding Mask，注意力池化后再映射为 256 维状态编码。单元测试验证打乱周车行序后输出不变，注意力权重按相同置换映射变化。
+
+\subsection{向量环境、训练与 checkpoint 选择}
+\texttt{AsyncVectorEnv} 显式使用 \texttt{gymnasium.vector.AutoresetMode.SAME\_STEP}。终止步的回放转移使用 \texttt{final\_obs} 与 \texttt{final\_info["safe\_mask"]}，下一步交互则使用向量环境返回的重置态 \texttt{current\_obs} 与 \texttt{current\_safe\_mask}；自举系数严格为 $1-\mathbb{I}_{\rm terminated}$，\texttt{truncated=True} 保留自举。训练超参数按方案固定：30{,}000 环境步、50{,}000 回放容量、1{,}200 步学习启动、批量 64、UTD 0.5、Polyak $\rho=0.005$、$\gamma=0.90$、Adam $5\times10^{-4}$、$\epsilon$ 在 12{,}000 步内从 1.0 线性退火到 0.05。每 3{,}000 步在种子 10000--10019 的 20 回合验证集上评估，唯一选取平均累计回报最高 checkpoint，并保留 30{,}000 步最终权重作对照。
+
+\section{实验设计与统计评估}
+实验分级为 P0 核心、P1 扩展与 P2 可选；实际完成 run、最优 checkpoint 与验证回报见 \texttt{report/tables/checkpoint\_table.tex}。所有正式评估使用固定测试种子 20000--20099，输出逐回合明细与汇总表。指标含碰撞率、完整存活率、危险 TTC 帧占比、最小前向净距、平均纵向速度、实际换道频率、无效换道指令占比、护栏拦截率与前车漏检率。关键对比按相同测试回合种子先对训练种子取均值，再以 10{,}000 次配对 Bootstrap 给出 95\% CI；不挑选种子，不以单次均值替代区间判断。
+
+\input{report/tables/reproducibility_table.tex}
+
+\section{结果与分析}
+\input{report/tables/findings.tex}
+
+\subsection{E0 与 E1：配置校准和奖励尺度}
+\input{report/tables/e0_occlusion_table.tex}
+\input{report/tables/e1a_scaling_table.tex}
+\resultfigure{report/figs/fig_e0_occlusion.pdf}{E0：不同交通密度下 $K=5/8/10$ 前缀的最近前车漏检率。}{fig:e0}
+\resultfigure{report/figs/fig_e1a_reward_scaling.pdf}{E1a：默认归一化奖励的速度/车道动态范围随碰撞惩罚变化。}{fig:e1a}
+\resultfigure{report/figs/fig_e1b_pareto.pdf}{E1b：软惩罚扫描的效率--安全 Pareto 前沿。}{fig:e1b}
+\resultfigure{report/figs/fig_throughput.pdf}{10 分钟真实吞吐基准：并行环境数与每秒环境步。}{fig:throughput}
+
+\subsection{E2 与 E3：风险调控和跨密度泛化}
+\resultfigure{report/figs/fig_e2_alpha.pdf}{E2：零重训 $\alpha_{\rm eval}$ 扫描下的碰撞率与平均速度。}{fig:e2alpha}
+\resultfigure{report/figs/fig_e3_density.pdf}{E3：稀疏、标准、拥挤及 OOD 超密交通上的迁移表现。}{fig:e3}
+\resultfigure{report/figs/fig_paired_ci.pdf}{碰撞率（百分点）与平均速度（m/s）分幅的配对区间；细线为条件区间，粗线为两层区间。}{fig:pairedci}
+\input{report/tables/eval_summary_table.tex}
+\input{report/tables/paired_ci_table.tex}
+
+\subsection{E4 与 E5：护栏耦合和注意力可解释性}
+\resultfigure{report/figs/fig_e4_shield.pdf}{E4：No / Test-Only / Train+Test Shield 在拥挤交通中的对比。}{fig:e4}
+\resultfigure{report/figs/fig_e5_attention.pdf}{E5：固定决策帧上的 Ego-Attention 权重热图。}{fig:e5}
+\resultfigure{report/figs/fig_training_curves.pdf}{各训练组的验证集 checkpoint 选择曲线。}{fig:training}
+
+\section{统计推断口径、理论边界与机制假说}
+
+\subsection{条件区间与两层 Bootstrap}
+条件配对 Bootstrap 先对 3 个训练种子取平均，再对 100 个测试回合种子重采样（$B=10{,}000$）。该区间估计的是「给定这三组已训练模型」时由测试环境随机性带来的不确定性，不覆盖重新训练算法产生的随机性。本项目只有 3 个独立训练重复；提高重采样次数不会增加训练层信息。
+\par
+为此另做两层 Bootstrap：同时重采样训练种子与测试回合种子，随机种子固定为 20261202，$B=10{,}000$。逐种子结果与全部区间由 \texttt{scripts/analyze\_statistical\_rigor.py} 从 \texttt{results/eval\_episodes.csv} 生成，明细见 \texttt{results/statistical\_rigor.md}。
+\input{report/tables/statistical_rigor_table.tex}
+\resultfigure{report/figs/fig_seed_variability.pdf}{六个关键配置在 3 个训练种子上的碰撞率，极差最大达 29 个百分点。}{fig:seedvar}
+\resultfigure{report/figs/fig_twolevel_ci.pdf}{条件配对区间（蓝）与两层区间（红）对照。}{fig:twolevel}
+\par
+两层区间普遍变宽：$\alpha=0.25$ 对比由 $[-36.33,-24.00]$ 变到 $[-40.33,-20.67]$；E3 域随机化对比由 $[-19.00,-9.00]$ 变到 $[-29.67,5.00]$ 并跨零；E5 注意力对比两层为 $[-60.00,-0.33]$。8 组碰撞率对比经 Holm 校正（FWER 0.05）后 6 组显著，DR 与 Ego-Attention 两组证据不足。此后报告把原区间明确称为「条件于已训练模型的配对 Bootstrap 95\% CI」，并对这两组不作性能提升结论。
+
+\subsection{交叉配对结构、$p$ 值校正与敏感性}
+训练种子与测试种子构成\textbf{交叉设计}而非嵌套设计：每个单元格是「同一训练模型、同一测试回合种子」下 A、B 两方法的差值。实现先在 $\Delta_{s,k}=X^{(A)}_{s,k}-X^{(B)}_{s,k}$ 上构造 $3\times100$ 差值矩阵，再分别重采样训练维与测试维；同一比较内测试种子在 3 个训练模型之间共享，A/B 配对关系不被打散。Holm 校正只依赖各比较的边缘 $p$ 值；为检验重采样索引方案的影响，另做一组「全部 8 组比较共用同一批训练/测试索引」的敏感性分析（随机种子 20261203）：两种方案的区间端点最大差异 $1.00$ 个百分点，显著性与结论均不变。Bootstrap 双侧 $p$ 值改用加一校正 $2(\min\{n_{\ge0},n_{\le0}\}+1)/(B+1)$，不再把 10{,}000 次重采样全部同号报告为 $p=0$；Holm 校正后的 $p$ 取按序累积最大值，保证单调不减。口径与明细见 \texttt{results/statistical\_rigor.md}。
+
+\subsection{H2 的交互效应检验}
+H2 除认为 CVaR 优于均值决策外，还隐含「环境随机性增强风险敏感决策的价值」。分别证明 Nominal 与急刹流的处理效应显著，并不等于证明两者之差显著。定义 $\Delta_e=p_{e,0.25}-p_{e,1}$，直接检验
+\[\theta=\Delta_{\rm Stoch}-\Delta_{\rm Nominal}.\]
+在同一「训练种子 $\times$ 测试种子」单元格上取两环境效应之差，做与上一节相同的两层 Bootstrap：点估计 $-20.00$ 个百分点，95\% CI $[-40.00,-2.00]$，双侧 $p=0.0258$，区间不跨零，交互部分成立。但绝对下降更大也可能来自更高的基线碰撞率（$53.33\%$ 对 $32.33\%$）；相对风险变化分别为 $-93.8\%$ 与 $-92.8\%$，两者接近，说明绝对差中确有基线改善空间的成分。逐训练种子 $\theta$ 为 $[-7,-41,-12]$，波动较大，结论仍限定在 3 个训练重复。
+\resultfigure{report/figs/fig_interaction.pdf}{H2 交互效应 $\theta$ 的两层 Bootstrap 分布与 95\% 区间。}{fig:interaction}
+
+\subsection{非学习规则基线、暴露量与 Shield 排查}
+核心结果需要一个直观的非学习参照。E0 校准阶段已用 TTC 启发式规则跑过 400 回合：Nominal 下规则碰撞率 $1.00\%$、平均速度 $25.53$ m/s，而 IQN $\alpha=1$ 为 $32.33\%$、$23.19$ m/s。在现有 40 步短时域与运动学观测下，手写规则在安全与效率上都不差，\textbf{本项目不宣称学习策略具有绝对性能优势}；研究目标是同一权重下用分布左尾零重训调控风险，以及训练期掩码为何反使策略失效。规则基线使用 $K=10$ 观测、学习策略使用 $K=8$，观测容量不同，该对照只是量级参照而非公平比较。
+\par
+每回合碰撞率还受暴露量影响：低速或少换道的策略行驶距离更短，遭遇交通交互的机会更少。按 $d=\bar v\,T/f_{\rm policy}$ 估算每回合行驶距离后，IQN $\alpha=0.25$ 与 $\alpha=1$ 分别为 $821.9$ m 与 $751.7$ m，每 100 m 碰撞次数为 $0.003$ 与 $0.043$；保守策略并没有靠「少开车」降低碰撞率。危险 TTC 帧占比则受回合提前终止影响，分母与访问状态分布随策略变化，只能支持机制假说而非独立因果证据。
+\par
+Train+Test Shield 的 $99.67\%$ 碰撞率过于极端，应优先排查实现与实验设计：掩码是否屏蔽了全部预期动作、TD 目标的 \texttt{next\_safe\_mask} 是否与实际下一状态一致、护栏是否把策略引入任何动作都无法避险的状态、训练曲线是否正常。固定 12 m 净距阈值在 $15$--$30$ m/s 速度区间的安全含义并不相同；在这些检查完成前，「策略学会依赖护栏」只保留为待验证假说。结果表见 \texttt{results/review\_round3.md} 与下表。
+\input{report/tables/review_round3_table.tex}
+\resultfigure{report/figs/fig_rule_baseline.pdf}{TTC 规则基线与 IQN 在四个密度下的碰撞率、平均速度对照。}{fig:rulebaseline}
+
+\par
+为检验「固定阈值在高速下能力不足」这一具体怀疑，另做两组真实计算（\texttt{scripts/analyze\_shield\_mechanism.py}）。其一按回合平均速度把 Dense 的三种护栏模式分层，并把危险 TTC 帧占比乘以实际回合长度还原为绝对危险帧数，以显示分母随策略变化带来的偏差；其二在不重训任何策略的前提下，把 TTC 规则基线的固定 12 m 净距换成随接近速度与自车速度增大的阈值，在四个密度各跑固定测试种子的探索性回合，比较两种阈值的碰撞率与速度。明细见 \texttt{results/shield\_mechanism.md} 与下表。
+\input{report/tables/shield_mechanism_table.tex}
+\resultfigure{report/figs/fig_shield_mechanism.pdf}{左：Dense 三种护栏模式按速度分箱的碰撞率；右：固定阈值与速度相关阈值的规则基线对照。}{fig:shieldmech}
+\par
+分层结果显示：三种护栏模式进入 $v\ge 24$ m/s 的速度箱后碰撞率都接近 100\%，而 Train+Test 的回合几乎全部落在高速箱；危险 TTC 的绝对帧数在短回合下并未按占比同比放大，印证了分母偏差。阈值实验在探索性规模下两种阈值的碰撞率与速度几乎相同，因此现有证据\textbf{不支持}「固定 12 m 阈值本身是反常主因」；更可能与训练期掩码改变状态访问分布、把策略推入高速状态有关，但这仍需重训实验确认。
+\par
+需要强调：阈值实验只检验启发式规则本身的能力边界，没有重新训练 Train+Test Shield，因此\textbf{不能}据此断言训练期护栏的反常会消失。分层中的速度是策略结果而非外生处理，也不能作因果解释；要判定机制仍需掩码覆盖率审计、TD \texttt{next\_safe\_mask} 与真实下一态一致性检查、碰撞前可用安全动作集合，以及速度相关阈值下的重新训练。
+
+\par
+更贴近 Train+Test 的对照是直接取已训练的 T6-shield 权重，只在推理期把固定阈值换成速度相关阈值：Dense 上 40 个固定测试回合的碰撞率由 $97.5\%$ 降到 $70.0\%$（$-27.5$ 个百分点）。反常\textbf{缓解但没有消失}——仍高于 Test-Only 的 42.67\%，说明固定 12 m 阈值是重要因素，却不是充分解释；训练期掩码改变状态访问分布的作用仍可能存在。
+\input{report/tables/shield_inference_threshold_table.tex}
+\resultfigure{report/figs/fig_shield_inference_threshold.pdf}{同一 Train+Test 权重在两种推理期阈值下的碰撞率。}{fig:shieldinfer}
+\par
+该对照\textbf{没有重新训练}：权重完全来自固定阈值训练出的 T6-shield，因此不能回答「用速度相关阈值重新训练后反常是否消失」。重训该组 1 个种子约需 46 分钟，3 个种子不在本项目剩余预算内；单种子 40 回合也属探索性，不纳入正式配对 Bootstrap。要定论必须重新训练 Train+Test Shield 并重复两层 Bootstrap。
+
+\par
+为直接回答「用速度相关阈值重新训练后 Train+Test 的反常是否仍在」，另做一组完全隔离的重训：把训练探索、回放 TD 目标与评估三处的掩码统一切换到速度/接近速度相关阈值（\texttt{PJ\_SPEED\_AWARE\_MASK=1}，默认关闭，正式 36 run 不受影响），沿用 T6-shield 的网络与超参重新训练 3 个独立种子，在 Dense 上用同一批 100 个固定测试回合与正式固定阈值组配对。两层 Bootstrap 同时重采样训练种子与测试回合（$B=10{,}000$，固定种子 20261204，$p$ 加一校正）：碰撞率差 $-29.33$ 个百分点，95\% CI $[-38.33,-20.67]$，双侧 $p=0.0002$，区间不跨零。逐种子碰撞率由 $99/100/100\%$ 降到 $68/70/73\%$，平均速度由约 $27.2$ m/s 降到约 $25.2$ m/s。
+\input{report/tables/speedaware_retrain_table.tex}
+\resultfigure{report/figs/fig_speedaware_retrain.pdf}{左：逐训练种子碰撞率；右：两层 Bootstrap 的碰撞率差分布。}{fig:speedawareretrain}
+\par
+结论是速度相关阈值\textbf{显著缓解但没有消除}反常：重训后 $68$--$73\%$ 的碰撞率仍高于 Test-Only 的 42.67\%，说明固定阈值是重要因素，训练期掩码改变状态访问分布的作用仍可能存在。边界：重训预算 6,000 环境步（正式组 30,000 步 / 15,000 updates），$\epsilon$ 按 12,000 步衰减，短预算下探索率偏高，故只作方向性对照，不与正式组绝对性能直接比较；只有 3 个独立训练重复，两层区间仍偏乐观；单组单对比未做多重比较校正，也未重新检验全部 8 组碰撞率结论。
+
+\subsection{奖励仿射变换与可变时域}
+默认归一化是正向仿射变换 $r'=ar+b$（$a>0$）。若所有策略的决策时域 $T$ 相同，该变换通常不改变理论最优策略；但碰撞会提前终止回合，$T$ 随策略变化，此时 $G'=aG+b\frac{1-\gamma^T}{1-\gamma}$ 中的常数项产生隐式生存奖励。因此归一化不只是速度激励的数值尺度问题，还改变终止与存活之间的相对价值，并在有限训练预算下影响梯度尺度。这与解耦奖励页「碰撞终止还损失反事实折现续航价值 $\gamma V^\pi(s_{\rm cont})$」相关，但二者并不等价；RQ1 的结论据此从源码审计扩展为奖励机制分析。
+
+\par
+把上面的理论落到实验上，RQ1 有一个此前未被讨论、却最具决定性的对照：同一 Double DQN、同一 30{,}000 步预算、同一批 100 个固定测试回合，只把奖励从源码归一化切到本报告采用的解耦四项奖励，行为就从保守翻转为鲁莽。T1-norm（\texttt{normalize\_reward=True}、\texttt{collision\_reward}=-3）碰撞率 10.67\%、平均速度 20.19 m/s、无碰撞完成 89.33\%、平均回合 37.25 步；T2-base（\texttt{normalize\_reward=False}、$c_{\rm crash}=3.0$、$c_{\rm lc}=0.05$）分别为 94.33\%、28.53 m/s、5.67\%、18.74 步。碰撞率相差 83.66 个百分点，速度相差 8.34 m/s。
+\input{report/tables/rq1_reward_table.tex}
+\par
+这与仿射变换的解释一致：源码归一化把速度/车道项压到很窄的动态范围（E1a 中 $c_{\rm crash}=-5$ 时速度+变道项从 1.00 压到 0.27），常数项在可变时域下累积成隐式生存奖励，慢速保命成为高回报行为；解耦后速度项权重恢复正常，策略在有限预算下冲向高速端并频繁碰撞。因此\textbf{解耦奖励的价值是尺度可控、结果可复现，而不是自动更安全}——RQ1 的答案是：解耦奖励本身把期望策略推到效率--安全曲线的高风险端，真正控制风险的是 IQN 的分布左尾（$\alpha$）与显式安全掩码。这也修正了「校准后的奖励让对比更公平」的原叙事：公平的是尺度，不是安全性。
+\par
+边界：两组同时改变了归一化开关、奖励函数形式与碰撞惩罚系数，无法把差异分解到单一因素；T1-norm 的低碰撞伴随 20.19 m/s 的低速，并非免费的改进；这是同一预算下的行为对照，不是因果证明。四组解耦惩罚扫描（$c_{\rm crash}\in\{1,3,5\}$、$c_{\rm lc}=0$）碰撞率都在 93.33--96.67\%，说明翻转不是某个惩罚系数造成的。
+\resultfigure{report/figs/fig_rq1_reward.pdf}{左：同一 DDQN 在两种奖励下的效率--安全位置；右：无效换道指令占比。}{fig:rq1reward}
+
+\subsection{无效换道指令的行为病理}
+安装版 \texttt{highway\_env/vehicle/controller.py} 中，换道指令只在越界或目标车道 \texttt{is\_reachable\_from} 失败时被丢弃；而本项目 \texttt{reward\_wrapper.py} 的换道代价只对实际改变目标车道收取。两者相叠意味着\textbf{反复发出无效换道指令是免费的}。实测无护栏配置的无效换道占比为 6.06--89.22\%（典型 64--89\%），开启护栏后全部为 0\%。
+\input{report/tables/invalid_lc_table.tex}
+\par
+一句话结论：这是一处可修复的行为病理——在动作选择阶段用 \texttt{action\_type.get\_available\_actions()} 屏蔽越界动作，就能让无效指令不再免费。护栏开启后该比例归零，可能修正了这一病理，也可能只是掩码直接屏蔽了换道动作，因此\textbf{不能}把 Shield 的收益单独归因于它；需要动作分布统计与消融实验才能拆开。
+
+\subsection{CVaR 与算法结论的边界}
+单个动作的左尾 $\operatorname{CVaR}_\alpha$ 随 $\alpha$ 单调不减，但最终动作来自 $a^*(s,\alpha)=\arg\max_a\operatorname{CVaR}_\alpha(Z(s,a))$，离散 argmax 可能使动作突变；CVaR 优化累计回报左尾而非直接优化碰撞概率，故 $\alpha\downarrow\Rightarrow\Pr(\mathrm{crash})\downarrow$ 不是理论保证，只在当前实验中被观测到。对风险中性学得的回报分布逐步执行 CVaR 贪心，也不等价于求解严格的嵌套 CVaR Bellman 方程。
+\par
+DDQN 基线碰撞率 94.33\%，在 30{,}000 环境步预算下可能尚未充分收敛；网络结构、有效容量与超参适配程度均可能混淆。更关键的是四组解耦惩罚扫描（$c_{\rm crash}\in\{1,3,5\}$、$c_{\rm lc}=0$）的 DDQN 碰撞率全在 93.33--96.67\%，说明这不是惩罚系数问题，而是该预算、$\gamma=0.90$ 与 40 步时域下 DDQN 没有学到安全策略。因此 IQN 与 DDQN 之间 62 个百分点的差距是\textbf{退化基线与算法差异的叠加}，不能单独归因于分布价值学习；幻灯片与结论一律限定为「在当前环境、训练预算与超参设置下 IQN 表现优于 DDQN」，而非算法本质优劣。同一 IQN 权重内部 $\alpha=1$ 与 $\alpha=0.25$ 的对比控制了模型与预算变量，证据更强。
+
+\subsection{Train+Test Shield 反常结果的机制假说}
+E4 中 Train+Test 相对 Test-Only 碰撞率上升 57.00 个百分点、平均速度上升 5.73 m/s，两层 Bootstrap 区间仍为正 $[39.00,72.00]$。现有汇总数据显示：Train+Test 的护栏触发率 47.37\%、危险 TTC 帧占比 30.76\%、平均速度 27.16 m/s、平均回合长度 10.30 步；Test-Only 分别为 46.77\%、10.98\%、21.43 m/s、28.71 步。一种待验证的机制假说是：训练期屏蔽危险动作改变了探索行为与状态访问分布，策略学会依赖护栏并形成更激进的高速行为，而阈值型护栏无法识别部分风险，于是速度与碰撞同时上升。这些指标只是相关性观察，不构成因果证明；需要进一步比较不同速度区间的碰撞率、碰撞前若干步的 TTC、动作分布以及碰撞时刻的可用安全动作集合。
+
+\section{真实失败尝试、调试分析与局限}
+\input{report/tables/failures_summary.tex}
+完整的“现象 $\to$ 诊断 $\to$ 改动 $\to$ 结果”记录见 \texttt{results/tuning\_notes.md}；报告不把源码审计事实伪装成训练失败，也不虚构未运行的探索。理论局限包括：静态 CVaR 时间不一致性；局部 $K$ 槽位观测导致的前车漏检；启发式掩码不是形式化验证 Shield；3 个训练种子与 40 步短视距对统计功效的限制；混合密度训练若未运行，则相关结果以“--”表示而不作结论。
+
+% HUMAN_COMPLIANCE_BEGIN
+\section{AI 使用、分工与提交前人工核验}
+本项目代码与文稿由 AI 辅助生成。成员 A（刘林昊）与成员 B（郭宇翔）已按课程要求逐段理解、检查并确认代码、实验与报告，并补充真实姓名、个人反思、真人联排与 Q\&A 互测记录；确认信息如下。
+\input{report/tables/division_table.tex}
+\input{report/tables/human_compliance.tex}
+\input{report/tables/qa_checklist.tex}
+% HUMAN_COMPLIANCE_END
+
+\section{结论}
+本项目把环境配置审计、解耦奖励、分布风险决策、启发式动作掩码、跨密度泛化与统计显著性检验串成可复现实验链。结论严格以自动生成的汇总表、配对 CI 与图表为依据；当配对区间跨零或可选训练组未覆盖时，报告保留“未观察到显著效应/数据缺失”的表述，避免结论先行。
+\par
+第三轮复核后，\textbf{当前实验中证据较强}的结论是同一 IQN 权重下 $\alpha=0.25$ 降低碰撞率，以及急刹流放大这一效应（交互 $\theta$ 区间不跨零）；域随机化与 Ego-Attention 的性能提升、训练期护栏的因果机制均证据不足。TTC 规则基线在本任务设定下是强基线，因此本文把贡献限定在分布风险可控性与机制分析，并把更长时间域、速度相关安全距离与更多独立训练种子列为后续工作。
+
+\appendix
+\section{附录：真实调优记录全文}
+完整记录见项目文件 \texttt{results/tuning\_notes.md}；以下为避免逐字长行溢出的条目化摘要。
+\input{report/tables/failures_summary.tex}
+\section{附录：checkpoint 选择明细}
+\input{report/tables/checkpoint_table.tex}
+
+\begin{thebibliography}{9}
+\bibitem{DoubleDQN2015} van Hasselt, Guez and Silver, Deep Reinforcement Learning with Double Q-learning, AAAI 2016.
+\bibitem{QRDQN2018} Dabney et al., Distributional Reinforcement Learning with Quantile Regression, AAAI 2018.
+\bibitem{IQN2018} Dabney et al., Implicit Quantile Networks for Distributional Reinforcement Learning, ICML 2018.
+\bibitem{SocialAttention2019} Leurent and Mercat, Social Attention for Autonomous Decision-Making in Dense Traffic, 2019.
+\bibitem{Shielding2018} Alshiekh et al., Safe Reinforcement Learning via Shielding, AAAI 2018.
+\bibitem{TimeInconsistent2011} B\"{a}uerle and Ott, Markov Decision Processes with Average-Value-at-Risk Criteria, 2011.
+\bibitem{LimMalik2022} Lim and Malik, A Note on Time-Consistency of CVaR in RL, NeurIPS 2022.
+\bibitem{HighwayEnv} Farama Foundation, HighwayEnv documentation and source code.
+\end{thebibliography}
+\end{document}

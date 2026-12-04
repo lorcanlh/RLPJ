@@ -1,0 +1,16 @@
+% 由 scripts/analyze_shield_mechanism.py 生成，勿手工编辑。
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{固定阈值与速度相关阈值的 TTC 规则基线对照（各密度每规则 30 回合，探索性）。}
+\begin{tabular}{lccccc}\toprule
+密度 & 规则 & 碰撞率 \% & 速度 m/s & 危险 TTC \% & 回合长度 \\\midrule
+Dense & fixed & 20.0 & 22.41 & 9.19 & 33.1 \\
+Dense & speed-aware & 20.0 & 22.28 & 8.94 & 33.1 \\
+Nominal & fixed & 0.0 & 25.66 & 0.83 & 40.0 \\
+Nominal & speed-aware & 0.0 & 25.66 & 0.83 & 40.0 \\
+Sparse & fixed & 0.0 & 29.28 & 0.0 & 40.0 \\
+Sparse & speed-aware & 0.0 & 29.28 & 0.0 & 40.0 \\
+Ultra--Dense & fixed & 26.67 & 20.91 & 12.62 & 30.77 \\
+Ultra--Dense & speed-aware & 26.67 & 20.7 & 13.12 & 30.7 \\
+\bottomrule
+\end{tabular}
+\end{table}

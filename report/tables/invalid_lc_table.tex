@@ -1,0 +1,14 @@
+% 由 scripts/analyze_rq1_behavior.py 生成，勿手工编辑。
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{无效换道指令占比与护栏模式。}
+\begin{tabular}{lcccc}\toprule
+配置 & 无效换道 \% & 碰撞率 \% & 速度 m/s & 回合长度 \\\midrule
+无护栏 · IQN Nominal & 78.94 & 32.33 & 23.19 & 33.02 \\
+无护栏 · IQN Dense & 70.84 & 72.33 & 22.23 & 21.4 \\
+无护栏 · DR Dense & 64.28 & 61.33 & 21.41 & 24.89 \\
+无护栏 · Attention Dense & 19.1 & 40.0 & 22.02 & 29.48 \\
+Test-Only · IQN Dense & 0.0 & 42.67 & 21.43 & 28.71 \\
+Train+Test · Shield Dense & 0.0 & 99.67 & 27.16 & 10.3 \\
+\bottomrule
+\end{tabular}
+\end{table}

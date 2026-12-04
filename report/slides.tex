@@ -1,0 +1,1053 @@
+% 课程展示 Beamer：统一字体栈 + 固定高度对称网格 + 满幅页面
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage[fontset=none]{ctex}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\usepackage{graphicx}
+\usepackage{animate}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{tcolorbox}
+\usepackage{hyperref}
+\tcbuselibrary{skins}
+
+\definecolor{pjink}{HTML}{14263D}
+\definecolor{pjnavy}{HTML}{1E3A5F}
+\definecolor{pjblue}{HTML}{2F6BFF}
+\definecolor{pjteal}{HTML}{008C8C}
+\definecolor{pjamber}{HTML}{E8A33D}
+\definecolor{pjbg}{HTML}{F3F6F9}
+\definecolor{pjsoft}{HTML}{E7EFF6}
+\definecolor{pjline}{HTML}{D5DFE8}
+\definecolor{pjtext}{HTML}{243447}
+\definecolor{pjmuted}{HTML}{62748A}
+
+\setmainfont{Open Sans}
+\setsansfont{Open Sans}
+\setmonofont{Latin Modern Mono}[Scale=0.88]
+\setCJKmainfont[Path=report/fonts/,UprightFont=NotoSansSC-Regular,BoldFont=NotoSansSC-Bold,ItalicFont=NotoSansSC-Regular,BoldItalicFont=NotoSansSC-Bold,Extension=.ttf]{NotoSansSC}
+\setCJKsansfont[Path=report/fonts/,UprightFont=NotoSansSC-Regular,BoldFont=NotoSansSC-Bold,ItalicFont=NotoSansSC-Regular,BoldItalicFont=NotoSansSC-Bold,Extension=.ttf]{NotoSansSC}
+\setCJKmonofont[Path=report/fonts/,UprightFont=NotoSansSC-Regular,BoldFont=NotoSansSC-Bold,ItalicFont=NotoSansSC-Regular,BoldItalicFont=NotoSansSC-Bold,Extension=.ttf]{NotoSansSC}
+\setmathfont{TeX Gyre DejaVu Math}[Scale=0.96]
+\renewcommand{\familydefault}{\sfdefault}
+\hypersetup{hidelinks,colorlinks=true,linkcolor=pjblue,urlcolor=pjblue}
+
+\setbeamersize{text margin left=0.85cm,text margin right=0.85cm}
+\setbeamercolor{background canvas}{bg=pjbg,fg=pjtext}
+\setbeamercolor{normal text}{fg=pjtext,bg=pjbg}
+\setbeamercolor{footline}{bg=pjbg,fg=pjmuted}
+\setbeamertemplate{navigation symbols}{}
+\setlength{\parskip}{0pt}
+\linespread{1.0}
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{2pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{2pt}
+
+\def\pjcurrentsection{课程项目}
+\newcommand{\pjsection}[1]{\def\pjcurrentsection{#1}}
+\newcommand{\pjnote}[1]{{\fontsize{8.5}{10.5}\selectfont\color{pjmuted}#1}}
+% 正文可用约 5.88cm：等高分组随内容伸缩，剩余空间由弹性间距均分
+\newcommand{\pjA}{2.75cm}
+\newcommand{\pjB}{2.05cm}
+\newcommand{\pjFA}{3.01cm}
+\newcommand{\pjFB}{1.80cm}
+\newcommand{\pjC}{0.60cm}
+\newcommand{\pjgap}{\vspace{0.08cm}}
+
+\setbeamertemplate{background}{%
+\begin{tikzpicture}[overlay,remember picture]
+\fill[pjink] (current page.north west) rectangle ([yshift=-0.13cm]current page.north east);
+\fill[pjteal] (current page.north west) rectangle ([xshift=2.4cm,yshift=-0.13cm]current page.north west);
+\fill[pjline] (current page.south west) rectangle ([yshift=0.035cm]current page.south east);
+\end{tikzpicture}}
+
+\setbeamertemplate{frametitle}{%
+  \vspace{0.03cm}%
+  \begin{minipage}[b]{\textwidth}
+  {\fontsize{8.5}{10}\selectfont\bfseries\color{pjteal}\pjcurrentsection\hfill
+   \color{pjmuted}\insertframenumber/\inserttotalframenumber}\par
+  \vspace{0.03cm}
+  {\fontsize{17}{20}\selectfont\bfseries\color{pjink}\insertframetitle}\par
+  \vspace{0.05cm}
+  \begin{tikzpicture}
+  \fill[pjteal] (0,0) rectangle (1.25cm,0.055cm);
+  \fill[pjline] (1.35cm,0.02cm) rectangle (\textwidth,0.045cm);
+  \end{tikzpicture}\par
+  \end{minipage}%
+}
+\setbeamertemplate{footline}{%
+  \hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=1.9ex,dp=0.3ex,leftskip=0.85cm,rightskip=0.85cm]{footline}
+  {\fontsize{7.5}{9}\selectfont\color{pjmuted}\insertshortauthor\hfill
+   课程期末项目 · 15 分钟汇报 + 5 分钟问答\hfill\pjcurrentsection}
+  \end{beamercolorbox}}%
+}
+
+\newtcolorbox{pjmath}[2]{enhanced,nobeforeafter,
+  colback=pjsoft,colframe=pjline,boxrule=0.5pt,arc=1.4mm,
+  left=8pt,right=8pt,top=2pt,bottom=2pt,
+  toptitle=2pt,bottomtitle=2pt,
+  colbacktitle=pjink,coltitle=white,
+  fonttitle=\bfseries\fontsize{8.8}{10.5}\selectfont,
+  fontupper=\fontsize{9.5}{11.5}\selectfont,
+  height=#2,valign=center,title={#1}}
+\newtcolorbox{pjcard}[2]{enhanced,nobeforeafter,
+  colback=white,colframe=pjline,boxrule=0.5pt,arc=1.4mm,
+  left=8pt,right=8pt,top=2pt,bottom=2pt,
+  toptitle=2pt,bottomtitle=2pt,
+  colbacktitle=pjsoft,coltitle=pjink,
+  fonttitle=\bfseries\fontsize{8.8}{10.5}\selectfont,
+  fontupper=\fontsize{9.5}{10.5}\selectfont\color{pjtext}\raggedright,
+  height=#2,valign=top,title={#1}}
+\newtcolorbox{pjfig}[2]{enhanced,nobeforeafter,
+  colback=white,colframe=pjline,boxrule=0.5pt,arc=1.4mm,
+  left=5pt,right=5pt,top=2pt,bottom=2pt,
+  toptitle=2pt,bottomtitle=2pt,
+  colbacktitle=pjsoft,coltitle=pjink,
+  fonttitle=\bfseries\fontsize{8.8}{10.5}\selectfont,
+  fontupper=\fontsize{8.8}{11}\selectfont\color{pjtext},
+  height=#2,valign=center,title={#1}}
+\newtcolorbox{pjtable}[2]{enhanced,nobeforeafter,
+  colback=white,colframe=pjline,boxrule=0.5pt,arc=1.4mm,
+  left=8pt,right=8pt,top=2pt,bottom=2pt,
+  toptitle=2pt,bottomtitle=2pt,
+  colbacktitle=pjink,coltitle=white,
+  fonttitle=\bfseries\fontsize{8.8}{10.5}\selectfont,
+  fontupper=\fontsize{7.8}{9.8}\selectfont\color{pjtext},
+  height=#2,valign=center,title={#1}}
+\newcommand{\pjtakeaway}[1]{%
+\begin{tcolorbox}[enhanced,nobeforeafter,colback=pjink,colframe=pjink,boxrule=0pt,arc=1.2mm,
+ left=8pt,right=8pt,top=2pt,bottom=2pt,height=\pjC,valign=center,
+ fontupper=\fontsize{9.2}{11}\selectfont]
+\textcolor{pjamber}{\bfseries 本页要点}\quad\color{white}#1
+\end{tcolorbox}}
+
+\graphicspath{{report/figs/}}
+\DeclareGraphicsExtensions{.pdf,.png,.jpg,.jpeg}
+\input{report/tables/result_macros.tex}
+
+\newcommand{\pjwatch}[3]{%
+\begin{columns}[T]
+\begin{column}{0.315\textwidth}\begin{pjcard}{观察点 1}{1.70cm}#1\end{pjcard}\end{column}
+\begin{column}{0.315\textwidth}\begin{pjcard}{观察点 2}{1.70cm}#2\end{pjcard}\end{column}
+\begin{column}{0.315\textwidth}\begin{pjcard}{观察点 3}{1.70cm}#3\end{pjcard}\end{column}
+\end{columns}}
+\newcommand{\pjanimation}[7]{%
+  \pjsection{07 · 决策演示}%
+  \begin{frame}[t]{#1}
+  \transfade
+  \begin{center}\animategraphics[autoplay,loop,width=0.80\textwidth]{5}{#2}{00}{39}\end{center}
+  \par\pjnote{HUD：动作、Q/CVaR、速度、净距、TTC、safe mask、shield trigger · 自动循环 · \href{run:\detokenize{#3}}{原始 MP4}}
+  \pjwatch{#4}{#5}{#6}
+  \vspace{0.10cm}
+  \pjtakeaway{#7}
+  \end{frame}}
+
+\title{高速公路换道决策：风险敏感 IQN、安全动作掩码与跨密度泛化}
+\author{刘林昊 \quad 郭宇翔}
+\date{2026 年 12 月}
+
+\begin{document}
+
+\begin{frame}[plain]
+\transfade
+\begin{tikzpicture}[remember picture,overlay]
+\fill[pjink] (current page.south west) rectangle (current page.north east);
+\fill[pjnavy] ([yshift=0.9cm]current page.south west) rectangle ([yshift=3.05cm]current page.south east);
+\foreach \y in {1.6,2.35} {\draw[white,opacity=0.28,line width=0.7pt,dashed] ([yshift=\y cm]current page.south west) -- ([yshift=\y cm]current page.south east);}
+\fill[pjteal] ([xshift=1.6cm,yshift=1.30cm]current page.south west) rectangle ++(1.15cm,0.34cm);
+\fill[pjamber] ([xshift=5.1cm,yshift=2.05cm]current page.south west) rectangle ++(1.15cm,0.34cm);
+\fill[pjteal,opacity=0.55] ([xshift=9.4cm,yshift=2.72cm]current page.south west) rectangle ++(1.15cm,0.34cm);
+\fill[pjteal] (current page.north west) rectangle ([xshift=0.20cm]current page.south west);
+\fill[pjteal] ([xshift=1.1cm,yshift=-1.50cm]current page.north west) rectangle ++(1.6cm,0.075cm);
+\node[anchor=west,text=white] at ([xshift=1.1cm,yshift=-1.95cm]current page.north west)
+  {\parbox{0.84\paperwidth}{\raggedright\fontsize{28}{33}\selectfont\bfseries 高速公路换道决策}};
+\node[anchor=west,text=pjsoft] at ([xshift=1.1cm,yshift=-3.00cm]current page.north west)
+  {\parbox{0.84\paperwidth}{\raggedright\fontsize{14}{18}\selectfont 风险敏感 IQN · 安全动作掩码 · 跨密度泛化}};
+\node[anchor=west,text=white] at ([xshift=1.1cm,yshift=-4.20cm]current page.north west)
+  {\parbox{0.84\paperwidth}{\raggedright\fontsize{13}{17}\selectfont\bfseries 刘林昊 \quad 郭宇翔\\\fontsize{10.5}{14}\selectfont 课程期末项目 · 15 分钟汇报 + 5 分钟问答}};
+\node[anchor=west,text=pjamber] at ([xshift=1.1cm,yshift=-5.35cm]current page.north west)
+  {\parbox{0.84\paperwidth}{\raggedright\fontsize{11}{14}\selectfont\bfseries \PJtotalRuns{} 个训练 run\quad · \quad \PJtestEpisodes{} 条测试记录\quad · \quad \PJevalSpecs{} 个评估配置}};
+\node[anchor=east,text=pjsoft] at ([xshift=-1.1cm,yshift=0.45cm]current page.south east)
+  {\fontsize{9}{11}\selectfont 2026 年 12 月};
+\end{tikzpicture}
+\end{frame}
+
+% ---------- 01 项目概览 ----------
+\pjsection{01 · 项目概览}
+\begin{frame}[t]{我们到底做了什么：六类自主工作}
+\transfade
+\begin{columns}[T]
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{01 环境审计}{\pjA}
+核对 highway-env 1.12.2 源码；统一 \(K=8\)、后视、低速档与解耦奖励。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{02 算法实现}{\pjA}
+从零实现 Double DQN、IQN-CVaR 与分位网格评估，并配套单元测试。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{03 实验与统计}{\pjA}
+\PJtrainingGroups{} 组、\PJtotalRuns{} run；固定验证集选 checkpoint；\PJevalSpecs{} 配置、\PJpairedComparisons{} 组配对 CI。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{04 Wrapper 与指标}{\pjB}
+反归一化、TTC、漏检率、换道与护栏触发统计。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{05 安全与表示}{\pjB}
+Action Mask、Shield、Ego-Attention 与混合密度 DR。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{06 演示与文稿}{\pjB}
+3 段 HUD 视频、\PJfigureCount{} 对矢量图与 TeX 文稿。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{不是调用现成算法包：从源码审计、指标、网络到统计评估与演示全部自建。}
+\end{frame}
+
+\begin{frame}[t]{三个研究问题与可证伪假设}
+\transfade
+\begin{pjmath}{假设与证伪条件：先写清什么结果会推翻结论}{\pjA}
+\[
+\begin{aligned}
+H_1 &: K=5 \text{ 漏检显著，归一化压缩速度动态范围};\\
+H_2 &: \operatorname{CVaR}_{0.25} \text{ 优于均值，随机急刹下效应更强};\\
+H_3 &: \text{Train+Test Shield 降低碰撞且缓解速度损失}.
+\end{aligned}
+\]
+\end{pjmath}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{RQ1 奖励机制}{\pjB}
+默认归一化是否压缩速度激励？解耦奖励下如何权衡效率与风险？
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{RQ2 分布风险}{\pjB}
+不重训调小 \(\alpha_{\rm eval}\) 能否降碰撞？随机急刹是否放大效应？
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{RQ3 泛化与安全}{\pjB}
+OOD 为何退化？DR、Action Mask、Attention 各自作用？
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{配对 95\% CI 跨零或方向相反时如实报告；不挑选种子，不预设死结论。}
+\end{frame}
+
+\begin{frame}[t]{实验矩阵：从 P0 到 P2}
+\transfade
+\begin{pjtable}{12 组训练、36 个 run、统一预算}{\pjA}
+\centering
+\begin{tabular}{@{}p{0.05\linewidth}p{0.25\linewidth}p{0.26\linewidth}p{0.34\linewidth}@{}}
+\toprule
+层级 & 训练组 & 环境与变体 & 要回答的问题 \\
+\midrule
+P0 & T2-base / T3-iqn / T4-align / T6-shield & Nominal & 基线、\(\alpha\) 扫描、风险对齐、护栏训测 \\
+P1 & T2-sweep / T3-stoch & 软惩罚 / Nominal-Stoch & 奖励前沿、内生随机急刹边界 \\
+P2 & T5-dr / T7-attn / T1-norm & DR / Attention / 源奖励 & OOD、排列不变、归一化对照 \\
+\bottomrule
+\end{tabular}
+\end{pjtable}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{训练预算}{\pjB}
+每组 3 个种子；每 run 30{,}000 步、15{,}000 次更新。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{吞吐基准}{\pjB}
+\PJbenchmarkSeconds{} 秒真实基准；\PJparallelEnvs{} 并行，\PJthroughput{} steps/s。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{固定测试集}{\pjB}
+种子 20000--20099；\PJevalSpecs{} 配置，\PJtestEpisodes{} 条记录。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{同一预算、同一观测、同一测试种子，保证模块之间的比较可归因。}
+\end{frame}
+
+% ---------- 02 环境审计 ----------
+\pjsection{02 · 环境审计}
+\begin{frame}[t]{源码审计：默认归一化的尺度耦合}
+\transfade
+\begin{pjmath}{默认奖励线性映射：分子分母同时被碰撞惩罚改写}{\pjA}
+\[
+\begin{aligned}
+r_{\rm norm}&=\operatorname{lmap}\!\left(r_{\rm raw},[c_{\rm crash},M_{\rm pos}],[0,1]\right)
+=\frac{r_{\rm raw}-c_{\rm crash}}{M_{\rm pos}-c_{\rm crash}},\\
+M_{\rm pos}&=w_{\rm high\_speed}+w_{\rm right\_lane}.
+\end{aligned}
+\]
+\end{pjmath}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{尺度后果}{\pjB}
+解耦奖励把动态范围固定为 \PJeOneRangeMinusOne{}；归源归一化在 \(c_{\rm crash}=-5\) 时压到 \PJeOneRangeMinusFive{}，速度激励几乎被吃掉。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{源码核对}{\pjB}
+\texttt{lane\_change\_reward} 未进 \texttt{\_rewards()}；fast 变体靠车辆标志关闭 \texttt{check\_collisions}；目标速度常量在 MDPVehicle。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{先读源码再设奖励：否则调大碰撞惩罚会悄悄改写速度项的权重。}
+\end{frame}
+
+\begin{frame}[t]{观测反归一化、净距与槽位漏检}
+\transfade
+\begin{pjmath}{把归一化观测还原为 SI，再计算安全量}{\pjA}
+\[
+\begin{aligned}
+x_{\rm SI}&=\frac{x_{\rm norm}+1}{2}(x_{\max}-x_{\min})+x_{\min},\\
+d_{\rm net}&=\max(|\Delta x|-L,0),\quad
+\mathrm{TTC}_{\rm front}=\frac{d_{\rm net}}{\max(-\Delta v_x,\epsilon)}.
+\end{aligned}
+\]
+\end{pjmath}
+\pjgap
+\begin{pjtable}{E0 真值扫描：前车漏检率}{\pjB}
+\centering
+\begin{tabular}{cccc}
+\toprule
+密度 & \(K=5\) & \(K=8\) & \(K=10\) \\
+\midrule
+Nominal & \PJeZeroKFiveNominal{}\% & \PJeZeroKEightNominal{}\% & \PJeZeroKTenNominal{}\% \\
+Ultra-Dense & \PJeZeroKFiveUltra{}\% & \PJeZeroKEightUltra{}\% & \PJeZeroKTenUltra{}\% \\
+\bottomrule
+\end{tabular}
+\end{pjtable}
+\pjtakeaway{槽位漏检把本道前车挤出观测，安全判据因此失真；全项目统一 \(K=8\)。}
+\end{frame}
+
+% ---------- 03 奖励与安全 ----------
+\pjsection{03 · 奖励与安全}
+\begin{frame}[t]{解耦奖励：把尺度拿回来}
+\transfade
+\begin{pjmath}{每步奖励与两个归一化量}{\pjA}
+\[
+\begin{aligned}
+r_t &= w_v\,\tilde v_t+w_r\,\tilde l_t-c_{\rm crash}\mathbb{I}_{\rm crash}-c_{\rm lc}\mathbb{I}_{\rm actual\_lc},\\
+\tilde v_t &=\operatorname{clip}\!\left(\frac{v_{x,t}-15}{15},0,1\right),\quad
+\tilde l_t=\frac{l_t^{\rm target}}{3}.
+\end{aligned}
+\]
+\end{pjmath}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{速度项}{\pjB}
+截断到 \([0,1]\)，越界无效指令不计代价。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{换道代价}{\pjB}
+只统计 \texttt{target\_lane\_index[2]} 的真实变化。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{碰撞续航价值}{\pjB}
+终止还损失 \(\gamma V^\pi(s_{\rm cont})\)，不只是显式惩罚。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{把尺度从环境归一化里拿回来，奖励参数才具有可解释的物理含义。}
+\end{frame}
+
+\begin{frame}[t]{TTC 规则基线与动作掩码}
+\transfade
+\begin{pjmath}{安全判据与掩码条件}{\pjA}
+\fontsize{9.5}{12}\selectfont
+\[
+\begin{aligned}
+d_{\rm net}&=\max(|\Delta x|-L,0),\quad
+\mathrm{TTC}_{\rm front}=\frac{d_{\rm net}}{\max(-\Delta v_x,\epsilon)},\\
+\mathrm{TTC}_{\rm rear}&=\frac{d_{\rm net}}{\max(\Delta v_x,\epsilon)},\quad
+m_a(s)=\mathbb{I}[d_{\rm front}>12,\mathrm{TTC}>2,d_{\rm rear}>8],\\
+d_{\rm front}&<15\Rightarrow\text{屏蔽 FASTER},\qquad
+d_{\rm front}<10\Rightarrow\text{屏蔽 IDLE}.
+\end{aligned}
+\]
+\end{pjmath}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{规则基线}{\pjB}
+固定优先级直接选动作，给学习策略一个可比较的安全参照；它不依赖任何训练权重。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{能力边界}{\pjB}
+掩码只在安全子集内保留学习的价值排序，是启发式运动学约束，不是形式化验证 Shield。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{掩码不改变价值排序，只删掉物理上明显不可行的动作，保留可学习性。}
+\end{frame}
+
+% ---------- 04 风险敏感算法 ----------
+\pjsection{04 · 风险敏感算法}
+\begin{frame}[t]{Double DQN：期望回报基线}
+\transfade
+\begin{pjmath}{目标与状态编码}{\pjA}
+\[
+\begin{aligned}
+y^{\rm DDQN}&=r+\gamma(1-\mathbb{I}_{\rm terminated})Q_{\theta^-}\!\left(s',\arg\max_{a'}Q_\theta(s',a')\right),\\
+\psi_{\rm MLP}(s)&=\operatorname{ReLU}\!\left(W_2\operatorname{ReLU}(W_1\operatorname{vec}(s))\right),\quad Q_\theta(s,a)=\operatorname{head}(\psi(s))_a.
+\end{aligned}
+\]
+\end{pjmath}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{实现细节}{\pjB}
+Polyak 软更新、梯度裁剪 10、batch 64；每 2 个环境步做 1 次梯度更新。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{为什么保留}{\pjB}
+T2-base 与 T3-iqn 使用相同解耦奖励、同一 \(K=8\) 观测、同一训练预算，用于分离分布学习的净效果。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{基线不是陪衬：它是判断 IQN 收益是否来自分布建模的对照组。}
+\end{frame}
+
+\begin{frame}[t]{IQN：状态编码 × 分位嵌入}
+\transfade
+\begin{pjmath}{余弦分位嵌入与分位价值}{\pjA}
+\[
+\begin{aligned}
+\phi_j(\tau)&=\operatorname{ReLU}\!\left(\sum_{i=0}^{63}\cos(\pi i\tau)w_{ij}+b_j\right),\quad j=1,\dots,256,\\
+Z_\tau(s,a)&=f_{\rm IQN}\!\left(\psi(s)\odot\phi(\tau)\right)_a,\quad Z_\tau\in\mathbb{R}^{B\times N_\tau\times 5}.
+\end{aligned}
+\]
+\end{pjmath}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{分位采样}{\pjB}
+训练时 \(\tau,\tau'\sim\mathcal{U}(0,1)\)。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{目标动作}{\pjB}
+在 \((0,\alpha_{\rm train}]\) 采样分位点。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{参数规模}{\pjB}
+在线网络不足 \(10^5\) 参数，瓶颈在 15 Hz 仿真。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{一个网络同时给出整条回报分布，风险偏好可以在评估时再决定。}
+\end{frame}
+
+\begin{frame}[t]{IQN 损失：成对分位 TD}
+\transfade
+\begin{pjmath}{成对 TD 误差与 Quantile Huber Loss}{\pjA}
+\[
+\begin{aligned}
+\delta_{ij}&=r+\gamma(1-\mathbb{I}_{\rm terminated})Z_{\theta^-,\tau'_j}(s',a^*)-Z_{\theta,\tau_i}(s,a_{\rm exec}),\\
+\mathcal{L}&=\frac{1}{N_\tau N'_\tau}\sum_{i,j}\left|\tau_i-\mathbb{I}_{\delta_{ij}<0}\right|\frac{L_\kappa(\delta_{ij})}{\kappa},\quad \kappa=1.
+\end{aligned}
+\]
+\end{pjmath}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{零重训近似}{\pjB}
+\(\alpha_{\rm train}=1\)：训练目标覆盖全分位范围，评估期再截左尾。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{风险目标对齐}{\pjB}
+\(\alpha_{\rm train}=0.25\)：训练期就按左尾选目标动作，作为对照检验时间一致性。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{损失里 \(\tau_i\) 的权重让每个分位点学自己的分位数，而不是学均值。}
+\end{frame}
+
+\begin{frame}[t]{CVaR 评估：确定性中点网格}
+\transfade
+\begin{pjmath}{评估网格与风险动作}{\pjA}
+\[
+\begin{aligned}
+\tau_k&=\alpha_{\rm eval}\frac{k-0.5}{32},\quad k=1,\dots,32,\\
+\hat Q_{\alpha_{\rm eval}}(s,a)&=\frac{1}{32}\sum_{k=1}^{32}Z_{\tau_k}(s,a),\quad
+a_{\rm eval}=\arg\max_a \hat Q_{\alpha_{\rm eval}}(s,a).
+\end{aligned}
+\]
+\end{pjmath}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{为什么平滑}{\pjB}
+分位点按固定中点取值，不会因评估抽样引入额外噪声；\(\alpha\) 连续变化时动作边界也连续移动。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{理论边界}{\pjB}
+静态 \(\operatorname{CVaR}_\alpha\) 在多步 MDP 中时间不一致；逐步贪心对应嵌套风险算子，严格解需扩展状态空间。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{风险偏好是推理期旋钮，但它是近似而非严格的嵌套风险最优策略。}
+\end{frame}
+
+\begin{frame}[t]{SAME\_STEP：终态与重置态分离}
+\transfade
+\begin{pjmath}{回放转移与自举系数}{\pjA}
+\[
+\begin{aligned}
+\text{buffer}&\leftarrow(s_t,a_t,r_t,s_{\rm final},\mathbb{I}_{\rm terminated},m_{\rm final}),\\
+y&=r+\gamma(1-\mathbb{I}_{\rm terminated})\max_{a'}Q(s_{\rm final},a').
+\end{aligned}
+\]
+\end{pjmath}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{终态用于回放}{\pjB}
+\texttt{final\_obs} 与 \texttt{final\_info["safe\_mask"]} 写进回放，保证 TD 目标在真实终态上计算。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{重置态用于下一步}{\pjB}
+\texttt{current\_obs} 与 \texttt{current\_safe\_mask} 才用于选下一动作，否则会用上一回合终态约束新回合。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{向量环境同一步自举时，两个观测语义完全不同，混用会静默污染训练。}
+\end{frame}
+
+\begin{frame}[t]{Train+Test Shield：三处同步}
+\transfade
+\begin{pjmath}{安全子集与掩码 Q}{\pjA}
+\[
+\begin{aligned}
+A_{\rm safe}(s)&=\{a:m_a(s)=1\},\quad a_{\rm exec}=\arg\max_{a\in A_{\rm safe}(s)}Q(s,a),\\
+Q_{\rm TD}(s',a)&=\begin{cases}Q(s',a),& m_a(s')=1,\\ -10^9,& m_a(s')=0.\end{cases}
+\end{aligned}
+\]
+\end{pjmath}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{训练期}{\pjB}
+\(\epsilon\)-greedy 只在 \(A_{\rm safe}(s)\) 内采样；回放存实际执行动作 \(a_{\rm exec}\) 与 \texttt{next\_safe\_mask}。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{测试期}{\pjB}
+同一掩码规则作用于评估动作；\texttt{shield\_triggered} 统计护栏实际介入的步数占比。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{只在测试期加护栏会造成训练—测试分布不一致，三处必须同时对齐。}
+\end{frame}
+
+\begin{frame}[t]{Ego-Attention：排列不变表示}
+\transfade
+\begin{pjmath}{Q/K/V、Padding Mask 与注意力池化}{\pjA}
+\[
+\begin{aligned}
+e_i&=\operatorname{MLP}(o_i),\ q=W_Qe_0,\ k_i=W_Ke_i,\ v_i=W_Ve_i,\quad p_i=\mathbb{I}_{o_i[\text{presence}]>0},\\
+\alpha_{h,i}&=\operatorname{softmax}_j\!\left(q_h^\top k_j/\sqrt{d_h}+\log p_j\right),\quad
+\psi(s)=\operatorname{MLP}\!\left(e_0,\sum_i\alpha_{h,i}v_i\right).
+\end{aligned}
+\]
+\end{pjmath}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{实现}{\pjB}
+2 heads、每头 64 维、\(d_{\rm attn}=128\)；置换周车行序 \(1,\dots,K-1\) 后输出不变。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{可解释性}{\pjB}
+输出 \(A\in\mathbb{R}^{B\times2\times K}\) 供热图可视化；单元测试验证排列不变性。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{把"第几行是哪辆车"这一伪信息去掉，策略只能依赖车辆集合本身。}
+\end{frame}
+
+\begin{frame}[t]{混合密度 DR 与随机急刹}
+\transfade
+\begin{pjmath}{域随机化与风险注入}{\pjA}
+\[
+\begin{aligned}
+M&\sim\{25,50,75\},\quad \rho\sim\mathcal{U}(0.7,1.5),\quad M_{\rm OOD}=90,\ \rho_{\rm OOD}=1.8,\\
+\mathbb{P}(\text{brake})&=0.08,\quad v_{\rm target}^{\rm front}\leftarrow v_{\rm target}^{\rm front}-5\ \mathrm{m/s}.
+\end{aligned}
+\]
+\end{pjmath}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{DR 的目的}{\pjB}
+训练覆盖稀疏、标准、拥挤；Ultra-Dense 完全不参与训练，专门留作 OOD 测试。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{随机急刹的目的}{\pjB}
+构造明确的物理左尾风险，检验 CVaR 在什么条件下真的起作用、什么时候失效。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{分布偏移不是噪声装饰，而是检验"风险敏感是否真的有用"的压力测试。}
+\end{frame}
+
+% ---------- 05 训练与统计 ----------
+\pjsection{05 · 训练与统计}
+\begin{frame}[t]{训练协议与 checkpoint 选择}
+\transfade
+\begin{pjmath}{超参数、探索衰减与唯一选择准则}{\pjA}
+\[
+\begin{aligned}
+T&=30{,}000,\ |\mathcal{D}|=50{,}000,\ \text{UTD}=0.5,\ \gamma=0.90,\ \rho=0.005,\ \text{lr}=5\times10^{-4},\\
+\epsilon(t)&=\max\!\left(0.05,\,1-0.95\,t/12{,}000\right),\quad
+k^*=\arg\max_{k}\ \tfrac{1}{20}\sum_{s=10000}^{10019}R^{\rm val}_{k,s}.
+\end{aligned}
+\]
+\end{pjmath}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{实现}{\pjB}
+每 2 个环境步做 1 次梯度更新；batch 64；梯度裁剪 10；目标网络 Polyak 软更新。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{选择纪律}{\pjB}
+验证集种子 10000--10019 与测试集 20000--20099 完全隔离，测试集全程不参与模型选择。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{用同一条准则选所有模型的 checkpoint，避免把调参信息泄漏进结论。}
+\end{frame}
+
+\begin{frame}[t]{指标与配对 Bootstrap 95\% CI}
+\transfade
+\begin{pjmath}{逐回合指标、配对差值与置信区间}{\pjA}
+\[
+\begin{aligned}
+\text{crash}&=N^{-1}\sum_i\mathbb{I}_{\rm crash}^{(i)},\quad
+\text{dangerTTC}={\textstyle\sum_{i,t}\mathbb{I}_{\mathrm{TTC}_{i,t}<1.5}}\,\big/\,\sum_i T_i,\\
+\Delta_s&=\tfrac{1}{3}\sum_{\text{seed}=0}^{2}\left(X^{(A)}_{s,\text{seed}}-X^{(B)}_{s,\text{seed}}\right),\quad
+\mathrm{CI}_{95\%}=\left[Q_{2.5}(\bar\Delta^*),Q_{97.5}(\bar\Delta^*)\right].
+\end{aligned}
+\]
+\end{pjmath}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{逐回合指标}{\pjB}
+碰撞率、存活率、危险 TTC 帧占比、最小前向净距、平均速度、换道/min、护栏拦截、前车漏检。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{配对原则}{\pjB}
+同一测试回合种子、跨训练种子平均后再做差值；不把 300 个回合当作独立同分布样本混算。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{\PJpairedComparisons{} 组对比都报告配对区间，跨零就如实写成证据不足。}
+\end{frame}
+
+% ---------- 06 实验结果 ----------
+\pjsection{06 · 实验结果}
+\begin{frame}[t]{E0/E1：观测漏检与尺度耦合}
+\transfade
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjfig}{E0 · 槽位漏检}{\pjFA}
+\centering\includegraphics[width=\linewidth,height=2.20cm,keepaspectratio]{report/figs/fig_e0_occlusion.pdf}\par
+\end{pjfig}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjfig}{E1a · 归一化尺度耦合}{\pjFA}
+\centering\includegraphics[width=\linewidth,height=2.20cm,keepaspectratio]{report/figs/fig_e1a_reward_scaling.pdf}\par
+\end{pjfig}
+\end{column}
+\end{columns}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{E0 结论}{\pjFB}
+\(K=5\) 漏检 \PJeZeroKFiveUltra{}\%，\(K=8\) 降到 \PJeZeroKEightUltra{}\%。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{E1a 结论}{\pjFB}
+动态范围由 \PJeOneRangeMinusOne{} 压缩至 \PJeOneRangeMinusFive{}。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{两项前置校准解释了后续所有实验为什么要自建 Wrapper 与观测。}
+\end{frame}
+
+\begin{frame}[t]{E1b：效率--安全 Pareto 前沿}
+\transfade
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjfig}{E1b · 效率/安全前沿}{\pjFA}
+\centering\includegraphics[width=\linewidth,height=2.20cm,keepaspectratio]{report/figs/fig_e1b_pareto.pdf}\par
+\end{pjfig}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjmath}{扫描目标与取值}{\pjFA}
+\[
+\begin{aligned}
+&\max\ \text{speed},\quad \min\ \text{crash},\\
+&(c_{\rm crash},c_{\rm lc})\in\{(1,0.05),\\
+&\qquad (3,0.05),(5,0.05),(3,0)\}.
+\end{aligned}
+\]
+\end{pjmath}
+\end{column}
+\end{columns}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{读图}{\pjFB}
+前沿是权衡曲线；提高安全通常要付出平均速度。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{用途}{\pjFB}
+为 P0 选定同奖励基线，避免"惩罚越大越好"。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{后续算法对比都固定在同一奖励设置上，保证差异只来自算法。}
+\end{frame}
+
+\begin{frame}[t]{E2：零重训 \(\alpha_{\rm eval}\) 风险调控}
+\transfade
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjfig}{E2 · 安全性与效率}{\pjFA}
+\centering\includegraphics[width=\linewidth,height=2.20cm,keepaspectratio]{report/figs/fig_e2_alpha.pdf}\par
+\end{pjfig}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjmath}{配对差值}{\pjFA}
+\[
+\begin{aligned}
+\Delta_{\rm crash}&=\mathrm{crash}_{\alpha=0.25}-\mathrm{crash}_{\alpha=1}\\
+&=\PJalphaCrashDiff{}\ \text{个百分点},\\
+\mathrm{CI}_{95\%}&=[\PJalphaCrashCILow{},\PJalphaCrashCIHigh{}].
+\end{aligned}
+\]
+\end{pjmath}
+\end{column}
+\end{columns}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{安全收益}{\pjFB}
+不重训即可平滑降低碰撞率，区间\PJalphaNominalCIStatus{}。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{效率代价}{\pjFB}
+平均速度下降 \PJalphaSpeedDiff{} m/s，两个维度必须一起报告。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{风险调控不是免费午餐：碰撞与速度要放在同一张图里判断。}
+\end{frame}
+
+\begin{frame}[t]{E2：随机急刹边界与显著性}
+\transfade
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjfig}{配对 Bootstrap 95\% 区间}{\pjFA}
+\centering\includegraphics[width=\linewidth,height=2.20cm,keepaspectratio]{report/figs/fig_paired_ci.pdf}\par
+\end{pjfig}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjmath}{Nominal-Stoch}{\pjFA}
+\fontsize{9}{11}\selectfont
+\[
+\begin{aligned}
+\Delta_{\rm crash}&=\PJstochAlphaCrashDiff{}\ \text{个百分点},\\
+\mathrm{CI}_{95\%}&=[\PJstochAlphaCrashCILow{},\PJstochAlphaCrashCIHigh{}],\\
+\text{IQN}_{\alpha=1}&=\PJiqnCrash{}\%,\\
+\text{DDQN}&=\PJddqnCrash{}\%.
+\end{aligned}
+\]
+\end{pjmath}
+\end{column}
+\end{columns}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{左尾效应}{\pjFB}
+随机急刹下区间\PJalphaStochCIStatus{}，风险偏好收益更明显。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{边界条件}{\pjFB}
+左尾风险由物理急刹注入时才放大；平稳车流里边际收益更小。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{相同测试回合配对后再 Bootstrap，避免把车流随机性误判成算法差异。}
+\end{frame}
+
+\begin{frame}[t]{E3/E4：OOD 与护栏训测耦合}
+\transfade
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjfig}{E3 · 密度泛化}{\pjFA}
+\centering\includegraphics[width=\linewidth,height=2.20cm,keepaspectratio]{report/figs/fig_e3_density.pdf}\par
+\end{pjfig}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjfig}{E4 · 护栏三种模式}{\pjFA}
+\centering\includegraphics[width=\linewidth,height=2.20cm,keepaspectratio]{report/figs/fig_e4_shield.pdf}\par
+\end{pjfig}
+\end{column}
+\end{columns}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{E3 OOD}{\pjFB}
+DR \PJoodDrCrash{}\% vs Nominal 训练 \PJoodNominalCrash{}\%。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{E4 护栏}{\pjFB}
+Test-Only 减 No \PJshieldTestNoCrashDiff{}；Train+Test 相对 Test-Only 为 \PJshieldTrainTestCrashDiff{}，与 \(H_3\) 不一致。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{护栏训测耦合出现反直觉结果，如实报告而不是修改假设迁就结论。}
+\end{frame}
+
+\begin{frame}[t]{E5：排列不变与机制核验}
+\transfade
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjfig}{E5 · 注意力权重热图}{\pjFA}
+\centering\includegraphics[width=\linewidth,height=2.20cm,keepaspectratio]{report/figs/fig_e5_attention.pdf}\par
+\end{pjfig}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjmath}{置换不变与数值核验}{\pjFA}
+\fontsize{8.5}{10.5}\selectfont
+\[
+\begin{aligned}
+\pi:\{1,\dots,K-1\}&\to\{1,\dots,K-1\},\\
+\psi(o_{0:\pi})&=\psi(o_{0:K-1}),\\
+\max_a|Q_\psi(o)&-Q_\psi(o_\pi)|\\
+&=\PJattentionMaxDiff{}.
+\end{aligned}
+\]
+\end{pjmath}
+\end{column}
+\end{columns}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{Dense 表现}{\pjFB}
+表示结构在拥挤场景带来明显收益。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{机制核验}{\pjFB}
+单测验证排列不变，注意力列随同一置换映射。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{不仅看最终分数，也用数值与可视化确认机制确实按设计工作。}
+\end{frame}
+
+% ---------- 07 决策演示 ----------
+\pjanimation{动画 1：DDQN 与 IQN 的逐步决策}{anim/ddqniqn/frame_}{../results/videos/demo_ddqn_iqn.mp4}
+{左栏期望回报，右栏分位价值。}
+{看动作条：两者是否选不同车道。}
+{看净距与 TTC 的风险累积。}
+{同一回合、同一 HUD，对比期望回报与分布价值的行为差异。}
+
+\pjanimation{动画 2：\(\alpha\) 风险调控}{anim/alphacontrol/frame_}{../results/videos/demo_alpha_control.mp4}
+{左右为 \(\alpha=1\) 与 \(0.25\)。}
+{看 CVaR 读数随 \(\alpha\) 下降。}
+{看速度与换道频率的代价。}
+{风险是推理期旋钮，代价是平均速度下降。}
+
+\pjanimation{动画 3：Safety Shield 三种模式}{anim/shield/frame_}{../results/videos/demo_shield.mp4}
+{三种护栏模式并排回放。}
+{看 safe mask 屏蔽了哪些动作。}
+{看 shield trigger 介入时刻。}
+{护栏要在训练、回放与 TD 目标三处同步。}
+
+% ---------- 08 复盘 ----------
+\pjsection{08 · 复盘}
+\begin{frame}[t]{真实调试与结论边界}
+\transfade
+\begin{columns}[T]
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{环境坑 · 注册时机}{\pjA}
+现象：找不到 \texttt{highway-v0}。诊断：包导入时才注册环境。改动：make\_env 显式导入。结果：单测通过。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{指标坑 · 观测错位}{\pjA}
+现象：E0 漏检近 90\%。诊断：观测与道路真值错位。改动：步进前同时读取。结果：漏检随 \(K\) 单调下降。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{展示坑 · 无头渲染}{\pjA}
+现象：无头视频全黑。诊断：虚拟驱动下渲染器被关闭。改动：offscreen 并强制开启。结果：HUD 正常。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{理论边界}{\pjB}
+静态 CVaR 在多步 MDP 中时间不一致，只声称逐步贪心近似。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{统计边界}{\pjB}
+配对 CI 跨零即写证据不足；不扩充独立样本量。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{记录边界}{\pjB}
+完整 22 条调试链见项目调优记录。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{失败尝试与反直觉结论都保留在报告里，呈现真实探索过程。}
+\end{frame}
+
+% ---------- 09 问答与合规 ----------
+\pjsection{09 · 问答与合规}
+\begin{frame}[t]{5 分钟问答：六类问题与回答要点}
+\transfade
+\begin{columns}[T]
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{Q1 环境}{\pjA}
+fast 变体 3 车道、5 Hz、关闭非受控车碰撞；默认目标速度与无后视配置限制低速跟驰。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{Q2 观测与奖励}{\pjA}
+Kinematics 按 \(|\Delta x|\) 排序；\(K=5\) 后视被侧后近车占满。归一化压缩速度/车道奖励动态范围。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{Q3 算法}{\pjA}
+中点网格消除推理噪声；\(\alpha_{\rm train}=1\) 为零重训近似；静态 CVaR 时间不一致。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{Q4 安全}{\pjB}
+Action Mask 是启发式约束，护栏需三处同步。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{Q5 表示}{\pjB}
+presence Mask 与池化实现排列不变。
+\end{pjcard}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{pjcard}{Q6 统计}{\pjB}
+配对后再 Bootstrap，\PJpairedComparisons{} 组均报 95\% CI。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{每题都给出可复现的口径与边界，不回避与假设不一致的结果。}
+\end{frame}
+
+\begin{frame}[t]{分工、本人核验与复现}
+\transfade
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{复现规模}{\pjA}
+\PJtotalRuns{} run、\PJtrainingGroups{} 训练组、\PJevalSpecs{} 评估配置、\PJtestEpisodes{} 条测试记录、\PJpairedComparisons{} 组配对 CI、\PJfigureCount{} 对矢量图、\PJvideoCount{} 段视频；依赖版本与命令见 \texttt{README.md}。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{课程合规}{\pjA}
+\begin{itemize}
+  % HUMAN_COMPLIANCE_SLIDE_BEGIN
+  \item 成员 A：刘林昊；成员 B：郭宇翔。
+  \item 已完成 15 分钟联排、5 分钟 Q\&A 互测及 AI 辅助核验。
+  \item 互测题卡见 \texttt{qa\_checklist.tex}。
+  % HUMAN_COMPLIANCE_SLIDE_END
+\end{itemize}
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjgap
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{交付物}{\pjB}
+报告 PDF、Beamer PDF、代码与运行说明、HUD 视频、逐页预览与终检记录。
+\end{pjcard}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{pjcard}{本人核验}{\pjB}
+AI 辅助代码与文稿已由两位成员逐段核验；联排与互测记录同步归档。
+\end{pjcard}
+\end{column}
+\end{columns}
+\pjtakeaway{所有数字由 \texttt{result\_macros.tex} 从实验产物自动生成，文稿与结果同源。}
+\end{frame}
+
+\begin{frame}[plain]
+\transfade
+\begin{tikzpicture}[remember picture,overlay]
+\fill[pjink] (current page.south west) rectangle (current page.north east);
+\fill[pjnavy] ([yshift=0.8cm]current page.south west) rectangle ([yshift=2.2cm]current page.south east);
+\foreach \y in {1.1,1.8} {\draw[white,opacity=0.20,line width=0.7pt,dashed] ([yshift=\y cm]current page.south west) -- ([yshift=\y cm]current page.south east);}
+\fill[pjteal] (current page.north west) rectangle ([xshift=0.20cm]current page.south west);
+\node[anchor=west,text=pjamber] at ([xshift=1.1cm,yshift=-1.15cm]current page.north west)
+  {\fontsize{10}{12}\selectfont\bfseries 课程期末项目 / 15 分钟汇报 + 5 分钟问答};
+\fill[pjteal] ([xshift=1.1cm,yshift=-1.55cm]current page.north west) rectangle ++(1.6cm,0.06cm);
+\foreach \x/\t/\s in {1.1/解耦奖励/固定奖励尺度,5.6/IQN-CVaR/推理期调风险,10.1/配对统计/如实报告区间} {
+  \fill[pjnavy] ([xshift=\x cm,yshift=-2.05cm]current page.north west) rectangle ++(4.3cm,-1.40cm);
+  \node[anchor=north west,text=white] at ([xshift=\x cm,yshift=-2.28cm]current page.north west)
+    {\parbox{4.0cm}{\raggedright\fontsize{12}{15}\selectfont\bfseries \t\\[0.20em]\fontsize{9}{11}\selectfont\color{pjsoft}\s}};
+}
+\fill[pjteal] ([xshift=-1.4cm,yshift=-0.42\paperheight]current page.center) rectangle ++(2.8cm,0.07cm);
+\node[anchor=center,text=white] at ([yshift=0.005\paperheight]current page.center)
+  {\fontsize{30}{36}\selectfont\bfseries 谢谢，欢迎提问};
+\node[anchor=center,text=pjsoft] at ([yshift=-0.10\paperheight]current page.center)
+  {\fontsize{12}{16}\selectfont 刘林昊 \quad 郭宇翔 \quad · \quad 2026 年 12 月};
+\node[anchor=east,text=pjamber] at ([xshift=-1.1cm,yshift=0.45cm]current page.south east)
+  {\fontsize{9}{11}\selectfont\bfseries 高速公路换道决策 · 课程期末项目};
+\end{tikzpicture}
+\end{frame}
+
+\end{document}

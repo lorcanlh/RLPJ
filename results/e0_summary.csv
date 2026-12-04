@@ -1,0 +1,5 @@
+density,crash_rate_pct_mean,crash_rate_pct_std,full_survival_pct_mean,full_survival_pct_std,danger_ttc_pct_mean,danger_ttc_pct_std,min_front_gap_m_mean,min_front_gap_m_std,mean_speed_ms_mean,mean_speed_ms_std,actual_lc_per_min_mean,actual_lc_per_min_std,invalid_lc_pct_mean,invalid_lc_pct_std,front_occlusion_pct_mean,front_occlusion_pct_std,cumulative_return_mean,cumulative_return_std,episode_length_mean,episode_length_std
+Dense,12.0,32.6599,88.0,32.6599,7.9615,12.3525,5.7786,2.58,21.8415,1.6948,6.8595,9.4331,0.0,0.0,1.6244,2.8949,17.068,7.2228,35.88,11.2333
+Nominal,1.0,10.0,99.0,10.0,1.4,5.1777,8.2314,2.6357,25.5331,2.1899,5.715,3.0652,0.0,0.0,0.0,0.0,29.4173,6.816,39.64,3.6
+Sparse,0.0,0.0,100.0,0.0,0.075,0.4286,16.649,6.9825,28.8604,1.7037,5.145,2.0478,0.0,0.0,0.0,0.0,38.8493,4.6317,40.0,0.0
+Ultra-Dense,28.0,45.1261,72.0,45.1261,12.7064,19.1905,5.7634,4.3003,20.6315,2.2525,7.3679,12.1267,0.0,0.0,2.1473,3.5495,10.4033,7.0664,30.37,15.6242

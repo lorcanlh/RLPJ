@@ -1,0 +1,55 @@
+{
+  "figures": [
+    {
+      "stem": "fig_throughput",
+      "pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_throughput.pdf",
+      "png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_throughput.png"
+    },
+    {
+      "stem": "fig_e0_occlusion",
+      "pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_e0_occlusion.pdf",
+      "png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_e0_occlusion.png"
+    },
+    {
+      "stem": "fig_e1a_reward_scaling",
+      "pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_e1a_reward_scaling.pdf",
+      "png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_e1a_reward_scaling.png"
+    },
+    {
+      "stem": "fig_e1b_pareto",
+      "pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_e1b_pareto.pdf",
+      "png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_e1b_pareto.png"
+    },
+    {
+      "stem": "fig_e2_alpha",
+      "pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_e2_alpha.pdf",
+      "png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_e2_alpha.png"
+    },
+    {
+      "stem": "fig_paired_ci",
+      "pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_paired_ci.pdf",
+      "png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_paired_ci.png"
+    },
+    {
+      "stem": "fig_e3_density",
+      "pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_e3_density.pdf",
+      "png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_e3_density.png"
+    },
+    {
+      "stem": "fig_e4_shield",
+      "pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_e4_shield.pdf",
+      "png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_e4_shield.png"
+    },
+    {
+      "stem": "fig_training_curves",
+      "pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_training_curves.pdf",
+      "png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_training_curves.png"
+    },
+    {
+      "stem": "fig_e5_attention",
+      "pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_e5_attention.pdf",
+      "png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/fig_e5_attention.png"
+    }
+  ],
+  "count": 10
+}

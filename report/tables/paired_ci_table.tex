@@ -1,0 +1,30 @@
+\begingroup\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}p{4.6cm}p{3.0cm}rrrc@{}}
+\caption{按相同测试回合种子、跨训练种子平均后的配对 Bootstrap 95\% 置信区间。}\\
+\toprule
+对比 & 指标 & 左减右均值 & CI 下界 & CI 上界 & CI 是否排除 0 \\
+\midrule
+\endfirsthead
+\multicolumn{6}{c}{续表}\\
+\toprule
+对比 & 指标 & 左减右均值 & CI 下界 & CI 上界 & CI 是否排除 0 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\endlastfoot
+E2\_\-Nominal\_\-alpha0p25\_\-minus\_\-alpha1 & crash\_\-rate\_\-pct & -30.00 & -36.33 & -24.00 & 是 \\
+E2\_\-Nominal\_\-alpha0p25\_\-minus\_\-alpha1 & mean\_\-speed\_\-ms & -2.36 & -2.61 & -2.11 & 是 \\
+E2\_\-Nominal\_\-IQN\_\-minus\_\-DDQN & crash\_\-rate\_\-pct & -62.00 & -69.00 & -55.00 & 是 \\
+E2\_\-Nominal\_\-IQN\_\-minus\_\-DDQN & mean\_\-speed\_\-ms & -5.33 & -5.64 & -5.01 & 是 \\
+E2\_\-Stoch\_\-alpha0p25\_\-minus\_\-alpha1 & crash\_\-rate\_\-pct & -50.00 & -57.67 & -42.33 & 是 \\
+E2\_\-Stoch\_\-alpha0p25\_\-minus\_\-alpha1 & mean\_\-speed\_\-ms & -3.53 & -3.85 & -3.23 & 是 \\
+E2\_\-Align\_\-minus\_\-ZeroRetrain & crash\_\-rate\_\-pct & 18.00 & 13.67 & 22.33 & 是 \\
+E4\_\-Dense\_\-TestOnly\_\-minus\_\-No & crash\_\-rate\_\-pct & -29.67 & -36.33 & -23.33 & 是 \\
+E4\_\-Dense\_\-TestOnly\_\-minus\_\-No & mean\_\-speed\_\-ms & -0.79 & -1.03 & -0.56 & 是 \\
+E4\_\-Dense\_\-TrainTest\_\-minus\_\-TestOnly & crash\_\-rate\_\-pct & 57.00 & 50.67 & 63.33 & 是 \\
+E4\_\-Dense\_\-TrainTest\_\-minus\_\-TestOnly & mean\_\-speed\_\-ms & 5.73 & 5.28 & 6.17 & 是 \\
+E3\_\-UltraDense\_\-DR\_\-minus\_\-NominalTrain & crash\_\-rate\_\-pct & -14.00 & -19.00 & -9.00 & 是 \\
+E5\_\-Dense\_\-Attention\_\-minus\_\-MLP & crash\_\-rate\_\-pct & -32.33 & -39.67 & -25.00 & 是 \\
+\end{longtable}
+\endgroup
