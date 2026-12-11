@@ -1,0 +1,2 @@
+{"step": 3000, "validation_mean_return": 31.089258077687155, "validation_std_return": 9.541214355843753, "validation_crash_rate_pct": 20.0, "mean_loss": 0.018877805310301483, "updates": 1500, "buffer_size": 3000, "epsilon": 0.7631333333333333, "elapsed_seconds": 216.89273232594132}
+{"step": 6000, "validation_mean_return": 29.237370079332777, "validation_std_return": 10.705504738755561, "validation_crash_rate_pct": 30.0, "mean_loss": 0.039121158172686896, "updates": 3000, "buffer_size": 6000, "epsilon": 0.5256333333333334, "elapsed_seconds": 428.2616538666189}

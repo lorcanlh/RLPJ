@@ -28,7 +28,5 @@ results/checkpoints/
 results/smoke_checkpoints/
 results/speedaware_checkpoints/
 results/speedaware_checkpoints_full/
-results/speedaware_training_logs/
-results/speedaware_training_logs_full/
 results/smoke_logs/
 results/page_previews/
