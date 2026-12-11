@@ -90,7 +90,9 @@ def main():
         for stem in ("main", "slides")
     )
     summary["compile_ok"] = bool(ok)
-    (RESULTS / "visual_check.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    (RESULTS / "visual_check.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2).replace(str(ROOT) + "/", ""),
+        encoding="utf-8")
     lines = [
         "# TeX 编译与逐页视觉自检",
         "",
@@ -103,7 +105,8 @@ def main():
         "",
         "人工视觉检查须逐页确认无文字裁切、图表溢出、公式越界与空白页；本文件仅记录机器渲染与日志统计。",
     ]
-    (RESULTS / "visual_check.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (RESULTS / "visual_check.md").write_text(
+        ("\n".join(lines) + "\n").replace(str(ROOT) + "/", ""), encoding="utf-8")
     print(json.dumps({"compile_ok": ok, "main_pages": summary["main"]["render"]["pages"], "slides_pages": summary["slides"]["render"]["pages"]}, ensure_ascii=False))
     if not ok:
         raise SystemExit(1)

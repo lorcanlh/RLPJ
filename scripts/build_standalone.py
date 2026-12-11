@@ -1,7 +1,7 @@
 """把 slides/index.html 打包成完全自包含的 slides/standalone.html。
 
-所有外部资源（KaTeX CSS/JS/字体、中文子集字体、图表 PNG、120 张逐帧 JPEG、
-3 段 MP4）都内联为 data URI；生成的单文件可脱离项目目录单独分发、双击打开。
+所有外部资源（KaTeX CSS/JS/字体、中文子集字体、slides/figs/ 图表 PNG、120 张逐帧
+JPEG、3 段 MP4）都内联为 data URI；生成的单文件可脱离项目目录单独分发、双击打开。
 """
 from __future__ import annotations
 
@@ -17,6 +17,10 @@ SLIDES = ROOT / "slides"
 def resolve(rel: str) -> Path:
     """index.html 里的 ../ 是相对 slides/ 的。"""
     return ROOT / rel[3:] if rel.startswith("../") else SLIDES / rel
+
+
+def font_mime(path: Path) -> str:
+    return "font/otf" if path.suffix == ".otf" else "font/ttf"
 
 
 def data_uri(path: Path, mime: str) -> str:
@@ -42,10 +46,11 @@ def main() -> None:
         "<style>\n" + css + "\n</style>", 1,
     )
 
-    for name in ("NotoSansSC-Regular.ttf", "NotoSansSC-Bold.ttf"):
+    for name in ("NotoSansSC-Regular.ttf", "NotoSansSC-Medium.ttf",
+                 "NotoSansSC-Bold.ttf", "NotoSerifSC-Bold.otf"):
         html = html.replace(
             'url("fonts/' + name + '")',
-            "url(" + data_uri(SLIDES / "fonts" / name, "font/ttf") + ")",
+            "url(" + data_uri(SLIDES / "fonts" / name, font_mime(SLIDES / "fonts" / name)) + ")",
         )
 
     for js in ("katex.min.js", "auto-render.min.js"):
@@ -55,8 +60,9 @@ def main() -> None:
             "<script>\n" + code + "\n</script>", 1,
         )
 
+    # 幻灯片自己的图（slides/figs/）与报告图（report/figs/）都内联
     html, n_png = re.subn(
-        r'src="(\.\./report/figs/[^"?]+\.png)"',
+        r'src="((?:figs|\.\./report/figs)/[^"?]+\.png)"',
         lambda m: 'src="' + data_uri(resolve(m.group(1)), "image/png") + '"',
         html,
     )
@@ -69,10 +75,8 @@ def main() -> None:
             base64.b64encode((folder / ("road_%02d.jpg" % i)).read_bytes()).decode("ascii")
             for i in range(40)
         ]
-        html = html.replace(
-            'src="../report/figs/anim/' + slug + '/road_00.jpg?v2"',
-            'src="' + data_uri(folder / "road_00.jpg", "image/jpeg") + '"', 1,
-        )
+        first = 'src="../report/figs/anim/' + slug + '/road_00.jpg?v2"'
+        html = html.replace(first, 'src="' + data_uri(folder / "road_00.jpg", "image/jpeg") + '"')
     html = re.sub(
         r'data-seq="\.\./report/figs/anim/([^/]+)/road_"',
         lambda m: 'data-key="' + m.group(1) + '"', html,

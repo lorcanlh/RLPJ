@@ -111,6 +111,7 @@ FACTS = {
 
 _rq1 = json.loads((RESULTS / "rq1_reward_comparison.json").read_text(encoding="utf-8"))
 _lc = json.loads((RESULTS / "invalid_lc_analysis.json").read_text(encoding="utf-8"))
+_full = json.loads((RESULTS / "speedaware_retrain_full.json").read_text(encoding="utf-8"))
 FACTS.update({
     "RQ1_T1_CRASH": f"{_rq1['t1_norm']['crash']:.2f}",
     "RQ1_T1_SPEED": f"{_rq1['t1_norm']['speed']:.2f}",
@@ -126,6 +127,9 @@ FACTS.update({
     "RQ1_SWEEP_HI": f"{_rq1['sweep_crash_range'][1]:.2f}",
     "LC_NO_LO": f"{_lc['no_shield_range'][0]:.2f}",
     "LC_NO_HI": f"{_lc['no_shield_range'][1]:.2f}",
+    "FULL_DIFF": f"{_full['point_estimate_pp']:.2f}",
+    "FULL_CI": f"[{_full['ci95'][0]:.2f}, {_full['ci95'][1]:.2f}]",
+    "FULL_P": f"{_full['p_two_sided']:.4f}",
 })
 
 IMAGES = {
@@ -189,7 +193,7 @@ EMBED_FILES = (
     "e0_occlusion.csv", "e1a_reward_scaling.csv", "eval_episodes.csv",
     "eval_manifest.csv", "eval_summary.csv", "final_verification.json",
     "paired_bootstrap.csv", "review_round3.json", "rq1_reward_comparison.json",
-    "invalid_lc_analysis.json", "shield_inference_threshold.json",
+    "invalid_lc_analysis.json", "speedaware_retrain_full.json", "shield_inference_threshold.json",
     "shield_mechanism.json", "speedaware_retrain.json", "statistical_rigor.json",
 )
 EMBED_DATA = {
@@ -579,8 +583,12 @@ if SHIELD_JSON.exists() and SHIELD_FIG.exists():
 
 **Train+Test 权重的推理期对照**：同一套 T6-shield 权重，把推理期固定阈值换成速度相关阈值，Dense 40 回合碰撞率 97.5% → 70.0%（−27.5 pp），回合长度 10.55 → 19.3 步、触发率 52.26% → 62.37%。反常**缓解但没有消失**（仍高于 Test-Only 的 42.67%），说明阈值是重要因素但不是充分解释。该对照**未重新训练**，不能判定重训后反常是否消失，也不纳入正式配对 Bootstrap。
 
-**边界**：阈值实验只检验启发式规则本身的能力边界，没有重新训练 Train+Test Shield，不能据此断言训练反常会消失；分层里的速度是策略结果而非外生处理，也不能作因果解释。
-""", ("fig_shield_mechanism.png",))
+**正式预算重训（定论）**：与正式组同样 30,000 步 / 15,000 updates、3 个独立种子、100 个固定测试回合，训练探索、回放 TD 目标与评估三处统一换成速度相关阈值后重新训练，并重复两层 Bootstrap：碰撞率差 @@FULL_DIFF@@ pp，95% CI @@FULL_CI@@，双侧 p=@@FULL_P@@；逐种子 99/100/100% → 72/69/68%，平均速度约 27.2 → 25.3 m/s。与 6,000 步探索性结果（−29.33 pp）几乎一致，说明结论不是预算不足造成的；**全预算下反常仍未消除**（68–72% 仍高于 Test-Only 42.67%），固定阈值不是充分解释。
+
+![正式预算重训](attachment:fig_speedaware_retrain_full.png)
+
+**边界**：推理期对照没有重新训练，单独不能判定重训后是否消失；分层里的速度是策略结果而非外生处理，也不能作因果解释。重训实验仍只有 3 个独立训练重复、单组单对比未做多重比较校正，结论限定在 Dense 与该训练预算。
+""", ("fig_shield_mechanism.png", "fig_speedaware_retrain_full.png"))
 
     code(r"""
 import json
@@ -607,6 +615,13 @@ display(pd.DataFrame(retrain["per_seed"]).rename(columns={
     "speed_aware_crash_pct": "重训碰撞率 %", "fixed_speed_ms": "固定阈值速度",
     "speed_aware_speed_ms": "重训速度"}))
 print(f"差值 {retrain['point_estimate_pp']} pp，95% CI {retrain['ci95']}，p={retrain['p_two_sided']}")
+full = json.loads(Path("results/speedaware_retrain_full.json").read_text(encoding="utf-8"))
+print("正式 30,000 步重训（3 种子，两层 Bootstrap）")
+display(pd.DataFrame(full["per_seed"]).rename(columns={
+    "train_seed": "种子", "fixed_crash_pct": "固定阈值碰撞率 %",
+    "speed_aware_crash_pct": "重训碰撞率 %", "fixed_speed_ms": "固定阈值速度",
+    "speed_aware_speed_ms": "重训速度"}))
+print(f"差值 {full['point_estimate_pp']} pp，95% CI {full['ci95']}，p={full['p_two_sided']}")
 print("口径：" + "；".join(shield["caveats"][:2]))
 """)
 
