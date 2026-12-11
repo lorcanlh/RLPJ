@@ -32,8 +32,3 @@ results/speedaware_training_logs/
 results/speedaware_training_logs_full/
 results/smoke_logs/
 results/page_previews/
-
-# 外部工具导出的 PPTX/PDF 变体（不属于仓库源文件）
-slides/classroom_canva/
-slides/classroom_editable/
-slides/classroom_styled/
