@@ -14,7 +14,7 @@
 @font-face{font-family:"PJ Sans";src:url("fonts/NotoSansSC-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
 @font-face{font-family:"PJ Sans";src:url("fonts/NotoSansSC-Medium.ttf") format("truetype");font-weight:500;font-display:swap}
 @font-face{font-family:"PJ Sans";src:url("fonts/NotoSansSC-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
-@font-face{font-family:"PJ Serif";src:url("fonts/NotoSerifSC-Bold.otf") format("opentype");font-weight:700;font-display:swap}
+@font-face{font-family:"PJ Serif";src:url("fonts/NotoSerifSC-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
 
 :root{
   /* 表面 */
@@ -71,7 +71,7 @@ h2{font-family:var(--serif);font-size:48px;line-height:1.2;font-weight:700;color
 .divider{display:none}
 .content{flex:1;min-height:0;display:flex;flex-direction:column;gap:26px;margin-top:26px;justify-content:center}
 
-.content > table,.content > .dbg,.content > .timeline,.content > .mech,.content > .qa-cols{flex:1 1 auto}
+.content > table,.content > .timeline,.content > .mech,.content > .qa-cols{flex:1 1 auto}
 .mainline .content > .grid{flex:0 1 auto;align-content:start}
 .grid{display:grid;gap:44px 56px;flex:0 1 auto;min-height:0;align-content:center}
 .g2{grid-template-columns:repeat(2,1fr)}
@@ -129,6 +129,7 @@ tbody tr:nth-child(even){background:transparent}
 .matrix td:nth-child(2){white-space:nowrap}
 .matrix td:nth-child(3) .unit{white-space:nowrap}
 .matrix{height:100%}
+.mainline .matrix td{white-space:normal}
 .matrix td:first-child{color:var(--ink);font-weight:500;white-space:nowrap}
 .matrix th:first-child{width:212px}
 .matrix th:nth-child(2){width:288px}
@@ -167,13 +168,6 @@ tbody tr:nth-child(even){background:transparent}
 .timeline .step{display:flex;gap:14px;align-items:flex-start;font-size:20px;line-height:1.5;color:var(--ink2)}
 .timeline .step .dot{width:11px;height:11px;flex:none;border-radius:50%;background:var(--accent);position:relative;z-index:1;margin-top:7px}
 .timeline .step b{color:var(--ink);margin-right:6px}
-.dbg{display:grid;grid-template-rows:repeat(3,1fr);gap:22px;flex:1;min-height:0}
-.dbg-row{display:grid;grid-template-columns:132px repeat(4,1fr);gap:18px;align-items:stretch;background:transparent;border:none;border-top:1px solid var(--rule-strong);border-radius:0;padding:16px 0 0}
-.dbg-row .name{display:flex;align-items:center;font-size:21px;font-weight:700;color:var(--ink);border-right:1px solid var(--rule-strong);padding-right:12px}
-.dbg-step{position:relative;background:transparent;border-radius:0;padding:0 22px 0 0;font-size:19px;line-height:1.5;color:var(--ink2);display:flex;flex-direction:column;justify-content:center}
-.dbg-step .lab{display:block;font-size:13px;font-weight:500;letter-spacing:.14em;color:var(--accent-ink);margin-bottom:6px}
-.dbg-step:not(:last-child):after{content:"";position:absolute;right:-18px;top:22px;width:17px;height:2px;background:var(--ink3)}
-.dbg-step:not(:last-child):before{content:"";position:absolute;right:-12px;top:22px;width:7px;height:7px;border-top:2px solid var(--ink3);border-right:2px solid var(--ink3);transform:translateY(-50%) rotate(45deg)}
 
 /* ---------- 机制示意 ---------- */
 .mech{flex:1;min-height:0;display:flex;align-items:center;gap:18px;background:transparent;border:none;border-top:1px solid var(--rule-strong);border-radius:0;padding:20px 0 0}
@@ -203,6 +197,22 @@ tbody tr:nth-child(even){background:transparent}
 .cover .numbers .n{font-size:44px;font-weight:700;color:var(--ink);line-height:1;letter-spacing:-.01em}
 .cover .numbers .t{font-size:16px;color:var(--ink3);margin-top:8px;letter-spacing:.1em}
 .cover .lane{position:absolute;right:0;top:0;bottom:0;width:560px;height:100%;background:var(--ink);opacity:1}
+.cover.mainline .inner{width:930px;padding-right:54px}
+.cover.mainline h1{margin:30px 0 22px}
+.cover.mainline .sub{font-size:33px;line-height:1.5;color:var(--ink)}
+.cover-task{font-size:25px;line-height:1.65;color:var(--ink2);margin:18px 0 0}
+.cover-replay{position:absolute;inset:0 0 0 auto;width:652px;background:var(--ink);color:#e9eeec;padding:75px 62px;display:flex;flex-direction:column;justify-content:center}
+.cover-scene{font-size:19px;color:#8cd6cc;letter-spacing:.08em}
+.cover-replay h3{font:700 43px/1.35 var(--serif);margin:11px 0 24px}
+.cover-replay figure,.cover-replay dl,.cover-replay dd{margin:0}
+.cover-road{overflow:hidden;border-block:1px solid #698080}
+.cover-road img{width:calc(200% + 16px);max-width:none;display:block}
+.cover-replay figcaption,.cover-caption{font-size:21px;line-height:1.5;color:#d0dedc;margin-top:12px}
+.cover-replay h4{font-size:18px;color:#8cd6cc;margin:27px 0 6px}
+.cover-replay dl > div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-top:1px solid #526267;padding:12px 0}
+.cover-replay dt{font-size:21px}
+.cover-replay dd{font-size:26px;font-weight:700;color:#a4e5da}
+#viewport:has(.cover.mainline.active) .footbar{visibility:hidden}
 .cover .hint{position:absolute;bottom:62px;left:88px;font-size:14px;color:var(--ink3);letter-spacing:.08em;z-index:2}
 
 /* ---------- 目录：五幕用顶线分栏 ---------- */
@@ -248,14 +258,65 @@ tbody tr:nth-child(even){background:transparent}
 .slide:not(.cover):not(.final):not(.chapter-slide):not(.demo-page){justify-content:center}
 .slide:not(.cover):not(.final):not(.chapter-slide):not(.demo-page) > .content{flex:0 1 auto}
 .mainline .lede,.mainline .divider,.mainline .eyebrow .kicker{display:none}
-.mainline:not(.final):not(.cover) h2{display:none}
+.mainline:not(.final):not(.cover):not(.part-divider) h2{display:none}
+.lesson-equation{background:var(--tint);border:0;padding:16px 20px}
+.lesson-equation .cjk_fallback{font-family:var(--sans)}
+.lesson-equation .fhead{padding-top:0;font-size:17px;letter-spacing:.06em}
+.lesson-equation .fbody{font-size:32px;padding:8px 0}
+.lesson-equation .fnote{padding:4px 0 0;font-size:22px}
+.iqn-score .fbody{font-size:29px;padding:0}
+.lesson-links{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:18px;font-size:20px}
+.lesson-links a{color:var(--accent-ink);text-underline-offset:4px}
+.risk-example{width:100%}
+.risk-example td,.risk-example th{font-size:23px;padding:12px 14px}
+.risk-example strong{color:var(--accent-ink)}
+.part-divider{justify-content:flex-start}
+.part-divider .part-body{margin:auto 0;max-width:970px}
+.part-label{display:flex;align-items:center;gap:24px;margin-bottom:24px;color:var(--accent-ink);font-size:26px;font-weight:700;letter-spacing:.18em}
+.part-label::after{content:"";height:1px;flex:1;background:var(--rule-strong)}
+.part-divider h2{font-size:88px;line-height:1.16;margin:0 0 20px}
+.part-divider p{margin:0;color:var(--ink2);font-size:30px;line-height:1.5}
+#toc .chapter-item{font-weight:700;color:var(--accent-ink)}
 .mainline .content{gap:18px;margin-top:28px}
+.mainline.slide:not(.cover):not(.final):not(.chapter-slide):not(.demo-page){justify-content:flex-start}
+.lesson-intro{font-size:26px;line-height:1.55;color:var(--ink2);max-width:1360px}
+.road-example{margin:0}
+.road-example figcaption,.score-example > b{font-size:18px;font-weight:500;letter-spacing:.03em;color:var(--accent-ink)}
+.road-lanes{margin-top:8px;padding:4px 0;border-block:2px solid var(--rule-strong);background:var(--tint)}
+.road-lanes > div{position:relative;height:59px}
+.road-lanes > div + div{border-top:2px dashed var(--rule-strong)}
+.road-car{position:absolute;top:9px;padding:3px 18px;border-radius:6px;background:var(--ink2);color:white;font-size:22px}
+.road-car.rear{left:15%}.road-car.ego{left:44%;background:var(--accent-ink)}.road-car.front{left:72%}
+.source-grid{row-gap:28px}
+.score-example{padding:12px 20px;border-left:3px solid var(--accent);background:var(--tint)}
+.score-example > div{display:flex;justify-content:space-between;gap:18px;margin-top:6px;font-size:23px;color:var(--ink2)}
+.score-example .chosen{color:var(--accent-ink);font-weight:700}
+.experience{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 6px}
+.experience > div{padding:0 20px;border-left:1px solid var(--rule-strong)}
+.experience > div:first-child{padding-left:0;border:0}
+.experience b{font-size:22px;color:var(--ink)}
+.experience p{font-size:23px;line-height:1.55;margin-top:10px;color:var(--ink2)}
+.part-protocol{margin-top:32px;border-top:1px solid var(--rule);padding-top:16px;font-size:22px;line-height:1.55;color:var(--ink2)}
+.part-protocol b{display:block;color:var(--accent-ink);margin-bottom:6px;font-size:19px}
+.talk-table{font-size:25px}
+.talk-table td,.talk-table th{padding:18px 14px 18px 0}
+.talk-table th{font-size:23px}
+.talk-table tbody th{border-bottom:1px solid var(--rule);font-weight:500}
+.talk-table strong,.talk-table caption{color:var(--accent-ink)}
+.talk-table caption{text-align:left;font-size:21px;font-weight:700;padding-bottom:8px}
+.method-compare{align-content:center}
+.method-compare .talk-table td,.method-compare .talk-table th{font-size:22px;padding:10px 4px 10px 0}
+.mainline .matrix th,.mainline .matrix td{font-size:24px;line-height:1.55;padding:16px 16px 16px 0}
+.closing-question{font:700 42px/1.4 var(--serif);margin-bottom:32px;color:var(--ink)}
+.lesson-equation .fhead{text-transform:none}
 .slide.appendix-slide{display:none!important}
 
 /* ---------- 决策演示：道路帧 + HTML 数值层 ---------- */
 .video-frame{position:relative;background:var(--ink);border:1px solid var(--ink);border-radius:2px;padding:8px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;overflow:hidden;min-height:0}
-.anim-frame{flex:1 1 auto;min-height:0;height:auto;width:100%;object-fit:contain;display:block;background:var(--ink);position:relative;z-index:2}
-.anim-ghost{position:absolute;left:8px;right:8px;top:8px;bottom:44px;width:calc(100% - 16px);height:calc(100% - 52px);object-fit:contain;object-position:center;opacity:0;pointer-events:none;transition:opacity .18s ease;z-index:1}
+.anim-frame,.anim-playback{flex:1 1 auto;min-height:0;height:auto;width:100%;object-fit:contain;display:block;background:var(--ink);position:relative;z-index:2}
+.anim-playback{display:none}
+.video-frame.is-playing .anim-playback{display:block}
+.video-frame.is-playing .anim-frame{display:none}
 .demo-page .video-frame{transition:border-color .25s ease,box-shadow .25s ease}
 .demo-page .video-frame.is-alert{border-color:var(--neg);box-shadow:0 0 0 3px rgba(180,65,47,.14)}
 .demo-page .content{gap:0;margin-top:14px}
@@ -275,6 +336,10 @@ tbody tr:nth-child(even){background:transparent}
 .hud-live .hl-row b{font-size:16px;font-weight:400;color:#8FA3AE;margin-right:5px}
 .hud-live .hl-row em{font-style:normal;color:#E8ECEE}
 .hud-live .hl-bars{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.hl-choice{display:grid;grid-template-columns:1fr;align-content:start;font-size:15px;color:#c9d6dc;line-height:1.25}
+.hl-choice b{font-size:19px;font-variant-numeric:tabular-nums}
+.hl-choice.executed{color:#f2a94b}
+.hl-choice .hl-bar{margin-top:4px}
 .hud-live .hl-bar{height:14px;background:rgba(255,255,255,.1);border-radius:1px;overflow:hidden}
 .hud-live .hl-bar i{display:block;height:100%;border-radius:1px;transition:width .16s ease,background-color .16s ease}
 .hud-live .hl-qrow{font-size:16px;color:#8FA3AE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
@@ -286,10 +351,11 @@ tbody tr:nth-child(even){background:transparent}
 .video-frame .live{position:absolute;right:16px;top:16px;z-index:3;background:rgba(10,18,26,.72);padding:4px 10px;border-radius:2px}
 .anim-ctl{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:2px;padding:5px 10px;font-size:14px;color:#C9D6DC}
 .anim-ctl button{font:inherit;cursor:pointer;border-radius:2px}
+.anim-focus{border-color:#63b6b1;color:#b8eeea;white-space:nowrap}
 .anim-toggle{background:var(--accent);color:#fff;border:none;padding:4px 12px;font-weight:700;min-width:56px}
 .anim-toggle:hover{filter:brightness(1.12)}
-.anim-stepbtn,.anim-key,.anim-speed{background:transparent;color:#C9D6DC;border:1px solid rgba(255,255,255,.2);padding:4px 10px;font-weight:500}
-.anim-stepbtn:hover,.anim-key:hover,.anim-speed:hover{background:rgba(255,255,255,.1)}
+.anim-stepbtn,.anim-key,.anim-speed,.anim-focus{background:transparent;color:#C9D6DC;border:1px solid rgba(255,255,255,.2);padding:4px 10px;font-weight:500}
+.anim-stepbtn:hover,.anim-key:hover,.anim-speed:hover,.anim-focus:hover{background:rgba(255,255,255,.1)}
 .anim-step{font-size:14px;letter-spacing:.06em;color:#7FE0D8;font-variant-numeric:tabular-nums;white-space:nowrap}
 .anim-mp4{color:#8FA3AE;text-decoration:none;white-space:nowrap;font-size:13px;border-bottom:1px dotted rgba(143,163,174,.5)}
 .anim-mp4:hover{color:#fff}
@@ -344,7 +410,6 @@ body.near-top #tools{opacity:.6}
 .slide.active.anim-in .note,
 .slide.active.anim-in .flow .f,
 .slide.active.anim-in .final .pill,
-.slide.active.anim-in .dbg-row,
 .slide.active.anim-in .mech,
 .slide.active.anim-in table{animation:riseIn .42s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0)*45ms + 60ms)}
 .slide.active.anim-in .eyebrow,
@@ -381,7 +446,8 @@ body.near-top #tools{opacity:.6}
   .slide{position:relative!important;display:flex!important;height:900px;page-break-after:always;break-after:page;background:var(--paper)}
   .slide.active{animation:none}
   .slide.active.anim-in,.slide.active.anim-in *, .cover .lane rect,.cover .lane g[stroke-dasharray] path,.live i{animation:none!important}
-  .topbar,.footbar,#toc,#help,#tools,.anim-ctl{display:none!important}
+  .topbar,.footbar,#toc,#help,#tools,.anim-ctl,.anim-playback{display:none!important}
+  .video-frame.is-playing .anim-frame{display:block}
   .slide{padding:50px 88px}
   body.print-core .slide.mainline{display:flex!important}
   body.print-core .slide:not(.mainline){display:none!important}
@@ -427,15 +493,15 @@ body.near-top #tools{opacity:.6}
     <div class="cnum">00</div>
     <div class="eyebrow"><span class="dot"></span> 汇报路线 <span class="rule"></span><span class="pageno-top"></span></div>
     <h2>今天讲什么</h2>
-    <p class="lede">每个研究问题内部都走完「提出问题 → 方法 → 结果 → 边界」</p>
+    <p class="lede">先讲车怎么学，再看实验里它怎么开。</p>
     <div class="flow">
-      <div class="f"><div class="n">ACT 1</div><div class="t">开场：发现了什么</div><div class="d">项目在做什么、四条工作线、三个可证伪假设与实验矩阵</div><div class="pg">主线 02–03 页</div></div>
-      <div class="f"><div class="n">ACT 2</div><div class="t">RQ1 奖励怎么定</div><div class="d">源码审计 → 隐式生存奖励 → 解耦奖励 → Pareto 扫描</div><div class="pg">主线 04–05 页</div></div>
-      <div class="f"><div class="n">ACT 3</div><div class="t">RQ2 零重训控风险</div><div class="d">强规则基线 → IQN / CVaR → α 实验 → 决策回放</div><div class="pg">主线 06–08 页</div></div>
-      <div class="f"><div class="n">ACT 4</div><div class="t">RQ3 安全机制为何失效</div><div class="d">跨密度 OOD → 三种护栏 → 反常结果 → 机制假说</div><div class="pg">主线 09–13 页</div></div>
-      <div class="f"><div class="n">ACT 5</div><div class="t">统计边界与结论</div><div class="d">两层 Bootstrap、Holm、结论矩阵、局限与 Q&amp;A</div><div class="pg">主线 14–18 页</div></div>
+      <div class="f"><div class="n">第 1 部分</div><div class="t">背景与任务</div></div>
+      <div class="f"><div class="n">第 2 部分</div><div class="t">观测与奖励</div></div>
+      <div class="f"><div class="n">第 3 部分</div><div class="t">决策方法</div></div>
+      <div class="f"><div class="n">第 4 部分</div><div class="t">实验发现</div></div>
+      <div class="f"><div class="n">第 5 部分</div><div class="t">演示与总结</div></div>
     </div>
-    <div class="rq-line"><b>核心放映</b><span>按 C 在 18 页主线与 52 页完整版间切换，技术推导留在附录</span><span class="sep">|</span><span>RQ1 → 主线 04–05</span><span class="sep">|</span><span>RQ2 → 主线 09–10</span><span class="sep">|</span><span>RQ3 → 主线 11–13</span><span class="sep">|</span><span>收口 → 主线 17–18</span></div>
+    <div class="rq-line"><b>放映方式</b><span>按 C 切换课堂主线和技术附录，按 O 查看目录。</span></div>
   </section>
 
   <!-- 03 项目在做什么 -->
@@ -449,7 +515,7 @@ body.near-top #tools{opacity:.6}
         <div class="card"><h3>输入：策略能看到什么</h3><p>每步给策略一个 K×5 观测矩阵：本车加 7 辆最近邻车的相对位置与速度。高速路 4 车道、50 辆背景车，物理仿真 15 Hz，策略每 1 秒决策一次，单回合最多 40 步。</p></div>
         <div class="card"><h3>输出：策略要做什么</h3><p>从 5 个离散动作里选一个：左换道、保持、右换道、加速、减速。目标是不碰撞的前提下尽量快；每步奖励由速度、所在车道、碰撞惩罚与换道代价四项组成。</p></div>
         <div class="card"><h3>方法：用什么学</h3><p>先用 Double DQN 学期望回报作基线，再用 IQN-CVaR 学整条回报分布，让同一份权重在评估时通过 α 调节保守程度；另外加入动作掩码、Shield、Ego-Attention 与域随机化。</p></div>
-        <div class="card"><h3>检验：怎么算有效</h3><p>12 组 36 个训练 run，固定测试种子 20000–20099、38 个评估配置共 11,400 条回合记录；比较碰撞率、平均速度、危险 TTC 帧占比，13 组关键对比做配对 Bootstrap 给 95% 区间。</p></div>
+        <div class="card"><h3>检验：怎么算有效</h3><p>12 组 36 次独立训练，固定测试种子 20000–20099、38 个评估配置共 11,400 条回合记录；比较碰撞率、平均速度、危险 TTC 帧占比，13 组关键对比做配对 Bootstrap 给 95% 区间。</p></div>
       </div>
       <div class="note"><span class="k">要回答的三件事</span><span class="txt">RQ1 奖励归一化是否压缩速度激励（完整版 22–23 页）· RQ2 不重训能否调风险（24–25 页）· RQ3 跨密度泛化与安全机制（26–27 页）。</span></div>
     </div>
@@ -466,14 +532,13 @@ body.near-top #tools{opacity:.6}
         <div class="card"><h3>① 环境校准与指标</h3><p>核对 highway-env 1.12.2 / Gymnasium 1.4 源码，固定 K=8、see_behind=True、normalize_reward=False 与四档目标速度；自建反归一化、TTC、前车漏检率与护栏触发统计。</p></div>
         <div class="card"><h3>② 算法实现</h3><p>从零实现 Double DQN、IQN-CVaR（余弦分位嵌入、成对 Quantile Huber Loss、确定性评估网格）、TTC 动作掩码与 Train+Test Shield、Ego-Attention 排列不变编码器、混合密度域随机化。</p></div>
         <div class="card"><h3>③ 实验与统计</h3><p>12 组、36 个 run，每个 30,000 环境步 / 15,000 次更新，训练种子 0/1/2；固定测试回合 20000–20099 共 38 个配置、11,400 条记录；13 组对比各做 10,000 次配对 Bootstrap。</p></div>
-        <div class="card"><h3>④ 可复现交付</h3><p>3 段 Decision HUD 逐帧演示、10 对矢量图、报告 PDF、HTML 幻灯片、README 与自动终检脚本。所有文稿数字由 results/ 下的 CSV 生成，不手工填写。</p></div>
+        <div class="card"><h3>④ 可复现交付</h3><p>3 段 Decision HUD 逐帧演示、10 对矢量图、报告 PDF、HTML 幻灯片、README 与自动终检脚本。报告列出实验设置、结果和运行方式。</p></div>
       </div>
-      <div class="note"><span class="k">数据来源</span><span class="txt">results/checkpoint_manifest.json、eval_episodes.csv、eval_summary.csv、paired_bootstrap.csv；版本号见 results/dependency_versions.json。</span></div>
-    </div>
+          </div>
   </section>
 
-  <!-- 05 术语速查 -->
-  <section class="slide" data-chapter="01 · 项目概览" data-title="术语速查">
+  <!-- 05 方法和指标说明 -->
+  <section class="slide" data-chapter="01 · 项目概览" data-title="方法和指标说明">
     <div class="eyebrow"><span class="dot"></span> 01 · 项目概览 <span class="rule"></span><span class="kicker">后文方法页都会用到这些概念</span><span class="pageno-top"></span></div>
     <h2>先认识这几个词</h2>
     <p class="lede">以下术语在方法页与结果页反复出现，先给出定义与本项目中的取值</p>
@@ -503,37 +568,36 @@ body.near-top #tools{opacity:.6}
         <div class="fnote">配对 95% CI 跨零就写证据不足；种子不挑。以下为完整版页码：RQ1 看 22–23 页、RQ2 看 24–25 页、RQ3 看 26–27 页。</div>
       </div>
       <div class="grid g3">
-        <div class="card"><h3>RQ1 奖励机制</h3><p>默认归一化在调大碰撞惩罚时怎样压缩速度激励？解耦奖励下，期望回报策略如何权衡效率与碰撞风险？</p></div>
-        <div class="card"><h3>RQ2 分布风险</h3><p>不重训、只调 α_eval 能否平滑降碰撞？在准确定性车流与含随机急刹的车流中，效果边界分别在哪？</p></div>
-        <div class="card"><h3>RQ3 泛化与安全</h3><p>标准密度训练的策略迁移到稀疏、拥挤与分布外密度时为何退化？域随机化、动作掩码、排列不变表示各起什么作用？</p></div>
+        <div class="card"><h3>奖励怎么定</h3><p>默认归一化在调大碰撞惩罚时怎样压缩速度激励？解耦奖励下，期望回报策略如何权衡效率与碰撞风险？</p></div>
+        <div class="card"><h3>怎样兼顾速度和安全</h3><p>不重训、只调 α_eval 能否平滑降碰撞？在准确定性车流与含随机急刹的车流中，效果边界分别在哪？</p></div>
+        <div class="card"><h3>换一种车流会怎样</h3><p>标准密度训练的策略迁移到稀疏、拥挤与分布外密度时为何退化？域随机化、动作掩码、排列不变表示各起什么作用？</p></div>
       </div>
-      <div class="note hand"><span class="k">检验结果</span><span class="txt">H3 的检验在 26–27 页：Train+Test 相对 Test-Only 碰撞率上升 57.00 个百分点，与假设方向相反。</span></div>
+      <div class="note hand"><span class="k">检验结果</span><span class="txt">拥挤车流实验里，Train+Test 相对 Test-Only 碰撞率上升 57.00 个百分点，与假设方向相反。</span></div>
     </div>
   </section>
 
   <!-- 07 实验矩阵 -->
   <section class="slide" data-chapter="01 · 项目概览" data-title="实验矩阵">
-    <div class="eyebrow"><span class="dot"></span> 01 · 项目概览 <span class="rule"></span><span class="kicker">12 组 · 36 run · 训练种子 0/1/2</span><span class="pageno-top"></span></div>
-    <h2>实验矩阵：从 P0 到 P2</h2>
+    <div class="eyebrow"><span class="dot"></span> 01 · 项目概览 <span class="rule"></span><span class="kicker">12 种设置 · 每种独立训练 3 次</span><span class="pageno-top"></span></div>
+    <h2>各组实验改变了什么</h2>
     <div class="divider"></div>
     <div class="content">
       <div class="card" style="padding:8px 0 0;overflow:hidden">
         <table>
-          <thead><tr><th style="width:9%">层级</th><th style="width:29%">训练组</th><th style="width:26%">环境与变体</th><th>要回答的问题</th></tr></thead>
+          <thead><tr><th style="width:15%">实验</th><th style="width:40%">改了什么</th><th>想比较什么</th></tr></thead>
           <tbody>
-            <tr><td><span class="tag">P0</span></td><td>T2-base / T3-iqn / T4-align / T6-shield</td><td>Nominal</td><td>DDQN 基线、\(\alpha\) 扫描、风险目标对齐、护栏训测</td></tr>
-            <tr><td><span class="tag">P1</span></td><td>T2-sweep / T3-stoch</td><td>软惩罚扫描 / Nominal-Stoch</td><td>奖励 Pareto 前沿、内生随机急刹边界</td></tr>
-            <tr><td><span class="tag">P2</span></td><td>T5-dr / T7-attn / T1-norm</td><td>DR / Ego-Attention / 源奖励</td><td>OOD 泛化、排列不变表示、归一化对照</td></tr>
+            <tr><td>决策方式</td><td>Double DQN、IQN、训练时也考虑低回报、训练时也拦截危险动作</td><td>按平均回报与较差回报选动作，以及训练时拦截的影响</td></tr>
+            <tr><td>奖励与车流</td><td>改变碰撞和换道惩罚，增加前车随机急刹</td><td>奖励如何影响驾驶，急刹时降速能减多少碰撞</td></tr>
+            <tr><td>补充对照</td><td>在多种车流训练、用注意力读取邻车、保留默认计分</td><td>遇到更密车流时的表现，以及观测方式和计分规则的影响</td></tr>
           </tbody>
         </table>
       </div>
       <div class="grid g4">
-        <div class="stat"><div class="big">36</div><div class="lbl">训练 run · 12 组 · 每组 3 种子</div></div>
-        <div class="stat warm"><div class="big">30k</div><div class="lbl">每 run 环境步 · 15k 次更新</div></div>
+        <div class="stat"><div class="big">36</div><div class="lbl">次独立训练，12 种设置</div></div>
+        <div class="stat warm"><div class="big">30k</div><div class="lbl">每次训练的交互步数</div></div>
         <div class="stat deep"><div class="big">106.5</div><div class="lbl">steps/s · 30 并行环境 · 600.6 秒基准</div></div>
         <div class="stat"><div class="big">100</div><div class="lbl">固定测试种子 20000–20099</div></div>
       </div>
-      <div class="note stamp"><span class="k">实验设置</span><span class="txt">P0 / P1 / P2 · 种子 0·1·2</span></div>
     </div>
   </section>
 
@@ -622,8 +686,8 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
                   </div>
       </div>
       <div class="grid g2">
-        <div class="card"><h3>诚实的读出</h3><p>在 40 步短时域与运动学观测下，手写 TTC 规则碰撞率更低、速度也不差。本项目不宣称绝对性能优势。</p></div>
-        <div class="card"><h3>那 RL 研究什么</h3><p>同一权重下用分布左尾零重训调控风险，以及训练期掩码为何反而失效；这两件事依赖学到的回报分布，规则基线不提供。</p></div>
+        <div class="card"><h3>规则策略的结果</h3><p>在 40 步短时域与运动学观测下，手写 TTC 规则碰撞率更低、速度也不差。本项目不宣称绝对性能优势。</p></div>
+        <div class="card"><h3>那 RL 研究什么</h3><p>同一权重下用分布左尾零重训调控风险，以及训练期掩码为何反而失效；前者利用学到的回报分布，后者考察拦截怎样改变训练中的探索和目标动作。</p></div>
       </div>
       <div class="note"><span class="k">掩码定义与能力边界</span><span class="txt">m_a(s)=I[d_front&gt;12, TTC&gt;2, d_rear&gt;8]；净距 &lt;10 m 连 IDLE 也屏蔽，SLOWER 兜底。固定 12 m 阈值在 15–30 m/s 速度区间的安全含义不同，且不是形式化安全保证。</span></div>
     </div>
@@ -677,7 +741,7 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
       <div class="formula">
         <div class="fhead">成对 TD 误差与损失</div>
         <div class="fbody">\[\begin{aligned}\delta_{ij}&amp;=r+\gamma(1-\mathbb{I}_{\rm terminated})Z_{\theta^-,\tau'_j}(s',a^*)-Z_{\theta,\tau_i}(s,a_{\rm exec}),\\\mathcal{L}&amp;=\frac{1}{N_\tau N'_\tau}\sum_{i,j}\left|\tau_i-\mathbb{I}_{\delta_{ij}\lt 0}\right|\frac{L_\kappa(\delta_{ij})}{\kappa},\quad \kappa=1.\end{aligned}\]</div>
-        <div class="fnote">Huber 分段：|u| ≤ κ 时 ½u²，否则 κ(|u|−½κ)；a* 由分位均值 \(\frac{1}{N_\tau}\sum_i Z_\theta(s',\tau_i,a')\) 选出。</div>
+        <div class="fnote" style="padding-bottom:8px">Huber 分段：|u| ≤ κ 时 ½u²，否则 κ(|u|−½κ)；a* 由分位均值 \(\frac{1}{N_\tau}\sum_i Z_\theta(s',\tau_i,a')\) 选出。</div>
       </div>
       <div class="grid g2">
         <div class="card"><h3>零重训近似</h3><p>\(\alpha_{\rm train}=1\)：训练目标覆盖全分位范围，评估期再截左尾。</p></div>
@@ -746,8 +810,7 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
         <div class="card"><h3>为什么可能失效</h3><p>固定 12 m 净距在 15–30 m/s 速度区间的安全含义不同；Train+Test 观测到 99.67% 碰撞率与高速短回合。</p></div>
         <div class="card"><h3>先排查，再谈机制</h3><p>掩码覆盖率、TD next mask 与真实下一态是否一致、训练曲线、碰撞前可用安全动作集合；目前只是相关性假说。</p></div>
       </div>
-      <div class="note darkbar"><span class="k">结论边界</span><span class="txt">正式 30,000 步 × 3 种子重训：速度相关阈值把碰撞率从 99/100/100% 降到 72/69/68%（−30.00 pp，CI [−39,−21]），仍高于 Test-Only 42.67%；全预算也未消除反常，见 results/speedaware_retrain_full.md。</span></div>
-    </div>
+          </div>
   </section>
 
   <!-- 18 Attention -->
@@ -834,9 +897,9 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
   </section>
 
   <!-- 22 E0/E1 -->
-  <section class="slide" data-chapter="05 · 实验结果" data-title="E0/E1 观测与奖励">
+  <section class="slide" data-chapter="05 · 实验结果" data-title="观测漏检与奖励缩放">
     <div class="eyebrow"><span class="dot"></span> 05 · 实验结果 <span class="rule"></span><span class="kicker">400 回合校准 · 动态范围 0.33 → 0.09</span><span class="pageno-top"></span></div>
-    <h2>E0/E1：观测漏检与尺度耦合</h2>
+    <h2>观测漏检与奖励缩放</h2>
     <div class="divider"></div>
     <div class="content">
       <div class="grid g2">
@@ -854,14 +917,14 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
   <!-- 23 RQ1 奖励对照 -->
   <section class="slide" data-chapter="05 · 实验结果" data-title="RQ1：解耦奖励的行为后果">
     <div class="eyebrow"><span class="dot"></span> 05 · 实验结果 <span class="rule"></span><span class="kicker">同一 DDQN · 同一预算 · 只改奖励</span><span class="pageno-top"></span></div>
-    <h2>RQ1：解耦奖励让期望策略变鲁莽</h2>
+    <h2>换一种计分后，车开得更快也更常碰撞</h2>
     <div class="divider"></div>
     <div class="content">
       <div class="grid g21">
-        <div class="figure"><span class="figtag">10.67% → 94.33%</span><div class="ftitle">RQ1 · 奖励切换后的效率—安全位置</div><img src="figs/fig_rq1_reward.png" alt="RQ1 奖励对照与无效换道"><figcaption>左：T1-norm 与 T2-base；右：各配置无效换道指令占比</figcaption></div>
+        <div class="figure"><span class="figtag">10.67% → 94.33%</span><div class="ftitle">RQ1 · 奖励切换后的效率—安全位置</div><img src="figs/fig_rq1_reward.png" alt="RQ1 奖励对照与无效换道"><figcaption>左图比较两种计分，右图显示没有改变目标车道的换道指令占比</figcaption></div>
         <div class="grid g2" style="grid-template-columns:1fr;gap:14px">
-          <div class="card"><h3>源码归一化 T1-norm</h3><p>无碰撞完成 89.33%。速度项被压窄，存活本身成了主要回报，所以策略开得慢、不太撞。</p></div>
-          <div class="card"><h3>解耦奖励 T2-base</h3><p>无碰撞完成仅 5.67%。四组惩罚扫描仍全在 93–97% 碰撞，说明不是惩罚系数没调好。</p></div>
+          <div class="card"><h3>默认计分</h3><p>无碰撞完成 89.33%。速度项被压窄，存活本身成了主要回报，所以策略开得慢、不太撞。</p></div>
+          <div class="card"><h3>四项分别计分</h3><p>无碰撞完成仅 5.67%。四组惩罚扫描仍全在 93–97% 碰撞，当前试过的设置下，碰撞率都较高。</p></div>
         </div>
       </div>
       <div class="note"><span class="k">RQ1 · 结论</span><span class="txt">解耦奖励的价值是尺度可控、结果可复现，不是自动更安全；真正控风险的是 IQN 左尾 α 与显式护栏。无护栏时无效换道指令最高 89.22% 且不收费，护栏开启后归零；用 available_actions 屏蔽越界动作即可修复。</span></div>
@@ -869,9 +932,9 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
   </section>
 
   <!-- 24 E2 -->
-  <section class="slide" data-chapter="05 · 实验结果" data-title="E2 零重训风险调控">
+  <section class="slide" data-chapter="05 · 实验结果" data-title="同一模型怎样调节风险">
     <div class="eyebrow"><span class="dot"></span> 05 · 实验结果 <span class="rule"></span><span class="kicker">碰撞 −30.00 个百分点 · 速度 −2.36 m/s</span><span class="pageno-top"></span></div>
-    <h2>E2：零重训 \(\alpha_{\rm eval}\) 风险调控</h2>
+    <h2>同一模型怎样用 \(\alpha_{\rm eval}\) 调节风险</h2>
     <div class="divider"></div>
     <div class="content">
       <div class="grid g21">
@@ -895,25 +958,25 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
         <div class="figure"><span class="figtag">8 + 5 组</span><div class="ftitle">13 组配对比较：碰撞率与速度分开画</div><img src="figs/fig_paired_ci.png" alt="配对置信区间"><figcaption>细线=条件 CI，粗线=两层 CI；灰色为 Holm 校正后不显著；右列数字为点估计</figcaption></div>
         <div class="grid g2" style="grid-template-columns:1fr;gap:16px">
           <div class="stat good"><div class="big">−20.00</div><div class="lbl">θ = Δ急刹 − ΔNominal（百分点）· 两层 CI [−40.00, −2.00]</div></div>
-          <div class="stat deep"><div class="big">0.026</div><div class="lbl">交互效应双侧 p · 区间不跨零，H2 的交互部分成立</div></div>
+          <div class="stat deep"><div class="big">0.026</div><div class="lbl">两套模型分别在各自车流中测试时，降幅之差的双侧 p 值</div></div>
         </div>
       </div>
-      <div class="note"><span class="k">RQ2 · 交互检验</span><span class="txt">两个效应分别显著 ≠ 两者之差显著：−30.00 vs −50.00 pp，直接检验 θ=−20.00 pp。相对风险变化 −92.8% vs −93.8% 接近，说明绝对差部分来自急刹流更高的基线（53.33% vs 32.33%）。</span></div>
+      <div class="note"><span class="k">RQ2 · 交互检验</span><span class="txt">分别训练时，两种车流的降幅相差 20 个百分点。固定同一模型再换车流时，差值区间跨零。</span></div>
     </div>
   </section>
 
   <!-- 26 E3/E4 -->
-  <section class="slide" data-chapter="05 · 实验结果" data-title="E3/E4 OOD 与护栏">
-    <div class="eyebrow"><span class="dot"></span> 05 · 实验结果 <span class="rule"></span><span class="kicker">Ultra-Dense：DR 70% vs Nominal 84%</span><span class="pageno-top"></span></div>
-    <h2>E3/E4：OOD 泛化与护栏训测耦合</h2>
+  <section class="slide" data-chapter="05 · 实验结果" data-title="超密车流与安全规则">
+    <div class="eyebrow"><span class="dot"></span> 05 · 实验结果 <span class="rule"></span><span class="kicker">超密车流：混合训练 70%，标准训练 84%</span><span class="pageno-top"></span></div>
+    <h2>超密车流与安全规则</h2>
     <div class="divider"></div>
     <div class="content">
       <div class="grid g2">
-        <div class="figure"><span class="figtag">DR 70% / 84%</span><div class="ftitle">E3 · 密度泛化（超密未参与训练）</div><img src="figs/fig_e3_density.png" alt="E3 密度泛化"><figcaption>Ultra-Dense 完全未参与训练</figcaption></div>
+        <div class="figure"><span class="figtag">DR 70% / 84%</span><div class="ftitle">E3 · 密度泛化（超密未参与训练）</div><img src="figs/fig_e3_density.png" alt="E3 密度泛化"><figcaption>超密车流从未用于训练</figcaption></div>
         <div class="figure"><span class="figtag">Train+Test +57</span><div class="ftitle">E4 · 护栏三种模式（拥挤车流）</div><img src="figs/fig_e4_shield.png" alt="E4 护栏"><figcaption>No / Test-Only / Train+Test</figcaption></div>
       </div>
       <div class="grid g2" style="flex:0 0 auto">
-        <div class="stat"><div class="big">70 vs 84%</div><div class="lbl">DR 训练 vs Nominal 训练在 OOD 的碰撞率</div></div>
+        <div class="stat"><div class="big">70 vs 84%</div><div class="lbl">混合训练与标准训练在超密车流中的碰撞率</div></div>
         <div class="stat warm"><div class="big">+57.00</div><div class="lbl">Train+Test 相对 Test-Only 的碰撞率变化（百分点），与 H₃ 不一致</div></div>
       </div>
       <div class="note hand"><span class="k">RQ3 · OOD</span><span class="txt">Train+Test 相对 Test-Only +57.00 个百分点（两层 CI [39.00,72.00]）；DR 两层 CI [−29.67,5.00] 跨零、Holm 后不显著。Train+Test 危险 TTC 帧占比 30.76% 对 10.98%，机制仅为待验证假说。</span></div>
@@ -921,9 +984,9 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
   </section>
 
   <!-- 27 E5 -->
-  <section class="slide" data-chapter="05 · 实验结果" data-title="E5 排列不变与机制核验">
+  <section class="slide" data-chapter="05 · 实验结果" data-title="打乱邻车顺序的影响">
     <div class="eyebrow"><span class="dot"></span> 05 · 实验结果 <span class="rule"></span><span class="kicker">Attention 40.00% vs MLP 72.33%</span><span class="pageno-top"></span></div>
-    <h2>E5：排列不变注意力与机制核验</h2>
+    <h2>打乱邻车顺序的影响</h2>
     <div class="divider"></div>
     <div class="content">
       <div class="grid g21">
@@ -949,14 +1012,13 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
         <thead><tr><th>等级</th><th>结论</th><th>证据</th><th>边界 / 下一步</th></tr></thead>
         <tbody>
           <tr><td>当前实验中证据较强</td><td>同权重 α=0.25 降碰撞</td><td>两层 CI [−40.33,−20.67] 不跨零；3 个训练种子方向一致</td><td>仅 3 个训练重复，两层区间仍偏乐观</td></tr>
-          <tr><td>交互效应成立</td><td>急刹流放大风险调控收益</td><td>θ=−20 pp，CI [−40,−2]，p=0.026</td><td>相对风险变化接近，绝对差含基线差异</td></tr>
+          <tr><td>分开训练</td><td>两套模型的碰撞降幅不同</td><td>θ=−20 pp，CI [−40,−2]，p=0.026</td><td>固定同一模型时，降幅之差区间跨零</td></tr>
           <tr><td>证据不足</td><td>DR 与 Ego-Attention 提升性能</td><td>DR 两层 CI 跨零；Attention Holm p=0.10</td><td>不作性能提升结论</td></tr>
           <tr><td>反常观察（待验证）</td><td>Train+Test Shield 几乎每回合碰撞</td><td>99.67%；危险 TTC 30.76%；速度 27.16 m/s</td><td>全预算 30k 步重训 −30.00 pp、CI 不跨零，仍 68–72% 反常；阈值非充分解释</td></tr>
           <tr><td>强基线</td><td>TTC 规则优于学习策略</td><td>Nominal 1% vs 32.33%（K 口径不同）</td><td>本项目不宣称绝对性能优势</td></tr>
         </tbody>
       </table>
-      <div class="note"><span class="k">依据</span><span class="txt">results/statistical_rigor.md 与 results/review_round3.md；CVaR 与奖励仿射变换的理论边界见报告同名章节。</span></div>
-    </div>
+          </div>
   </section>
 
   <!-- 29 演示 1 -->
@@ -965,7 +1027,7 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     <h2>演示 1：DDQN 与 IQN 的逐步决策</h2>
     <div class="divider"></div>
     <div class="content">
-      <div class="video-frame"><div class="live">LIVE <i></i></div><div class="panel-tags"></div><img class="anim-ghost" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><img class="anim-frame" src="../report/figs/anim/ddqniqn/road_00.jpg?v2" data-seq="../report/figs/anim/ddqniqn/road_" alt="纯道路逐帧回放"><div class="anim-ctl"><button class="anim-toggle" type="button">暂停</button><button class="anim-stepbtn" data-delta="-1" type="button">◀</button><button class="anim-stepbtn" data-delta="1" type="button">▶</button><button class="anim-speed" type="button">1×</button><span class="anim-step">t=00 / 40</span><div class="scrub-wrap"><div class="scrub-marks"></div><input class="anim-scrub" type="range" min="0" max="39" value="0" aria-label="时间轴"></div><button class="anim-key" type="button">关键帧</button><a class="anim-mp4" href="../results/videos/demo_ddqn_iqn.mp4" target="_blank" rel="noopener">MP4</a></div></div>
+      <div class="video-frame"><div class="live">回放 <i></i></div><div class="panel-tags"></div><video class="anim-playback" src="replay/ddqniqn.mp4" preload="none" muted loop playsinline aria-hidden="true"></video><img class="anim-frame" src="../report/figs/anim/ddqniqn/road_00.jpg?v2" data-sequence="ddqniqn" alt="道路决策画面"><div class="anim-ctl"><button class="anim-toggle" type="button">暂停</button><button class="anim-stepbtn" data-delta="-1" type="button">◀</button><button class="anim-stepbtn" data-delta="1" type="button">▶</button><button class="anim-speed" type="button">1×</button><span class="anim-step">第 1 / 40 步</span><div class="scrub-wrap"><div class="scrub-marks"></div><input class="anim-scrub" type="range" min="0" max="39" value="0" aria-label="时间轴"></div><button class="anim-key" type="button">关键帧</button><a class="anim-mp4" href="../results/videos/demo_ddqn_iqn.mp4" target="_blank" rel="noopener">MP4</a></div></div>
       <div class="hud-live" data-hud="ddqniqn" data-note="左栏 Double DQN 输出期望 Q，右栏 IQN 输出分位价值；Q 条为 5 个动作的当前得分，曲线是整段回合的速度轨迹。"></div>
     </div>
   </section>
@@ -976,7 +1038,7 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     <h2>演示 2：\(\alpha\) 风险调控</h2>
     <div class="divider"></div>
     <div class="content">
-      <div class="video-frame"><div class="live">LIVE <i></i></div><div class="panel-tags"></div><img class="anim-ghost" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><img class="anim-frame" src="../report/figs/anim/alphacontrol/road_00.jpg?v2" data-seq="../report/figs/anim/alphacontrol/road_" alt="纯道路逐帧回放"><div class="anim-ctl"><button class="anim-toggle" type="button">暂停</button><button class="anim-stepbtn" data-delta="-1" type="button">◀</button><button class="anim-stepbtn" data-delta="1" type="button">▶</button><button class="anim-speed" type="button">1×</button><span class="anim-step">t=00 / 40</span><div class="scrub-wrap"><div class="scrub-marks"></div><input class="anim-scrub" type="range" min="0" max="39" value="0" aria-label="时间轴"></div><button class="anim-key" type="button">关键帧</button><a class="anim-mp4" href="../results/videos/demo_alpha_control.mp4" target="_blank" rel="noopener">MP4</a></div></div>
+      <div class="video-frame"><div class="live">回放 <i></i></div><div class="panel-tags"></div><video class="anim-playback" src="replay/alphacontrol.mp4" preload="none" muted loop playsinline aria-hidden="true"></video><img class="anim-frame" src="../report/figs/anim/alphacontrol/road_00.jpg?v2" data-sequence="alphacontrol" alt="道路决策画面"><div class="anim-ctl"><button class="anim-toggle" type="button">暂停</button><button class="anim-stepbtn" data-delta="-1" type="button">◀</button><button class="anim-stepbtn" data-delta="1" type="button">▶</button><button class="anim-speed" type="button">1×</button><span class="anim-step">第 1 / 40 步</span><div class="scrub-wrap"><div class="scrub-marks"></div><input class="anim-scrub" type="range" min="0" max="39" value="0" aria-label="时间轴"></div><button class="anim-key" type="button">关键帧</button><a class="anim-mp4" href="../results/videos/demo_alpha_control.mp4" target="_blank" rel="noopener">MP4</a></div></div>
       <div class="hud-live" data-hud="alphacontrol" data-note="同一份权重在 α=1 与 α=0.1 下评估；注意 Q/CVaR 读数与速度曲线同时变化，急刹帧会单独标记。"></div>
     </div>
   </section>
@@ -987,36 +1049,8 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     <h2>演示 3：Safety Shield 三种模式</h2>
     <div class="divider"></div>
     <div class="content">
-      <div class="video-frame"><div class="live">LIVE <i></i></div><div class="panel-tags"></div><img class="anim-ghost" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><img class="anim-frame" src="../report/figs/anim/shield/road_00.jpg?v2" data-seq="../report/figs/anim/shield/road_" alt="纯道路逐帧回放"><div class="anim-ctl"><button class="anim-toggle" type="button">暂停</button><button class="anim-stepbtn" data-delta="-1" type="button">◀</button><button class="anim-stepbtn" data-delta="1" type="button">▶</button><button class="anim-speed" type="button">1×</button><span class="anim-step">t=00 / 40</span><div class="scrub-wrap"><div class="scrub-marks"></div><input class="anim-scrub" type="range" min="0" max="39" value="0" aria-label="时间轴"></div><button class="anim-key" type="button">关键帧</button><a class="anim-mp4" href="../results/videos/demo_shield.mp4" target="_blank" rel="noopener">MP4</a></div></div>
+      <div class="video-frame"><div class="live">回放 <i></i></div><div class="panel-tags"></div><video class="anim-playback" src="replay/shield.mp4" preload="none" muted loop playsinline aria-hidden="true"></video><img class="anim-frame" src="../report/figs/anim/shield/road_00.jpg?v2" data-sequence="shield" alt="道路决策画面"><div class="anim-ctl"><button class="anim-toggle" type="button">暂停</button><button class="anim-stepbtn" data-delta="-1" type="button">◀</button><button class="anim-stepbtn" data-delta="1" type="button">▶</button><button class="anim-speed" type="button">1×</button><span class="anim-step">第 1 / 40 步</span><div class="scrub-wrap"><div class="scrub-marks"></div><input class="anim-scrub" type="range" min="0" max="39" value="0" aria-label="时间轴"></div><button class="anim-key" type="button">关键帧</button><a class="anim-mp4" href="../results/videos/demo_shield.mp4" target="_blank" rel="noopener">MP4</a></div></div>
       <div class="hud-live" data-hud="shield" data-note="safe mask 的 5 位 0/1 串表示可用动作；SHIELD 标记出现在原始最优动作被拦截的那一步，关键帧按钮可直接跳转。"></div>
-    </div>
-  </section>
-
-  <!-- 32 调试记录 -->
-  <section class="slide" data-chapter="07 · 复盘与结论" data-title="真实调试记录">
-    <div class="eyebrow"><span class="dot"></span> 07 · 复盘与结论 <span class="rule"></span><span class="kicker">22 条调试记录 · results/tuning_notes.md</span><span class="pageno-top"></span></div>
-    <h2>三条真实调试记录</h2>
-    <p class="lede">按「现象 → 诊断 → 改动 → 结果」记录编码与训练中实际遇到的问题</p>
-    <div class="divider"></div>
-    <div class="content">
-      <div class="dbg">
-        <div class="dbg-row"><div class="name">环境注册</div>
-          <div class="dbg-step"><span class="lab">现象</span>独立脚本找不到 highway-v0</div>
-          <div class="dbg-step"><span class="lab">诊断</span>highway-env 导入时才注册环境</div>
-          <div class="dbg-step"><span class="lab">改动</span>make_env 显式 import</div>
-          <div class="dbg-step"><span class="lab">结果</span>全新解释器单测通过</div></div>
-        <div class="dbg-row"><div class="name">指标错位</div>
-          <div class="dbg-step"><span class="lab">现象</span>E0 漏检率接近 90%</div>
-          <div class="dbg-step"><span class="lab">诊断</span>步进前观测配了步进后真值</div>
-          <div class="dbg-step"><span class="lab">改动</span>步进前同时读取</div>
-          <div class="dbg-step"><span class="lab">结果</span>K=5/8/10 单调下降</div></div>
-        <div class="dbg-row"><div class="name">无头渲染</div>
-          <div class="dbg-step"><span class="lab">现象</span>视频里的道路全黑</div>
-          <div class="dbg-step"><span class="lab">诊断</span>dummy 驱动关掉了 EnvViewer</div>
-          <div class="dbg-step"><span class="lab">改动</span>offscreen 加强制 enabled</div>
-          <div class="dbg-step"><span class="lab">结果</span>HUD 道路画面正常</div></div>
-      </div>
-      <div class="note"><span class="k">结论边界</span><span class="txt">静态 CVaR 在多步 MDP 中时间不一致；配对区间跨零时写证据不足；完整 22 条调试链见 results/tuning_notes.md。</span></div>
     </div>
   </section>
 
@@ -1041,283 +1075,395 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
   <!-- 34 结尾 -->
   <section class="slide final" data-chapter="结束" data-title="谢谢，欢迎提问">
     <div class="orbit"></div><div class="pills">
-      <div class="pill"><div class="t">RQ1 奖励机制</div><div class="d">默认归一化把动态范围 0.33 压到 0.09；解耦后 4 组扫描可比</div></div>
-      <div class="pill"><div class="t">RQ2 分布风险</div><div class="d">α=0.25 碰撞 −30.00 个百分点、速度 −2.36 m/s；急刹流 −50.00</div></div>
-      <div class="pill"><div class="t">RQ3 泛化与安全</div><div class="d">DR 70% vs 84% 但两层 CI 跨零，不宣称改善；Train+Test 护栏 +57.00，H3 不成立</div></div>
+      <div class="pill"><div class="t">奖励怎么定</div><div class="d">默认归一化把动态范围 0.33 压到 0.09；解耦后 4 组扫描可比</div></div>
+      <div class="pill"><div class="t">怎样兼顾速度和安全</div><div class="d">α=0.25 碰撞 −30.00 个百分点、速度 −2.36 m/s；急刹场景下，另一套模型下降 50 个百分点</div></div>
+      <div class="pill"><div class="t">换一种车流会怎样</div><div class="d">DR 70% vs 84% 但两层 CI 跨零，不宣称改善；Train+Test 护栏 +57.00，H3 不成立</div></div>
     </div>
     <h2>谢谢，欢迎提问</h2>
     <div class="sub">2026 年 12 月 · 课程期末汇报</div>
     <div class="threadline">项目定义 → 环境校准 → 方法实现 → 六组实验 → 三个结论</div>
   </section>
 
-  <!-- ==================== 18 页课堂主线（默认放映路径） ==================== -->
+  <!-- ==================== 27 页课堂主线（默认放映路径） ==================== -->
   <section class="slide cover mainline" data-chapter="序章" data-title="封面">
-    <svg class="lane" viewBox="0 0 560 900" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FE0D8" stop-opacity=".5"/><stop offset="1" stop-color="#7FE0D8" stop-opacity="0"/></linearGradient></defs>
-      <path d="M40 0 L500 900" stroke="url(#lg)" stroke-width="2"/>
-      <path d="M170 0 L630 900" stroke="url(#lg)" stroke-width="2"/>
-      <path d="M300 0 L760 900" stroke="url(#lg)" stroke-width="2"/>
-      <g stroke="#7FE0D8" stroke-opacity=".3" stroke-width="2" stroke-dasharray="18 22">
-        <path d="M105 0 L565 900"/><path d="M235 0 L695 900"/><path d="M365 0 L825 900"/>
-      </g>
-      <g fill="#D9932F" fill-opacity=".8"><rect x="140" y="230" width="76" height="22" rx="2"/><rect x="320" y="500" width="76" height="22" rx="2"/></g>
-      <g fill="#7FE0D8" fill-opacity=".7"><rect x="260" y="360" width="76" height="22" rx="2"/><rect x="400" y="690" width="76" height="22" rx="2"/></g>
-    </svg>
     <div class="inner">
-      <div class="kicker">课程期末项目 · 强化学习与智能决策</div>
+      <div class="kicker">强化学习与智能决策 · 课程期末项目</div>
       <h1>高速公路<br>换道决策</h1>
-      <div class="sub">风险敏感 IQN · 安全动作掩码 · 跨密度泛化</div>
+      <div class="sub">前车越来越近。是现在换道，还是减速等一秒？</div>
+      <p class="cover-task">我们训练了一辆每秒选一次动作的仿真车。让它在同一批车流里试不同开法，看看为了少撞几次，它要放慢多少。</p>
       <div class="bar"></div>
       <div class="meta">刘林昊 <span>·</span> 郭宇翔 <span>·</span> 2026 年 12 月</div>
-      <div class="numbers">
-        <div><div class="n">36</div><div class="t">训练 RUN</div></div>
-        <div><div class="n">11,400</div><div class="t">测试回合记录</div></div>
-        <div><div class="n">38</div><div class="t">评估配置</div></div>
-      </div>
+    </div>
+    <aside class="cover-replay" aria-label="同一模型的两种开法">
+      <p class="cover-scene">一次真实的仿真回放</p>
+      <h3>两辆车从同一处出发</h3>
+      <figure>
+        <div class="cover-road"><img src="../report/figs/anim/alphacontrol/road_00.jpg?v2" alt="回放起点的四车道路况，绿色的是模型控制的车"></div>
+        <figcaption>绿车由模型控制。第一步，两种开法都选了向右换道。</figcaption>
+      </figure>
+      <h4>到了第二步</h4>
+      <dl><div><dt>看所有结果的平均得分</dt><dd>向右换道</dd></div><div><dt>只看得分最低的一成</dt><dd>减速</dd></div></dl>
+      <p class="cover-caption">用的是同一份学好的模型。为什么换个打分方式，动作就变了？</p>
+    </aside>
+  </section>
+
+  <section class="slide chapter-slide part-divider mainline" data-chapter="01 · 背景与任务" data-title="背景与任务">
+    <div class="eyebrow"><span class="pageno-top"></span></div>
+    <div class="part-body">
+      <div class="part-label">PART 1</div>
+      <h2>背景与任务</h2>
+      <p>要判断能不能换道，你会看前车，也会瞄一眼后视镜。仿真里的车能看到哪些邻车？它发出“换道”以后，又是谁负责打方向？</p>
     </div>
   </section>
 
-  <section class="slide mainline" data-chapter="01 · 立问题" data-title="任务与三个 RQ">
-    <div class="eyebrow"><span class="dot"></span> 01 · 立问题 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict">输入是 <em>\(K\times 5\) 的观测矩阵</em>，输出是 5 个离散动作，每秒决策一次</div>
+  <section class="slide mainline" data-chapter="01 · 背景与任务" data-title="背景：为什么研究高速换道？">
+    <div class="eyebrow"><span class="dot"></span> 01 · 背景与任务 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">前车变慢了，左后方又有车追上来。<br><em>你会先减速，还是现在换道？</em></div>
+    <div class="content">
+      <figure class="road-example" aria-label="相邻两车道俯视示意。所有车辆向右行驶，左后车在本车左后方，慢车在本车前方。">
+        <figcaption>俯视相邻两条车道 · 行驶方向向右 →</figcaption>
+        <div class="road-lanes"><div><span class="road-car rear">左后车 · 正在追近 →</span></div><div><span class="road-car ego">本车 →</span><span class="road-car front">前车 · 较慢 →</span></div></div>
+      </figure>
+      <div class="grid g2">
+        <div class="card"><h3>先减速</h3><p>降低目标车速，给前方慢车留出空间，也给左后方来车让行。代价是此刻少走了一段路。等旁车过去，下一秒还可以重新判断。</p></div>
+        <div class="card"><h3>现在换道</h3><p>如果左侧空当足够大，换道有机会保持车速。可是现在看起来够宽的空当，一秒后可能已经缩小，尤其当左后车比本车更快时。</p></div>
+      </div>
+      <div class="note"><span class="k">为什么用强化学习</span><span class="txt">这次减速也许吃亏，却可能换来下一秒更好的空当。仿真器没有告诉车“这一秒的标准答案”，只能让它试过之后，从后面几秒发生的事里学。</span></div>
+    </div>
+  </section>
+
+  <section class="slide mainline" data-chapter="01 · 背景与任务" data-title="任务设置：最后训练出了什么？">
+    <div class="eyebrow"><span class="dot"></span> 01 · 背景与任务 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">我们训练的是<em>一套每秒根据路况选动作的驾驶策略</em></div>
     <div class="content">
       <div class="grid g2">
-        <div class="card"><h3>策略看到什么</h3><p>本车加上 7 辆最近邻车的相对位置与速度，\(K=8\)。<br>这 8 行按纵向距离由近到远填充，所以前几行可能是后方或侧方的车。</p></div>
-        <div class="card"><h3>策略要做什么</h3><p>动作空间是左换道、保持、右换道、加速、减速。<br>目标是在不碰撞的前提下提高速度。单回合最多 40 步，物理仿真 15 Hz。</p></div>
-        <div class="card"><h3>RQ1 奖励怎么定</h3><p>环境默认把奖励线性映射到 [0,1]，增大碰撞惩罚会压缩速度项的动态范围。<br>我们关掉了这个映射，把四项奖励的尺度固定下来，考察策略的效率—风险权衡。</p></div>
-        <div class="card"><h3>RQ2 / RQ3 风险与安全</h3><p>RQ2：不重训，只调整 \(\alpha_{\rm eval}\) 能不能降低碰撞率。<br>RQ3：跨密度泛化和安全掩码各起什么作用。</p></div>
+        <div class="card"><h3>在哪里学</h3><p>在四车道的高速公路仿真里练习。标准场景有 50 辆背景车，每回合最多 40 秒，碰撞会提前结束。模型每秒发一次指令，这一秒里仿真器把车的位置和速度更新 15 次。</p></div>
+        <div class="card"><h3>每秒看到什么</h3><p>输入是本车和最多 7 辆邻车的位置与速度。同样是相隔 20 米，前车和本车同速，与本车每秒追近 5 米，是两种不同的处境。</p></div>
+        <div class="card"><h3>怎么学</h3><p>车反复试不同动作。车速和靠右行驶可以加分，碰撞和换道可以扣分。模型根据这些反馈学习动作在后续几步可能带来的累计回报。</p></div>
+        <div class="card"><h3>每秒输出什么</h3><p>模型给左换道、保持、右换道、加速和减速五个动作打分，在允许的动作里选分最高的一个。目标速度分 15、20、25、30 m/s 四档。例如在 25 m/s 档选减速，车会朝 20 m/s 调整。实际速度要过一段时间才跟上。</p></div>
       </div>
-      <div class="note"><span class="k">环境</span><span class="txt">highway-v0，4 车道，50 辆周车，目标速度 [15,20,25,30] m/s；完整参数见 results/source_audit.md</span></div>
+      <div class="note"><span class="k">训练产物</span><span class="txt">每次训练得到一份模型权重。权重保存了从路况到动作分数的对应关系。测试时固定权重，即使换一个起点，也能每秒重新选动作。</span></div>
     </div>
   </section>
 
-  <section class="slide mainline" data-chapter="01 · 立问题" data-title="实验矩阵与统计口径">
-    <div class="eyebrow"><span class="dot"></span> 01 · 立问题 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict">训练了 <em>12 组配置 × 3 个种子，共 36 个 run</em>，<br>评估统一用<em>种子 20000–20099 的 100 个固定回合</em></div>
+  <section class="slide mainline" data-chapter="01 · 背景与任务" data-title="用了哪些开源工具和论文？">
+    <div class="eyebrow"><span class="dot"></span> 01 · 背景与任务 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">谁提供道路，谁来开车，<em>我们自己做了什么？</em></div>
     <div class="content">
-      <div class="grid g2">
-        <div class="card"><h3>训练了哪 12 组</h3><p>P0 四组是主线：DDQN 基线、IQN、风险目标对齐、训练期护栏。<br>P1 五组：碰撞惩罚扫描、随机急刹车流。<br>P2 三组：域随机化、Ego-Attention、源码归一化对照。<br>每组 3 个种子，各 30,000 环境步、15,000 次梯度更新。</p></div>
-        <div class="card"><h3>怎么保证对比公平</h3><p>所有配置都用种子 20000–20099 的那 100 个固定回合，不挑回合。<br>checkpoint 每 3,000 步在种子 10000–10019 的 20 个验证回合上评估，取平均累计回报最高的那个。<br>38 个评估配置一共 11,400 条回合记录。</p></div>
-        <div class="card"><h3>看哪些指标</h3><p>安全性看碰撞率、危险 TTC 帧占比（TTC &lt; 1.5 s）和最小前向净距。<br>效率看平均速度和无效换道指令占比。<br>护栏看触发率与前车漏检率。</p></div>
-        <div class="card"><h3>怎么判断差异是真的</h3><p>在相同的测试回合上配对取差，重采样 10,000 次给出 95% 区间。<br>训练种子和测试回合两个维度都重采样；区间跨 0 就按证据不足处理。</p></div>
+      <div class="grid g2 source-grid">
+        <div class="card"><h3>道路和车流从哪里来？</h3><p>HighwayEnv 模拟道路、周围车辆和碰撞。Gymnasium 规定交互接口。我们给出“减速”，环境推进一秒，返回新路况、这一步的得分和回合是否结束。</p><div class="lesson-links"><a href="https://github.com/Farama-Foundation/HighwayEnv" target="_blank" rel="noopener noreferrer">HighwayEnv 源码</a><a href="https://gymnasium.farama.org/" target="_blank" rel="noopener noreferrer">Gymnasium 文档</a></div></div>
+        <div class="card"><h3>我们给这条路设了什么任务？</h3><p>选定四车道场景和五个驾驶动作，决定哪些邻车能进入观测、每秒怎样计分。仿真器知道每辆车在哪，我们可以用它检查模型的输入有没有漏掉前车。开车时，模型只能用收到的邻车名单做判断。</p></div>
+        <div class="card"><h3>两种开法借鉴了哪些方法？</h3><p>Double DQN（双重深度 Q 学习）给每个动作估一个数，回答“这样开，往后平均能拿几分？”IQN（隐式分位数网络）还估计同一动作在顺利和不顺利时分别能拿几分。两者读同一份路况，也从同样五个动作里挑。</p><div class="lesson-links"><a href="https://arxiv.org/abs/1509.06461" target="_blank" rel="noopener noreferrer">van Hasselt 等 · AAAI 2016</a><a href="https://proceedings.mlr.press/v80/dabney18a.html" target="_blank" rel="noopener noreferrer">Dabney 等 · ICML 2018</a></div></div>
+        <div class="card"><h3>我们怎样实现和比较它们？</h3><p>用 PyTorch 实现两种网络，分别训练成驾驶策略。论文给了学习方法，具体怎样计分、拦不拦换道，由这次实验决定。测试时让它们从同一批起点出发，比较碰撞率和速度。再固定同一份模型，单独改变它挑选动作的方式。</p></div>
       </div>
-      <div class="note"><span class="k">数据</span><span class="txt">所有数字都来自 results/ 下的 CSV，幻灯片里不手工填数</span></div>
     </div>
   </section>
 
-  <section class="slide mainline" data-chapter="02 · 校准地基" data-title="E0/E1 校准">
-    <div class="eyebrow"><span class="dot"></span> 02 · 校准地基 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict"><em>\(K=5\) 时本道前车漏检率到了 34.27%</em>，<br><em>默认归一化把速度项的动态范围从 1.00 压到了 0.27</em></div>
+  <section class="slide mainline" data-chapter="01 · 背景与任务" data-title="从一次开车决定到一条训练经验">
+    <div class="eyebrow"><span class="dot"></span> 01 · 背景与任务 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">车做完一次选择，<em>这一秒怎样变成一条训练经验？</em></div>
     <div class="content">
-      <div class="grid g2">
-        <div class="figure"><span class="figtag">K=5 → 34.27%</span><div class="ftitle">E0 · 前车漏检率（越低越好）</div><img src="figs/fig_e0_occlusion.png" alt="E0 前车漏检率"><figcaption>观测只有 \(K\) 行。启用后视之后，近处的侧后方车辆会占掉前部槽位，把本道前车挤出观测。\(K=5\) 时超密车流的漏检率是 34.27%，\(K=8\) 时降到 2.15%</figcaption></div>
-        <div class="figure"><span class="figtag">1.00 → 0.27</span><div class="ftitle">E1a · 速度 + 车道奖励动态范围</div><img src="figs/fig_e1a_reward_scaling.png" alt="E1a 奖励尺度"><figcaption>默认把奖励除以（最大正奖励 − 碰撞惩罚）映射到 [0,1]。碰撞惩罚从 −1 调到 −5 之后，速度与车道项的动态范围从 1.00 降到了 0.27</figcaption></div>
+      <div class="formula lesson-equation">
+        <div class="fhead">最右车道的一次直行 · 一条训练经验 \((o_t,a_t,r_{t+1},o_{t+1})\)</div>
+        <div class="experience">
+          <div><b>\(o_t\) · 此刻看到什么</b><p>本车在最右车道，前方有一辆较慢的车，左后方也有来车。</p></div>
+          <div><b>\(a_t\) · 这一秒怎么开</b><p>假设模型选了“保持”，暂时留在原车道，沿用当前目标速度。</p></div>
+          <div><b>\(r_{t+1}\) · 得了几分</b><p>假设一秒后纵向车速为 24 m/s，全程没有换道或碰撞。这一步得 0.7 分。</p></div>
+          <div><b>\(o_{t+1}\) · 路况怎样了</b><p>假设本车这一秒平均比前车快 4 m/s，原来 20 米的净距就缩到 16 米。还要不要保持？下一秒重新选。</p></div>
+        </div>
       </div>
-      <div class="note"><span class="k">结论</span><span class="txt">两处都改了：正式实验统一取 \(K=8\)，并关掉 normalize_reward</span></div>
+      <div class="grid g2">
+        <div class="card"><h3>开车时，按时间顺序记录</h3><p>一秒写一条。记录还带有终止标记，方便区分“接下来还有路可走”和“这一步已经撞车”。</p></div>
+        <div class="card"><h3>学习时，抽出多条一起练</h3><p>把经历存起来，每次随机取 64 条，这一批可以同时包含顺利超车和跟车太近的经历。模型用每条记录中的实际得分和下一秒的估值，修正当初给所选动作的分数。</p></div>
+      </div>
+      <div class="note"><span class="k">接下来两部分</span><span class="txt">Part 2 先检查 \(o_t\) 里有什么、\(r_{t+1}\) 怎么给。Part 3 再用这些记录去学，看看同一路况下究竟该挑哪个动作。</span></div>
     </div>
   </section>
 
-  <section class="slide mainline" data-chapter="02 · 校准地基" data-title="RQ1：解耦奖励的反噬">
-    <div class="eyebrow"><span class="dot"></span> 02 · 校准地基 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict">固定了四项奖励的尺度之后，<br><em>同一个 DDQN 的碰撞率从 10.67% 升到了 94.33%</em></div>
+  <section class="slide chapter-slide part-divider mainline" data-chapter="02 · 观测与奖励" data-title="观测与奖励">
+    <div class="eyebrow"><span class="pageno-top"></span></div>
+    <div class="part-body">
+      <div class="part-label">PART 2</div>
+      <h2>观测与奖励</h2>
+      <p>要是挡路的慢车根本没出现在输入里，模型从哪儿学会减速？就算看见了，如果开快每秒都有分，撞车只扣一次，它又会怎么开？</p>
+    </div>
+  </section>
+
+  <section class="slide mainline" data-chapter="02 · 观测与奖励" data-title="训练记录里的路况长什么样？">
+    <div class="eyebrow"><span class="dot"></span> 02 · 观测与奖励 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">挡在前面的车，<em>有时不在模型收到的邻车名单里</em></div>
     <div class="content">
       <div class="grid g21">
-        <div class="figure"><span class="figtag">10.67% → 94.33%</span><div class="ftitle">RQ1 · 奖励切换后的效率—安全位置</div><img src="figs/fig_rq1_reward.png" alt="RQ1 奖励对照与无效换道"><figcaption>左：T1-norm 与 T2-base；右：各配置无效换道指令占比</figcaption></div>
+        <div class="figure"><div class="ftitle">超密车流里，少看几辆会漏掉多少前车？</div><img src="figs/fig_e0_occlusion.png" alt="同车道前车漏检率"><figcaption>先看最右边三根柱。邻车从 4 辆增到 7 辆时，同车道前车漏检率从 34.27% 降到 2.15%。</figcaption></div>
         <div class="grid g2" style="grid-template-columns:1fr;gap:14px">
-          <div class="card"><h3>之前：归一化奖励（10.67% 碰撞）</h3><p>速度项在奖励里只占很小一块，碰撞惩罚从 −1 调到 −5 时它的动态范围从 0.33 降到了 0.09。<br>策略因此倾向低速行驶来延长回合，平均速度只有 20.19 m/s，89.33% 的回合无碰撞完成。</p></div>
-          <div class="card"><h3>之后：解耦奖励（94.33% 碰撞）</h3><p>四项权重固定为 \(w_v=1.0\)、\(w_r=0.1\)、\(c_{\rm crash}=3.0\)、\(c_{\rm lc}=0.05\)。<br>平均速度升到了 28.53 m/s，碰撞率也跟着上来。把碰撞惩罚扫了 4 组（1 / 3 / 5、换道代价 0）都在 93–97%，说明调惩罚系数没用。</p></div>
+          <div class="formula lesson-equation">
+            <div class="fhead">送给模型的八行路况</div>
+            <div class="fbody">\[o_t\in\mathbb R^{8\times5}\]</div>
+            <div class="fnote">第一行是本车，其余七行留给邻车。每行记有无车辆、纵横位置和纵横速度。比如一辆车的纵向位置为正、相对纵向速度为负，就表示它在前方，而我们开得比它快。</div>
+          </div>
+          <div class="card"><h3>为什么会看漏？</h3><p>邻车按纵向距离取最近的。更近的侧后方车辆可能占满名额，让同车道稍远一点的慢车进不了名单。后续实验固定看最多 7 辆邻车。</p></div>
         </div>
       </div>
-      <div class="note"><span class="k">说明</span><span class="txt">解耦奖励的作用是让尺度可控、可以做扫描，它本身不降低碰撞率；风险控制要靠左尾 \(\alpha\) 和护栏</span></div>
+      <div class="note"><span class="k">怎样算漏看</span><span class="txt">在同一时刻，找出同车道前方 60 米内最近的车，与模型收到的名单核对。有前车可供检查，却在名单里找不到它，就记一次漏看。</span></div>
     </div>
   </section>
 
-  <section class="slide mainline" data-chapter="03 · 造策略" data-title="算法主线">
-    <div class="eyebrow"><span class="dot"></span> 03 · 造策略 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict">DDQN 估计的是回报期望；<br>IQN 估计<em>整条回报分布</em>，评估时取<em>左尾 \(\alpha\) 分位的均值</em>来选动作</div>
+  <section class="slide mainline" data-chapter="02 · 观测与奖励" data-title="训练记录里的奖励怎么算？">
+    <div class="eyebrow"><span class="dot"></span> 02 · 观测与奖励 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">同样在最右车道开到 24 m/s，<em>这一秒为什么得 0.7 分？</em></div>
+    <div class="content">
+      <div class="formula lesson-equation">
+        <div class="fhead">项目主要实验采用的每步奖励</div>
+        <div class="fbody">\[r_{t+1}=\underbrace{\operatorname{clip}\!\left(\frac{v_x-15}{15},0,1\right)}_{\text{速度加分}}+\underbrace{0.1\,\frac{\ell}{3}}_{\text{靠右加分}}-\underbrace{3\,\mathbf 1_{\text{碰撞}}}_{\text{撞车扣分}}-\underbrace{0.05\,\mathbf 1_{\text{换道}}}_{\text{换道扣分}}\]</div>
+        <div class="fnote">速度项最低为 0（15 m/s 及以下），最高为 1（30 m/s 及以上）。用动作执行后的纵向速度 \(v_x\) 和目标车道 \(\ell\) 计分，最左车道编号为 0，最右为 3。目标车道真的改变才扣换道分。例如车已在最右边，再发一次右换道指令，这项仍为零。</div>
+      </div>
+      <div class="grid g2">
+        <div class="card"><h3>为什么改默认计分？</h3><p>默认计分把各项一起缩放。碰撞扣分从 1 加到 5 时，速度和车道奖励能拉开的分差也一起缩小，只剩原来的 27%。</p></div>
+        <div class="card"><h3>用这套规则算一秒</h3><p>沿用刚才的记录。速度项为 \((24-15)/15=0.6\)，最右车道再得 0.1 分。保持车道且没有碰撞，两项扣分都是零，合计 0.7。</p></div>
+      </div>
+      <div class="note"><span class="k">换一个动作算算</span><span class="txt">假设同样以 24 m/s 结束这一步，但从相邻车道换进最右车道，且没有碰撞。速度和靠右得分相同，多扣 0.05，合计 0.65 分。要判断换道值不值，还得算之后几秒的收益。</span></div>
+    </div>
+  </section>
+
+  <section class="slide mainline" data-chapter="02 · 观测与奖励" data-title="改了奖励，车开得更快也更容易撞">
+    <div class="eyebrow"><span class="dot"></span> 02 · 观测与奖励 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">都给 40 秒，为什么<em>开得快的那组平均不到 19 秒就结束了？</em></div>
+    <div class="content">
+      <div class="lesson-intro">让同一种 Double DQN 分别按两套奖励练车，每次都练 30,000 步。测试时，两组都开同一批标准车流，撞车就结束，没撞就开满 40 秒。</div>
+      <table class="talk-table"><thead><tr><th>训练时怎样计分</th><th>平均车速</th><th>发生碰撞的回合</th><th>平均开了多久</th></tr></thead><tbody>
+        <tr><th scope="row">仿真器默认计分（碰撞系数 −3）</th><td>20.19 m/s</td><td>32 / 300 场，10.67%</td><td>37.25 秒</td></tr>
+        <tr><th scope="row">四项分别计分（碰撞扣 3 分）</th><td>28.53 m/s</td><td>283 / 300 场，94.33%</td><td>18.74 秒</td></tr></tbody></table>
+      <div class="grid g2"><div class="card"><h3>为什么还需要看行驶时间？</h3><p>一次测试算一场。第一组大多开到了终点时间，第二组大多因为碰撞提前结束。只看车速，容易把更快误读成完成得更好。</p></div>
+      <div class="card"><h3>那把碰撞扣分再加重呢？</h3><p>保留四项计分，把碰撞扣分从 3 调到 5 再训练，碰撞率仍有 93.33%。在这次训练预算下，光改这个数字还没让车学会稳妥地开。</p></div></div>
+      <div class="note"><span class="k">接着问</span><span class="txt">两套奖励连速度和车道的分值尺度也变了。下面固定四项计分，专看模型怎样比较“眼前几分”和“后面可能损失几分”。</span></div>
+    </div>
+  </section>
+
+  <section class="slide chapter-slide part-divider mainline" data-chapter="03 · 决策方法" data-title="决策方法">
+    <div class="eyebrow"><span class="pageno-top"></span></div>
+    <div class="part-body">
+      <div class="part-label">PART 3</div>
+      <h2>决策方法</h2>
+      <p>直行这一步得了 0.7 分，可前车还在变近。继续直行到底划不划算？先看模型如何估算后面的得分，再看当它想换道时，车距规则有没有理由叫停。</p>
+    </div>
+  </section>
+
+  <section class="slide mainline" data-chapter="03 · 决策方法" data-title="Double DQN 怎样用这条经验学打分？">
+    <div class="eyebrow"><span class="dot"></span> 03 · 决策方法 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">Double DQN 怎样学会<em>给五个动作各估一个平均分？</em></div>
+    <div class="content">
+      <div class="lesson-intro">DQN 是用神经网络估计动作价值的方法。输入同一份路况，网络一次给出左换道、保持、右换道、加速和减速的五个分数。Q 就是这个动作的估值。测试时只要读在线网络的五个估值，就能选出得分最高的允许动作。</div>
+      <div class="grid g2">
+        <div class="formula lesson-equation">
+          <div class="fhead">学习的目标 · 折扣累计回报</div>
+          <div class="fbody">\[G_t=r_{t+1}+\gamma r_{t+2}+\gamma^2r_{t+3}+\cdots\]</div>
+          <div class="fnote">\(Q(o_t,a_t)\) 是对采取这个动作后平均累计回报的估计。这里 \(\gamma=0.9\)，距离当前越远的奖励权重越低。</div>
+        </div>
+        <div class="formula lesson-equation">
+          <div class="fhead">Double DQN · 用下一秒的估值更新这一秒</div>
+          <div class="fbody">\[\begin{aligned}a^\star &= \arg\max_{a'\in\mathcal A_{t+1}} Q_{\theta}(o_{t+1},a')\\y_t &= r_{t+1}+\gamma(1-d_{t+1})Q_{\theta^-}(o_{t+1},a^\star)\end{aligned}\]</div>
+          <div class="fnote">“Double”指训练时分两步。在线网络选下一步最看好的动作，更新较慢的目标网络给它估值，减轻总挑最高估计带来的高估。\(\mathcal A_{t+1}\) 是允许的动作，\(d_{t+1}=1\) 时任务终止，不再加未来分数。</div>
+        </div>
+      </div>
+      <div class="note"><span class="k">算一条记录</span><span class="txt">沿用前一部分直行的例子。这一秒得 0.7 分，假设没结束，下一步估计还能拿 2 分。这次训练把当前动作的估计往 \(0.7+0.9\times 2=2.5\) 靠近。真发生碰撞时，后续项归零，这条记录只用当步奖励来更新。</span></div>
+      <div class="score-example"><b>训练好后怎样开？第一段回放第 1 步的真实估分</b><div><span>左换道 <b>7.55</b></span><span>保持 <b>7.99</b></span><span class="chosen">右换道 <b>8.96</b>（执行）</span><span>加速 <b>8.11</b></span><span>减速 <b>7.95</b></span></div></div>
+    </div>
+  </section>
+
+  <section class="slide mainline" data-chapter="03 · 决策方法" data-title="模型如何给五个动作打分？">
+    <div class="eyebrow"><span class="dot"></span> 03 · 决策方法 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">IQN 怎样区分<em>多数时候划算、偶尔损失很大</em>的动作？</div>
+
     <div class="content">
       <div class="grid g2">
-        <div class="formula">
-          <div class="fhead">DDQN：只学一个期望值</div>
-          <div class="fbody" style="font-size:26px">\[y^{\rm DDQN}=r+\gamma(1-\mathbb{I}_{\rm done})\,Q_{\theta^-}\!\left(s',\arg\max_{a'}Q_\theta(s',a')\right)\]</div>
-          <div class="fnote">在线网络选动作、目标网络估值，Polyak 软更新 \(\rho=0.005\)。输出 5 个动作的期望回报，只反映平均水平。</div>
-        </div>
-        <div class="formula">
-          <div class="fhead">IQN：学 32 个分位点，评估时只取左尾</div>
-          <div class="fbody">\[\hat Q_\alpha(s,a)=\frac{1}{32}\sum_{k=1}^{32} Z_{\tau_k}(s,a),\quad \tau_k=\alpha\frac{k-0.5}{32}\]</div>
-          <div class="fnote">网络对每个分位点 \(\tau\) 输出回报值 \(Z_\tau\)。评估时将 \(\tau\) 限制在 \([0,\alpha]\) 内取均值，\(\alpha\) 越小越偏向左尾回报。训练用 32 个随机分位点、256 维余弦嵌入；评估用确定性中点网格，同一种子推理可复现。\(\alpha\) 只改变动作选择规则，不改动网络权重。</div>
-        </div>
+        <div class="card"><h3>输入多一个问题：想看哪一档结果？</h3><p>IQN 把路况和分位点 \(\tau\) 一起输入网络，输出五个动作在这一档的回报。以第 10 百分位为例，大约一成结果会落在这个分数及以下。训练时随机抽取分位点，学习从低到高的回报。</p></div>
+        <div class="card"><h3>看哪几档，会改变动作排名</h3><p>测试时在选定范围内均匀取 32 个点，算出每个动作的平均分。取全范围近似通常的平均回报。只取最低四分之一，就是估计较差四分之一结果的平均回报（CVaR）。</p></div>
       </div>
-      <div class="note"><span class="k">训练配置</span><span class="txt">\(\gamma=0.90\)，lr=5×10⁻⁴，batch 64，UTD 0.5，\(\epsilon\) 在 12,000 步内从 1.0 线性退火到 0.05</span></div>
-    </div>
-  </section>
-
-  <section class="slide mainline" data-chapter="03 · 造策略" data-title="安全机制三处注入">
-    <div class="eyebrow"><span class="dot"></span> 03 · 造策略 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict">动作掩码作用在<em>训练探索、回放转移、TD 目标</em>三处，<br>三处的阈值统一为净距 12 m / TTC 2 s</div>
-    <div class="content">
-      <div class="grid g2">
-        <div class="formula">
-          <div class="fhead">同一个掩码用三次</div>
-          <div class="fbody" style="font-size:29px">\[\begin{aligned}\text{探索}\quad & a\sim \{a:m_a(s)=1\}\\\text{回放}\quad & (o,\ a_{\rm exec},\ r,\ o',\ {\rm next\_mask})\\\text{TD 目标}\quad & \max_{a'\in A_{\rm safe}(o')}Q(o',a')\end{aligned}\]</div>
-          <div class="fnote">探索时仅在安全动作子集内采样；回放记录实际执行的动作与下一状态的掩码；计算 TD 目标时先排除危险动作。三处阈值一致。</div>
-        </div>
-        <div class="grid g2" style="grid-template-columns:1fr;gap:14px">
-          <div class="card"><h3>掩码的具体阈值</h3><p>换道：目标车道最近前车的净距要 &gt; 12 m 且 TTC &gt; 2 s，最近后车的净距要 &gt; 8 m。<br>加速：本道前车的净距 &lt; 15 m 或 TTC &lt; 2 s 时屏蔽。<br>保持：净距 &lt; 10 m 或 TTC &lt; 1.3 s 时屏蔽。<br>全部被屏蔽时保留 SLOWER。</p></div>
-          <div class="card"><h3>另两条对照线</h3><p>混合密度 DR：每回合从 {25, 50, 75} 辆、密度 \(\mathcal{U}(0.7,1.5)\) 里采样；Ultra-Dense（90 辆，1.8）不参与训练，留出来做分布外评估。<br>Ego-Attention：2 heads，d=128，用主车特征作 Query、全部车辆作 Key/Value；把周车行序置换之后最大 Q 差是 1e-6。</p></div>
-        </div>
+      <div class="formula lesson-equation iqn-score">
+        <div class="fbody">\[\widehat Q_\alpha(o,a)=\frac{1}{32}\sum_{k=1}^{32}Z_{\tau_k}(o,a),\qquad \tau_k=\alpha\frac{k-0.5}{32}\]</div>
+        <div class="fnote">\(\alpha=1\) 看整段，\(\alpha=0.25\) 只看最差四分之一。表中用四个等可能结果演算。换道的平均分为 \((8+8+8-8)/4=4\)。若只看最低一档，换道剩下 −8 分，减速仍有 2 分。</div>
       </div>
-      <div class="note"><span class="k">定位</span><span class="txt">这个掩码受限于 \(K\) 槽位的局部视野，属于启发式的运动学约束，不提供形式化的零碰撞保证</span></div>
-    </div>
-  </section>
-
-  <section class="slide mainline" data-chapter="03 · 造策略" data-title="参照系：TTC 规则基线">
-    <div class="eyebrow"><span class="dot"></span> 03 · 造策略 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict"><em>TTC 规则基线</em>不训练，<br>在四个密度上的碰撞率都低于 IQN \(\alpha=1\)</div>
-    <div class="content">
-      <div class="grid g21">
-        <div class="figure"><div class="ftitle">四档密度：规则基线 vs IQN α=1</div><img src="figs/fig_rule_baseline.png" alt="规则基线对照"><figcaption>规则基线来自 E0 校准（\(K=10\)），学习策略为 \(K=8\)，两者的观测容量不同</figcaption></div>
-        <div class="grid g2" style="grid-template-columns:1fr;gap:14px">
-          <div class="stat"><div class="big">1% vs 32.33%</div><div class="lbl">标准密度下规则基线与 IQN \(\alpha=1\) 的碰撞率<br>规则基线不训练，直接跑 400 个回合</div></div>
-          <div class="stat warm"><div class="big">28% vs 84%</div><div class="lbl">超密密度下规则基线与 IQN \(\alpha=1\) 的碰撞率<br>车流越密，差距越大</div></div>
-        </div>
-      </div>
-      <div class="note"><span class="k">口径</span><span class="txt">规则基线用 \(K=10\) 的观测、跑了 400 个回合；学习策略是 \(K=8\)、100 个固定回合。两者观测容量不同，只能作量级参照</span></div>
-    </div>
-  </section>
-
-  <section class="slide mainline" data-chapter="04 · 用数据回答" data-title="RQ2 主结论">
-    <div class="eyebrow"><span class="dot"></span> 04 · 用数据回答 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict">网络权重不变，<em>\(\alpha_{\rm eval}\) 从 1 调到 0.25</em>，<br>碰撞率从 32.33% 降到 2.33%，平均速度从 23.19 降到 20.84 m/s</div>
-    <div class="content">
-      <div class="grid g21">
-        <div class="figure"><span class="figtag">α=0.25 → 2.33%</span><div class="ftitle">E2 · 安全性与效率随 α 变化</div><img src="figs/fig_e2_alpha.png" alt="E2 alpha 扫描"><figcaption>\(\alpha\) 从 1 调到 0.25，碰撞率和平均速度一起变</figcaption></div>
-        <div class="grid g2" style="grid-template-columns:1fr;gap:16px">
-          <div class="stat"><div class="big">−30.00</div><div class="lbl">碰撞率的变化（百分点）：32.33% → 2.33%<br>\(\alpha=1\) 取全部 32 个分位点，\(\alpha=0.25\) 只取最差的四分之一</div></div>
-          <div class="stat warm"><div class="big">−2.36</div><div class="lbl">平均速度的变化（m/s）：23.19 → 20.84<br>安全性提高的同时，平均速度也降了</div></div>
-        </div>
-      </div>
-      <div class="note"><span class="k">核对</span><span class="txt">每回合的行驶距离从 751.7 m 增加到了 821.9 m，所以碰撞率的下降不是靠少行驶换来的</span></div>
-    </div>
-  </section>
-
-  <section class="slide mainline" data-chapter="04 · 用数据回答" data-title="交互效应与 13 组配对比较">
-    <div class="eyebrow"><span class="dot"></span> 04 · 用数据回答 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict">换成随机急刹车流后<em>碰撞降幅是 50.00 个百分点</em>，<br>比标准车流的 30.00 个百分点多了 20.00</div>
-    <div class="content">
-      <div class="grid g21">
-        <div class="figure"><span class="figtag">8 + 5 组</span><div class="ftitle">13 组配对比较：碰撞率与速度分开画</div><img src="figs/fig_paired_ci.png" alt="配对置信区间"><figcaption>细线=条件 CI，粗线=两层 CI；灰色为 Holm 校正后不显著；右列数字为点估计</figcaption></div>
-        <div class="grid g2" style="grid-template-columns:1fr;gap:16px">
-          <div class="stat good"><div class="big">−20.00</div><div class="lbl">两个降幅之差（百分点）：−50.00 − (−30.00)<br>随机急刹车流里 \(\alpha\) 调控的收益更大</div></div>
-          <div class="stat deep"><div class="big">8 + 5</div><div class="lbl">13 组配对对比：8 组比碰撞率、5 组比平均速度<br>细线是条件区间，粗线是两层区间</div></div>
-        </div>
-      </div>
-      <div class="note"><span class="k">设置</span><span class="txt">随机急刹的设置：每步以 0.08 的概率让前方 40 m 内最近的车临时降速 5 m/s。这个车流的基线碰撞率是 53.33%，比标准车流的 32.33% 高</span></div>
-    </div>
-  </section>
-
-  <section class="slide mainline" data-chapter="04 · 用数据回答" data-title="RQ3：OOD 与护栏反常">
-    <div class="eyebrow"><span class="dot"></span> 04 · 用数据回答 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict">只在测试期开护栏<em>降低了 29.67 个百分点</em>；<br>训练期和测试期都开时<em>反而升高了 57.00 个百分点</em></div>
-    <div class="content">
-      <div class="grid g2">
-        <div class="figure"><span class="figtag">DR 70% / 84%</span><div class="ftitle">E3 · 密度泛化（超密未参与训练）</div><img src="figs/fig_e3_density.png" alt="E3 密度泛化"><figcaption>训练只用了标准密度（50 辆）。Ultra-Dense 的 90 辆没有进过训练集，碰撞率是 84%；换成混合密度 DR 训练后是 70%，但两层区间跨 0</figcaption></div>
-        <div class="figure"><span class="figtag">Train+Test +57</span><div class="ftitle">E4 · 护栏三种模式（拥挤车流）</div><img src="figs/fig_e4_shield.png" alt="E4 护栏"><figcaption>Dense 车流下的三种模式：不加护栏 72.33%；只在测试期加是 42.67%；训练期和测试期都加是 99.67%</figcaption></div>
-      </div>
-      <div class="note"><span class="k">线索</span><span class="txt">训练期和测试期都开的那组平均速度是 27.16 m/s（测试期护栏组是 21.43 m/s），危险 TTC 帧占比 30.76%（测试期护栏组是 10.98%）</span></div>
-    </div>
-  </section>
-
-  <section class="slide mainline" data-chapter="04 · 用数据回答" data-title="反常追查：换阈值重训">
-    <div class="eyebrow"><span class="dot"></span> 04 · 用数据回答 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict">把固定阈值改成<em>随速度变化的阈值</em>，按全预算重新训练，<br>碰撞率从 99.67% 降到了 68–72%</div>
-    <div class="content">
-      <div class="grid g21">
-        <div class="figure"><div class="ftitle">速度相关阈值重训 vs 固定阈值（逐训练种子）</div><img src="figs/fig_speedaware_retrain_full.png" alt="速度相关阈值重训"><figcaption>正式预算 30,000 步 / 15,000 次更新 × 3 个独立训练种子，Dense 上 100 个配对测试回合</figcaption></div>
-        <div class="grid g2" style="grid-template-columns:1fr;gap:16px">
-          <div class="stat"><div class="big">−30.00</div><div class="lbl">碰撞率的变化（百分点）<br>逐种子 99 / 100 / 100% → 72 / 69 / 68%</div></div>
-          <div class="stat warm"><div class="big">68–72%</div><div class="lbl">重训后仍然高于测试期护栏组的 42.67%<br>反常有所缓解，但没有消失</div></div>
-        </div>
-      </div>
-      <div class="note"><span class="k">怎么改的</span><span class="txt">阈值改成了 \(d = 12 + v_{\rm closing}^2/12 + 0.4\max(0, v-20)\)：速度越快、接近越急，要求的净距就越大。探索、回放、评估三处同时替换，3 个训练种子都按 30,000 步的全预算重训</span></div>
-    </div>
-  </section>
-
-  <section class="slide mainline" data-chapter="04 · 用数据回答" data-title="结论矩阵">
-    <div class="eyebrow"><span class="dot"></span> 04 · 用数据回答 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict"><em>\(\alpha\) 调控与交互效应</em>的两层区间不跨零；<br>DR、Ego-Attention、护栏机制<em>区间跨零或经 Holm 校正后不显著</em></div>
-    <div class="content">
-      <table class="matrix">
-        <thead><tr><th>等级</th><th>结论</th><th>证据</th><th>边界 / 下一步</th></tr></thead>
+      <table class="risk-example">
+        <thead><tr><th>动作</th><th>假设有四种等可能的回报</th><th>按平均回报选</th><th>按最差四分之一选</th></tr></thead>
         <tbody>
-          <tr><td>当前实验中证据较强</td><td>同权重 α=0.25 降碰撞</td><td>两层 CI [−40.33,−20.67] 不跨零；3 个训练种子方向一致</td><td>仅 3 个训练重复，两层区间仍偏乐观</td></tr>
-          <tr><td>交互效应成立</td><td>急刹流放大风险调控收益</td><td>θ=−20 pp，CI [−40,−2]，p=0.026</td><td>相对风险变化接近，绝对差含基线差异</td></tr>
-          <tr><td>证据不足</td><td>DR 与 Ego-Attention 提升性能</td><td>DR 两层 CI 跨零；Attention Holm p=0.10</td><td>不作性能提升结论</td></tr>
-          <tr><td>反常观察（待验证）</td><td>Train+Test Shield 几乎每回合碰撞</td><td>99.67%；危险 TTC 30.76%；速度 27.16 m/s</td><td>全预算重训 −30.00 pp 仍 68–72% 反常；阈值非充分解释</td></tr>
-          <tr><td>强基线</td><td>TTC 规则优于学习策略</td><td>Nominal 1% vs 32.33%（K 口径不同）</td><td>本项目不宣称绝对性能优势</td></tr>
+          <tr><td>换道</td><td>8、8、8、−8</td><td><strong>4，选换道</strong></td><td>−8</td></tr>
+          <tr><td>减速</td><td>2、2、2、2</td><td>2</td><td><strong>2，选减速</strong></td></tr>
         </tbody>
       </table>
-      <div class="note"><span class="k">依据</span><span class="txt">results/statistical_rigor.md、review_round3.md、speedaware_retrain_full.md；CVaR 与奖励仿射变换的理论边界见报告同名章节。</span></div>
     </div>
   </section>
 
-  <section class="slide mainline demo-page" data-chapter="05 · 演示与收口" data-title="演示 1：DDQN 与 IQN" data-panels="2">
-    <div class="eyebrow"><span class="dot"></span> 05 · 演示与收口 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict">逐帧看<em>动作、Q/CVaR、TTC 与速度曲线</em>如何对应同一次决策</div>
-    <div class="content" style="gap:6px">
-      <div class="video-frame"><div class="live">LIVE <i></i></div><div class="panel-tags"></div><img class="anim-ghost" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><img class="anim-frame" src="../report/figs/anim/ddqniqn/road_00.jpg?v2" data-seq="../report/figs/anim/ddqniqn/road_" alt="纯道路逐帧回放"><div class="anim-ctl"><button class="anim-toggle" type="button">暂停</button><button class="anim-stepbtn" data-delta="-1" type="button">◀</button><button class="anim-stepbtn" data-delta="1" type="button">▶</button><button class="anim-speed" type="button">1×</button><span class="anim-step">t=00 / 40</span><div class="scrub-wrap"><div class="scrub-marks"></div><input class="anim-scrub" type="range" min="0" max="39" value="0" aria-label="时间轴"></div><button class="anim-key" type="button">关键帧</button><a class="anim-mp4" href="../results/videos/demo_ddqn_iqn.mp4" target="_blank" rel="noopener">MP4</a></div></div>
-      <div class="hud-live" data-hud="ddqniqn" data-note="左栏 Double DQN 输出期望 Q，右栏 IQN 输出分位价值；Q 条为 5 个动作的当前得分，曲线是整段回合的速度轨迹。"></div>
-    </div>
-  </section>
+  <section class="slide mainline" data-chapter="03 · 决策方法" data-title="车距过近时，怎样拦下危险动作？">
+    <div class="eyebrow"><span class="dot"></span> 03 · 决策方法 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">在车选动作前，<em>用车距和预计碰撞时间拦下明显危险的动作</em></div>
 
-  <section class="slide mainline demo-page" data-chapter="05 · 演示与收口" data-title="演示 2：风险调控" data-panels="2">
-    <div class="eyebrow"><span class="dot"></span> 05 · 演示与收口 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict">同一权重 <em>α=1 → α=0.1</em>，画面里的减速与避险</div>
-    <div class="content" style="gap:6px">
-      <div class="video-frame"><div class="live">LIVE <i></i></div><div class="panel-tags"></div><img class="anim-ghost" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><img class="anim-frame" src="../report/figs/anim/alphacontrol/road_00.jpg?v2" data-seq="../report/figs/anim/alphacontrol/road_" alt="纯道路逐帧回放"><div class="anim-ctl"><button class="anim-toggle" type="button">暂停</button><button class="anim-stepbtn" data-delta="-1" type="button">◀</button><button class="anim-stepbtn" data-delta="1" type="button">▶</button><button class="anim-speed" type="button">1×</button><span class="anim-step">t=00 / 40</span><div class="scrub-wrap"><div class="scrub-marks"></div><input class="anim-scrub" type="range" min="0" max="39" value="0" aria-label="时间轴"></div><button class="anim-key" type="button">关键帧</button><a class="anim-mp4" href="../results/videos/demo_alpha_control.mp4" target="_blank" rel="noopener">MP4</a></div></div>
-      <div class="hud-live" data-hud="alphacontrol" data-note="同一份权重在 α=1 与 α=0.1 下评估；注意 Q/CVaR 读数与速度曲线同时变化，急刹帧会单独标记。"></div>
-    </div>
-  </section>
-
-  <section class="slide mainline demo-page" data-chapter="05 · 演示与收口" data-title="演示 3：Safety Shield" data-panels="3">
-    <div class="eyebrow"><span class="dot"></span> 05 · 演示与收口 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict">三栏对照，看 <em>SHIELD 徽标触发</em>与被屏蔽的动作</div>
-    <div class="content" style="gap:6px">
-      <div class="video-frame"><div class="live">LIVE <i></i></div><div class="panel-tags"></div><img class="anim-ghost" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><img class="anim-frame" src="../report/figs/anim/shield/road_00.jpg?v2" data-seq="../report/figs/anim/shield/road_" alt="纯道路逐帧回放"><div class="anim-ctl"><button class="anim-toggle" type="button">暂停</button><button class="anim-stepbtn" data-delta="-1" type="button">◀</button><button class="anim-stepbtn" data-delta="1" type="button">▶</button><button class="anim-speed" type="button">1×</button><span class="anim-step">t=00 / 40</span><div class="scrub-wrap"><div class="scrub-marks"></div><input class="anim-scrub" type="range" min="0" max="39" value="0" aria-label="时间轴"></div><button class="anim-key" type="button">关键帧</button><a class="anim-mp4" href="../results/videos/demo_shield.mp4" target="_blank" rel="noopener">MP4</a></div></div>
-      <div class="hud-live" data-hud="shield" data-note="safe mask 的 5 位 0/1 串表示可用动作；SHIELD 标记出现在原始最优动作被拦截的那一步，关键帧按钮可直接跳转。"></div>
-    </div>
-  </section>
-
-  <section class="slide mainline" data-chapter="05 · 演示与收口" data-title="真实调试与局限">
-    <div class="eyebrow"><span class="dot"></span> 05 · 演示与收口 <span class="rule"></span><span class="pageno-top"></span></div>
-    <div class="core-verdict verdict"><em>三个调试问题</em>，以及各自的诊断与改动</div>
     <div class="content">
-      <div class="dbg">
-        <div class="dbg-row"><div class="name">环境注册</div>
-          <div class="dbg-step"><span class="lab">现象</span>独立脚本找不到 highway-v0</div>
-          <div class="dbg-step"><span class="lab">诊断</span>highway-env 导入时才注册环境</div>
-          <div class="dbg-step"><span class="lab">改动</span>make_env 显式 import</div>
-          <div class="dbg-step"><span class="lab">结果</span>全新解释器单测通过</div></div>
-        <div class="dbg-row"><div class="name">指标错位</div>
-          <div class="dbg-step"><span class="lab">现象</span>E0 漏检率接近 90%</div>
-          <div class="dbg-step"><span class="lab">诊断</span>步进前观测配了步进后真值</div>
-          <div class="dbg-step"><span class="lab">改动</span>步进前同时读取</div>
-          <div class="dbg-step"><span class="lab">结果</span>K=5/8/10 单调下降</div></div>
-        <div class="dbg-row"><div class="name">无头渲染</div>
-          <div class="dbg-step"><span class="lab">现象</span>视频里的道路全黑</div>
-          <div class="dbg-step"><span class="lab">诊断</span>dummy 驱动关掉了 EnvViewer</div>
-          <div class="dbg-step"><span class="lab">改动</span>offscreen 加强制 enabled</div>
-          <div class="dbg-step"><span class="lab">结果</span>HUD 道路画面正常</div></div>
+      <div class="grid g2">
+        <div class="card"><h3>先判断哪些动作可以选</h3><p>以向左换道为例，先看左车道的前车和后车。假设左前方净距 18 米、每秒接近 10 米，按当前速度，预计碰撞时间 \(\mathrm{TTC}=18/10=1.8\) 秒，低于要求的 2 秒，拦下左换道。</p></div>
+        <div class="card"><h3>再从剩余动作里挑一个</h3><p>模型可以很想向左换道，规则也可以把它划掉。这时保留其余动作原来的分数，从中选最高的一个。比如左换道排第一、减速排第二，如果只拦下左换道，车就会减速。</p></div>
+        <div class="card"><h3>只在测试时拦</h3><p>先照常训练并保存权重。测试时读取五个动作的原始分数，删去规则拦下的选项，再执行余下选项中分数最高的一个。</p></div>
+        <div class="card"><h3>训练和测试都拦</h3><p>车练习时就只尝试规则允许的动作，估计下一步回报时也只在允许的动作里挑。这样会改变它练过哪些情况。</p></div>
       </div>
-      <div class="note"><span class="k">局限</span><span class="txt">训练种子只有 3 个，单回合 40 步；完整的 22 条调试记录见 results/tuning_notes.md</span></div>
+      <div class="note"><span class="k">规则能看到什么</span><span class="txt">净距指两车车身之间的空隙。TTC 假定两车继续以当前速度接近。前车突然刹车，下一秒就要重算。模型漏看的车，规则也看不到。</span></div>
+    </div>
+  </section>
+
+  <section class="slide mainline" data-chapter="03 · 决策方法" data-title="直接按车距开，表现怎么样？">
+    <div class="eyebrow"><span class="dot"></span> 03 · 决策方法 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">如果让车直接按车距开，<em>两种学习方法能赶上它吗？</em></div>
+    <div class="content">
+      <div class="grid g21">
+        <div class="figure"><div class="ftitle">规则驾驶与学习策略比较</div><img src="figs/fig_rule_baseline.png" alt="规则驾驶与学习策略比较"><figcaption>作为参照，我们还试了完全按规则开车。当前方净距不足 30 米或预计碰撞时间不足 3 秒，它先找允许换入、前方更空的车道。没有合适空当时，再按距离和接近速度决定是否减速。</figcaption></div>
+        <div class="row method-compare"><table class="talk-table"><caption>标准车流，同样看速度和碰撞</caption><thead><tr><th>怎么开</th><th>碰撞率</th><th>车速（m/s）</th></tr></thead><tbody><tr><td>手写车距规则</td><td>1%</td><td>25.53</td></tr><tr><td>Double DQN</td><td>94.33%</td><td>28.53</td></tr><tr><td>IQN 按平均回报</td><td>32.33%</td><td>23.19</td></tr></tbody></table>
+          <div class="card"><h3>先比较下面两行</h3><p>两种网络用相同的观测、奖励和训练步数，都按平均回报开。IQN 撞得更少，也开得更慢。下一部分固定这个 IQN，再看改变风险偏好能做什么。</p></div>
+        </div>
+      </div>
+      <div class="note"><span class="k">比较条件</span><span class="txt">四种车流里，这套规则的碰撞率都更低。规则最多看 9 辆邻车，学习策略最多看 7 辆，两者拿到的信息不同。</span></div>
+    </div>
+  </section>
+
+  <section class="slide chapter-slide part-divider mainline" data-chapter="04 · 实验发现" data-title="实验发现">
+    <div class="eyebrow"><span class="pageno-top"></span></div>
+    <div class="part-body">
+      <div class="part-label">PART 4</div>
+      <h2>实验发现</h2>
+      <p>上页换了模型。这一回先把训练好的 IQN 固定下来，只改它选动作时看重哪些结果。随后再分别改训练车流、改安全规则，看看哪种做法值得保留。</p>
+      <div class="part-protocol"><b>一组实验怎样比较</b><span>每种学习设置独立训练 3 次，每次 30,000 步。每份模型都跑相同的 100 个测试起点。一种设置就有 300 场，既能逐场配对，也能看结果会不会随训练而变。</span></div>
+    </div>
+  </section>
+
+  <section class="slide mainline" data-chapter="04 · 实验发现" data-title="更看重坏结果，碰撞会减少吗？">
+    <div class="eyebrow"><span class="dot"></span> 04 · 实验发现 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">同一模型更看重坏结果后，<em>碰撞率从 32.33% 降到 2.33%</em></div>
+    <div class="content">
+      <div class="grid g21">
+        <div class="figure"><div class="ftitle">不同风险偏好下的碰撞率和平均速度</div><img src="figs/fig_e2_alpha.png" alt="不同风险偏好下的碰撞率和平均速度"><figcaption>沿标准车流的线从右往左读。最右端看全部回报，移到 0.25 就只看最差四分之一。沿同一条线对照两张图，左图读碰撞率，右图读车速。</figcaption></div>
+        <div class="grid g2" style="grid-template-columns:1fr;gap:16px">
+          <div class="stat"><div class="big">−30.00</div><div class="lbl">\(2.33\%-32.33\%=-30.00\) 个百分点。每 100 场里约少 30 场发生碰撞。</div></div>
+          <div class="stat warm"><div class="big">−2.36</div><div class="lbl">平均慢了约 2.36 m/s，相当于约 8.5 km/h。标准车流里，平均车速从 23.19 降到 20.84 m/s。</div></div>
+        </div>
+      </div>
+      <div class="note"><span class="k">比较条件</span><span class="txt">三个独立训练的 IQN 各跑两遍同一批场景。按全部回报选，300 场里有 97 场碰撞。改看最差四分之一，只有 7 场。碰撞会提前结束行程，车虽然开慢了，却能开得更久。用每回合平均车速乘以行驶时间，再对各场取平均，估算距离从 751.7 米增至 821.9 米。</span></div>
+    </div>
+  </section>
+
+  <section class="slide mainline" data-chapter="04 · 实验发现" data-title="遇到随机急刹后，结果还成立吗？">
+    <div class="eyebrow"><span class="dot"></span> 04 · 实验发现 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">前车也可能突然减速时，<em>改看低回报仍然减少了碰撞</em></div>
+    <div class="content">
+      <div class="lesson-intro">标准场景里，前车按原来的规则行驶。在急刹场景里，仿真器还有机会让前方车辆突然降低目标速度。我们分别在两种车流训练 IQN，再在各自车流中比较同一份权重的两种开法。</div>
+      <table class="talk-table"><thead><tr><th>训练与测试车流</th><th>看全部回报</th><th>看最差四分之一</th><th>碰撞率下降多少（95% 区间）</th></tr></thead><tbody>
+      <tr><th scope="row">标准车流</th><td>32.33% 碰撞</td><td>2.33% 碰撞</td><td><strong>30 个百分点</strong>（20.67 至 40.33）</td></tr>
+      <tr><th scope="row">随机急刹车流</th><td>53.33% 碰撞</td><td>3.33% 碰撞</td><td><strong>50 个百分点</strong>（36.67 至 64.33）</td></tr>
+      </tbody></table>
+      <div class="grid g2"><div class="card"><h3>横着读，两个场景都少撞了</h3><p>每一行都固定模型和测试起点，只改怎样选动作。急刹车流里，除了碰撞减少，平均速度也从 24.02 降到了 20.49 m/s。</p></div>
+      <div class="card"><h3>竖着读，能说急刹让它更有效吗？</h3><p>第二行起初就撞得更多，而且用的是另一套模型。我们又固定同一模型、只换车流重算，降幅之差的区间包含零。目前还分不清急刹本身有没有放大效果。</p></div></div>
+    </div>
+  </section>
+
+  <section class="slide mainline" data-chapter="04 · 实验发现" data-title="没见过的超密车流，模型还能开吗？">
+    <div class="eyebrow"><span class="dot"></span> 04 · 实验发现 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">在多种车流里练习，<em>遇到没见过的超密车流会开得更好吗？</em></div>
+    <div class="content">
+      <div class="grid g21">
+        <div class="figure"><div class="ftitle">只在标准车流训练与在多种车流训练</div><img src="figs/fig_e3_density.png" alt="四种测试车流下的碰撞率和平均速度"><figcaption>两套模型都到四种车流里测试。重点看最右侧的超密车流，因为两套模型都没在这个场景练过。</figcaption></div>
+        <div class="grid g2" style="grid-template-columns:1fr;gap:14px">
+          <div class="card"><h3>怎么练</h3><p>一套模型只在 50 辆背景车的标准车流练习。另一套在 25、50、75 辆背景车之间切换，并随机改变车流密度。90 辆背景车的超密场景留到测试。</p></div>
+          <div class="card"><h3>测试结果</h3><p>在超密车流，混合训练的车撞得少一些（70% 对 84%）。回到稀疏车流，顺序却倒过来（41.67% 对 19%）。训练时见得更多，各种路况上的收益并不一样。</p></div>
+        </div>
+      </div>
+      <div class="note"><span class="k">14 个百分点有多确定</span><span class="txt">把三次训练和各次测试的波动都算进去，差值的 95% 区间从少撞 29.67 个百分点到多撞 5 个百分点。现有测试仍容许两种方向。</span></div>
+    </div>
+  </section>
+
+  <section class="slide mainline" data-chapter="04 · 实验发现" data-title="什么时候应该拦危险动作？">
+    <div class="eyebrow"><span class="dot"></span> 04 · 实验发现 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">拥挤车流中，<em>只在测试时拦动作</em>的那组撞得更少</div>
+    <div class="content">
+      <div class="grid g21">
+        <div class="figure"><div class="ftitle">同一批拥挤车流场景中的三种开法</div><img src="figs/fig_e4_shield.png" alt="三种拦截方式的碰撞率与平均速度"><figcaption>前两根柱用同一模型。只在测试时加拦截，碰撞率从 72.33% 降到 42.67%。</figcaption></div>
+        <div class="grid g2" style="grid-template-columns:1fr;gap:14px">
+          <div class="card"><h3>训练时也拦呢？</h3><p>第三根柱用的是训练时就拦截的模型，测试时也继续拦。它在 300 场里撞了 299 场，碰撞率 99.67%。只在测试时拦截的那组撞了 128 场。</p></div>
+          <div class="card"><h3>先从车速找线索</h3><p>第三组平均速度是 27.16 m/s，比只在测试时拦的 21.43 m/s 快。下一步试试如果开得快就要求留更大的车距，会不会改善。</p></div>
+        </div>
+      </div>
+      <div class="note"><span class="k">为什么要重训验证</span><span class="txt">只在测试时加规则，会改变此刻执行的动作。训练时就加规则，还会改变车以后遇到的路况。要检验固定车距是否太短，下一组保留拦截时机，只改距离要求。</span></div>
+    </div>
+  </section>
+
+  <section class="slide mainline" data-chapter="04 · 实验发现" data-title="速度越快就留越远，能改善吗？">
+    <div class="eyebrow"><span class="dot"></span> 04 · 实验发现 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">两组训练一样久。<em>车速越快就多留车距，碰撞率平均少了 30 个百分点</em></div>
+    <div class="content">
+      <div class="grid g21">
+        <div class="figure"><div class="ftitle">固定安全距离与随速度变化的安全距离</div><img src="figs/fig_speedaware_retrain_full.png" alt="固定安全距离与随速度变化的安全距离"><figcaption>每两根柱是一对。分别用固定车距、随速度变化的车距，各训练 30,000 步，再用同一批拥挤车流场景测试。</figcaption></div>
+        <div class="grid g2" style="grid-template-columns:1fr;gap:16px">
+          <div class="stat"><div class="big">−30.00</div><div class="lbl">三次重训都少撞了。合起来估计，碰撞率下降了 21 到 39 个百分点（95% 区间）。</div></div>
+          <div class="stat warm"><div class="big">68%–72%</div><div class="lbl">三次重训后的碰撞率都在 68% 到 72%，仍高于只在测试时拦动作的 42.67%。</div></div>
+        </div>
+      </div>
+      <div class="note"><span class="k">规则怎么改？</span><span class="txt">例如准备换道，本车速度 25 m/s，每秒追近目标车道前车 6 米。原来要求前方净距超过 12 米，新门槛为 \(12+6^2/12+0.4(25-20)=17\) 米。两套规则还会检查碰撞时间和后车。</span></div>
+    </div>
+  </section>
+
+  <section class="slide mainline" data-chapter="04 · 实验发现" data-title="哪些结果有把握？">
+    <div class="eyebrow"><span class="dot"></span> 04 · 实验发现 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">这三种做法，<em>哪些只要换个选法，哪些必须重新练车？</em></div>
+    <div class="content">
+      <table class="matrix">
+        <thead><tr><th>我们改了什么</th><th>要重新训练吗？</th><th>实验支持的判断</th></tr></thead>
+        <tbody>
+          <tr><td>更在意坏结果会怎样？</td><td>不用。保留每份 IQN 权重，从看全部回报改为只看最差四分之一。</td><td>三个模型各跑 100 场，碰撞场数分别从 37、30、30 降到 0、7、0。平均速度也有所下降。</td></tr>
+          <tr><td>训练时多见几种密度？</td><td>需要。一组只在标准车流练，另一组在多种密度中练，最后都去超密车流考试。</td><td>平均少撞 14 个百分点，但三次训练的波动也容许碰撞略有增加。还需更多独立训练。</td></tr>
+          <tr><td>什么时候拦动作？</td><td>只在测试时加规则，可以沿用原模型。若训练时也拦，就要重新收集经验、训练模型。</td><td>训练时也用固定车距拦截，碰撞率达到 99.67%。改用随车速变化的车距重训后，三次碰撞率为 72%、69%、68%。</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><span class="k">这些数字适用于哪里</span><span class="txt">每回合最多 40 秒。车靠有限的邻车位置和速度作决策。上述比较描述这套仿真和训练预算下的表现，实际道路上的安全性需要另外检验。</span></div>
+    </div>
+  </section>
+
+  <section class="slide chapter-slide part-divider mainline" data-chapter="05 · 演示与总结" data-title="演示与总结">
+    <div class="eyebrow"><span class="pageno-top"></span></div>
+    <div class="part-body">
+      <div class="part-label">PART 5</div>
+      <h2>演示与总结</h2>
+      <p>回到开头那个驾驶问题。三段回放分别换模型、换回报的取法、加动作拦截。绿车是模型控制的车。暂停后，先看哪项动作分数最高，再看橙色标出的实际动作。两者不一致时，找一找有没有“拦截”标记。</p>
+    </div>
+  </section>
+
+  <section class="slide mainline demo-page" data-chapter="05 · 演示与总结" data-title="演示一：两种模型怎么选动作？" data-panels="2">
+    <div class="eyebrow"><span class="dot"></span> 05 · 演示与总结 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">从同一个起点出发，<em>两种模型走出了不同的路线</em></div>
+    <div class="content" style="gap:6px">
+      <div class="video-frame"><div class="live">回放 <i></i></div><div class="panel-tags"></div><video class="anim-playback" src="replay/ddqniqn.mp4" preload="none" muted loop playsinline aria-hidden="true"></video><img class="anim-frame" src="../report/figs/anim/ddqniqn/road_00.jpg?v2" data-sequence="ddqniqn" alt="道路决策画面"><div class="anim-ctl"><button class="anim-toggle" type="button">暂停</button><button class="anim-stepbtn" data-delta="-1" type="button">◀</button><button class="anim-stepbtn" data-delta="1" type="button">▶</button><button class="anim-speed" type="button">1×</button><span class="anim-step">第 1 / 40 步</span><div class="scrub-wrap"><div class="scrub-marks"></div><input class="anim-scrub" type="range" min="0" max="39" value="0" aria-label="时间轴"></div><button class="anim-focus" data-step="3" type="button">看第 4 步</button><button class="anim-key" type="button">关键帧</button><a class="anim-mp4" href="../results/videos/demo_ddqn_iqn.mp4" target="_blank" rel="noopener">MP4</a></div></div>
+      <div class="hud-live" data-hud="ddqniqn" data-note="第 4 步是第一次分开选。前 3 步两车都选右换道，这一步 Double DQN 选左换道（6.26 分），IQN 选减速（4.16 分）。"></div>
+    </div>
+  </section>
+
+  <section class="slide mainline demo-page" data-chapter="05 · 演示与总结" data-title="演示二：同一个模型怎么开得更保守？" data-panels="2">
+    <div class="eyebrow"><span class="dot"></span> 05 · 演示与总结 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">模型不变，<em>把打分改成只看最差十分之一的平均回报</em></div>
+    <div class="content" style="gap:6px">
+      <div class="video-frame"><div class="live">回放 <i></i></div><div class="panel-tags"></div><video class="anim-playback" src="replay/alphacontrol.mp4" preload="none" muted loop playsinline aria-hidden="true"></video><img class="anim-frame" src="../report/figs/anim/alphacontrol/road_00.jpg?v2" data-sequence="alphacontrol" alt="道路决策画面"><div class="anim-ctl"><button class="anim-toggle" type="button">暂停</button><button class="anim-stepbtn" data-delta="-1" type="button">◀</button><button class="anim-stepbtn" data-delta="1" type="button">▶</button><button class="anim-speed" type="button">1×</button><span class="anim-step">第 1 / 40 步</span><div class="scrub-wrap"><div class="scrub-marks"></div><input class="anim-scrub" type="range" min="0" max="39" value="0" aria-label="时间轴"></div><button class="anim-focus" data-step="1" type="button">看第 2 步</button><button class="anim-key" type="button">关键帧</button><a class="anim-mp4" href="../results/videos/demo_alpha_control.mp4" target="_blank" rel="noopener">MP4</a></div></div>
+      <div class="hud-live" data-hud="alphacontrol" data-note="第 2 步，两车此前都选了右换道。这次左栏仍选右换道（4.83 分），右栏看最差一成，改选减速（2.63 分）。"></div>
+    </div>
+  </section>
+
+  <section class="slide mainline demo-page" data-chapter="05 · 演示与总结" data-title="演示三：危险动作在哪一步被拦下？" data-panels="3">
+    <div class="eyebrow"><span class="dot"></span> 05 · 演示与总结 <span class="rule"></span><span class="pageno-top"></span></div>
+    <div class="core-verdict verdict">先看前两栏，<em>同一个模型加上拦截，会改选哪个动作？</em></div>
+    <div class="content" style="gap:6px">
+      <div class="video-frame"><div class="live">回放 <i></i></div><div class="panel-tags"></div><video class="anim-playback" src="replay/shield.mp4" preload="none" muted loop playsinline aria-hidden="true"></video><img class="anim-frame" src="../report/figs/anim/shield/road_00.jpg?v2" data-sequence="shield" alt="道路决策画面"><div class="anim-ctl"><button class="anim-toggle" type="button">暂停</button><button class="anim-stepbtn" data-delta="-1" type="button">◀</button><button class="anim-stepbtn" data-delta="1" type="button">▶</button><button class="anim-speed" type="button">1×</button><span class="anim-step">第 1 / 40 步</span><div class="scrub-wrap"><div class="scrub-marks"></div><input class="anim-scrub" type="range" min="0" max="39" value="0" aria-label="时间轴"></div><button class="anim-focus" data-step="7" type="button">看第 8 步</button><button class="anim-key" type="button">关键帧</button><a class="anim-mp4" href="../results/videos/demo_shield.mp4" target="_blank" rel="noopener">MP4</a></div></div>
+      <div class="hud-live" data-hud="shield" data-note="第 8 步，前两栏都给右换道 4.16 分、保持 4.14 分。中栏把右换道划掉，便轮到保持。右栏是训练时也用规则的另一份模型。"></div>
     </div>
   </section>
 
   <section class="slide final mainline" data-chapter="结束" data-title="三个答案">
+    <div class="closing-question">前车变慢时，车有理由等一等吗？</div>
     <div class="pills">
-      <div class="pill"><div class="t">RQ1 奖励机制</div><div class="d">解耦奖励尺度可控，但同一 DDQN 下碰撞 10.67% → 94.33%，不自动更安全</div></div>
-      <div class="pill"><div class="t">RQ2 分布风险</div><div class="d">同一权重 α=0.25 降碰撞 30.00 pp、降速 2.36 m/s；急刹流把效应放大到 50.00 pp</div></div>
-      <div class="pill"><div class="t">RQ3 泛化与安全</div><div class="d">Test-Only 护栏 −29.67 pp，Train+Test 反常 +57.00 pp；DR 与 Attention 证据不足</div></div>
+      <div class="pill"><div class="t">规定怎样得分，会改变学出的开法</div><div class="d">同一种 Double DQN 换套奖励再练，平均车速从 20.19 升到 28.53 m/s，但一场平均只开了 18.74 秒就结束了。</div></div>
+      <div class="pill"><div class="t">同一份 IQN 权重，可以有两种开法</div><div class="d">开场那段回放里，只看最差一成，车就从换道改选减速。再看标准车流的 300 场测试，把范围从全部改成最差四分之一，碰撞从 97 场降到 7 场。</div></div>
+      <div class="pill"><div class="t">规则何时介入，也要用碰撞率检验</div><div class="d">拥挤车流里，只在测试时拦动作，碰撞率为 42.67%。用同样的固定车距从训练时就拦，碰撞率为 99.67%。</div></div>
     </div>
     <h2>谢谢，欢迎提问</h2>
     <div class="sub">2026 年 12 月 · 课程期末汇报</div>
@@ -1334,7 +1480,7 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
 <kbd>1</kbd>–<kbd>9</kbd> 后按 <kbd>Enter</kbd> 跳到指定页 &nbsp;·&nbsp; <kbd>?</kbd> 关闭帮助<br><br>
 <span class="fnote-s">网址加 ?slide=12 可直达该页；演示页为逐帧回放，可用暂停键逐帧讲解。</span>
 </div></div>
-<div id="tools"><button id="btn-core">全部 52 页</button><button id="btn-toc">目录</button><button id="btn-full">全屏</button><button id="btn-print">导出 PDF</button><button id="btn-help">?</button></div>
+<div id="tools"><button id="btn-core">全部 60 页</button><button id="btn-toc">目录</button><button id="btn-full">全屏</button><button id="btn-print">导出 PDF</button><button id="btn-help">?</button></div>
 
 <script src="hud_data.js"></script>
 <script src="vendor/katex/katex.min.js"></script>
@@ -1378,28 +1524,21 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
   function syncAppendix(){
     slides.forEach(function(s,i){s.classList.toggle('appendix-slide',coreOnly&&!isCore(i));});
   }
-  var ACTS=[
-    {from:1,to:3,name:'ACT 1 · 立问题'},
-    {from:4,to:5,name:'ACT 2 · 校准地基'},
-    {from:6,to:8,name:'ACT 3 · 造策略'},
-    {from:9,to:13,name:'ACT 4 · 用数据回答'},
-    {from:14,to:18,name:'ACT 5 · 演示与收口'}
-  ];
+  var parts=mainSlides.filter(function(s){return s.classList.contains('part-divider');});
+  var partByChapter=new Map(parts.map(function(s,i){return [s.dataset.chapter,i];}));
   var toc=document.getElementById('toc'), help=document.getElementById('help');
   var progress=document.getElementById('progress');
   var footChap=document.getElementById('foot-chap');
   var numberBuffer='';
-  function actIndex(pageNo){
-    var p=coreOnly?corePos(pageNo-1)+1:pageNo;
-    if(p<1)p=1;
-    for(var k=0;k<ACTS.length;k++){if(p>=ACTS[k].from&&p<=ACTS[k].to)return k;}
-    return ACTS.length-1;
+  function actIndex(n){
+    var slide=slides[n];
+    if(!isCore(n))return -1;
+    if(slide.classList.contains('cover'))return 0;
+    if(slide.classList.contains('final'))return parts.length-1;
+    return partByChapter.get(slide.dataset.chapter);
   }
   function chapterLabel(n){
-    /* 主线：显示幕名；全部模式下的附录页：显示该页自己的章节名 */
-    if(coreOnly)return ACTS[actIndex(n+1)].name;
-    if(isCore(n))return ACTS[actIndex(corePos(n)+1)].name;
-    return (slides[n].getAttribute('data-chapter')||'').replace(/^\d+\s*·\s*/,'')||'附录';
+    return (slides[n].dataset.chapter||'').replace(/^\d+\s*·\s*/,'')||'附录';
   }
 
   function fit(){
@@ -1410,7 +1549,9 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
   function buildToc(){
     var list=document.getElementById('toc-list'), html='';
     function item(n,label){
-      html+='<div class="item'+(coreOnly?'':' appendix')+'" data-i="'+n+'"><span class="n">'+pad(n+1)+'</span><span>'+label+'</span></div>';
+      var part=slides[n].classList.contains('part-divider')?' chapter-item':'';
+      var page=coreOnly&&isCore(n)?corePos(n)+1:n+1;
+      html+='<div class="item'+part+(coreOnly?'':' appendix')+'" data-i="'+n+'"><span class="n">'+pad(page)+'</span><span>'+label+'</span></div>';
     }
     if(coreOnly){
       html+='<div class="grp">课堂主线 · '+CORE.length+' 页</div>';
@@ -1426,26 +1567,24 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
       it.addEventListener('click',function(){go(parseInt(it.getAttribute('data-i'),10));toc.classList.remove('open');});
     });
   }
-  var ANIM_FRAMES=40, ANIM_MS=180, ANIM_VER='v2';
-  var anim={timer:null,slide:null,idx:0,playing:true,ms:ANIM_MS,speed:1};
+  var ANIM_FRAMES=40, STEPS_PER_SECOND=5;
+  var embeddedFrames=null;
+  var anim={slide:null,idx:0,playing:false,speed:1,tick:0,run:0,video:null};
   var animPreloaded={};
-  function preloadSeq(seq){
-    if(animPreloaded[seq])return;
-    animPreloaded[seq]=true;
-    for(var i=0;i<ANIM_FRAMES;i++){var im=new Image();im.src=seq+pad(i)+'.jpg?'+ANIM_VER;}
+  function frameSrc(key,idx){
+    return embeddedFrames
+      ?'data:image/jpeg;base64,'+embeddedFrames[key][idx]
+      :'../report/figs/anim/'+key+'/road_'+pad(idx)+'.jpg?v2';
+  }
+  function preloadSeq(key){
+    if(animPreloaded[key])return;
+    animPreloaded[key]=true;
+    for(var i=0;i<ANIM_FRAMES;i++)new Image().src=frameSrc(key,i);
   }
   function drawFrame(slide,idx){
-    var img=slide.querySelector('.anim-frame');if(!img)return;
-    var ghost=slide.querySelector('.anim-ghost');
-    if(ghost&&img.src){
-      ghost.src=img.src;ghost.style.opacity='1';
-      clearTimeout(slide._ghostTimer);
-      slide._ghostTimer=setTimeout(function(){ghost.style.opacity='0';},170);
-    }
-    img.src=img.getAttribute('data-seq')+pad(idx)+'.jpg?'+ANIM_VER;
-    img.classList.remove('frame-in');void img.offsetWidth;img.classList.add('frame-in');
-    var st=slide.querySelector('.anim-step');if(st)st.textContent='t='+pad(idx)+' / '+ANIM_FRAMES;
-    var bar=slide.querySelector('.anim-bar i');if(bar)bar.style.width=((idx+1)/ANIM_FRAMES*100)+'%';
+    var img=slide.querySelector('.anim-frame');
+    img.src=frameSrc(img.dataset.sequence,idx);
+    var st=slide.querySelector('.anim-step');if(st)st.textContent='第 '+(idx+1)+' / '+ANIM_FRAMES+' 步';
     var scrub=slide.querySelector('.anim-scrub');
     if(scrub){
       scrub.value=idx;
@@ -1455,32 +1594,61 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     }
     renderHud(slide,idx);
   }
-  function scheduleTick(){
-    if(anim.timer)clearInterval(anim.timer);
-    anim.timer=setInterval(function(){
-      if(!anim.playing||!anim.slide)return;
-      anim.idx=(anim.idx+1)%ANIM_FRAMES;
-      drawFrame(anim.slide,anim.idx);
-    },anim.ms);
+  function stopPlayback(){
+    anim.run++;
+    anim.playing=false;
+    cancelAnimationFrame(anim.tick);
+    if(anim.video)anim.video.pause();
+    if(anim.slide)anim.slide.querySelector('.video-frame').classList.remove('is-playing');
+  }
+  function followPlayback(clock,run){
+    function sync(){
+      if(run!==anim.run)return;
+      var idx=Math.floor(clock()*STEPS_PER_SECOND+1e-4)%ANIM_FRAMES;
+      if(idx!==anim.idx){anim.idx=idx;drawFrame(anim.slide,idx);}
+      anim.tick=requestAnimationFrame(sync);
+    }
+    anim.tick=requestAnimationFrame(sync);
+  }
+  function playAnim(){
+    var slide=anim.slide, video=anim.video, run=++anim.run;
+    anim.playing=true;
+    video.playbackRate=anim.speed;
+    video.currentTime=anim.idx/STEPS_PER_SECOND;
+    video.play().then(function(){
+      if(run!==anim.run)return;
+      slide.querySelector('.video-frame').classList.add('is-playing');
+      followPlayback(function(){return video.currentTime;},run);
+    },function(){
+      if(run!==anim.run)return;
+      // The exact decision frames can still play if native video is unavailable.
+      var time=performance.now(), elapsed=anim.idx/STEPS_PER_SECOND;
+      followPlayback(function(){
+        var now=performance.now();
+        elapsed+=(now-time)*anim.speed/1000;
+        time=now;
+        return elapsed;
+      },run);
+    });
   }
   function setSpeed(slide,mult){
-    anim.speed=mult;anim.ms=Math.max(45,Math.round(ANIM_MS/mult));
-    if(anim.timer)scheduleTick();
-    var btn=slide.querySelector('.anim-speed');
-    if(btn)btn.textContent=(mult===0.5?'0.5':String(mult))+'×';
+    anim.speed=mult;
+    anim.video.playbackRate=mult;
+    slide.querySelector('.anim-speed').textContent=mult+'×';
   }
   function startAnim(slide){
-    stopAnim();
-    var img=slide.querySelector('.anim-frame');if(!img)return;
-    preloadSeq(img.getAttribute('data-seq'));
-    anim.slide=slide;anim.idx=0;anim.playing=true;
-    var btn=slide.querySelector('.anim-toggle');if(btn)btn.textContent='暂停';
+    stopPlayback();
+    var img=slide.querySelector('.anim-frame');
+    preloadSeq(img.dataset.sequence);
+    anim.slide=slide;anim.video=slide.querySelector('.anim-playback');anim.idx=0;
+    setSpeed(slide,1);
+    slide.querySelector('.anim-toggle').textContent='暂停';
     drawFrame(slide,0);
-    scheduleTick();
+    playAnim();
   }
   function stopAnim(){
-    if(anim.timer){clearInterval(anim.timer);anim.timer=null;}
-    anim.slide=null;
+    stopPlayback();
+    anim.slide=null;anim.video=null;
   }
   window.animFrame=function(){return anim.idx;};
   window.animPlaying=function(){return anim.playing;};
@@ -1498,6 +1666,18 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
       +'<polyline points="'+pts+'" fill="none" stroke="#38a3a1" stroke-width="1.6"></polyline>'
       +'<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="#f2a94b"></circle></svg>';
   }
+  var demoTitles={
+    'IQN alpha=1.0':'IQN · 按平均回报',
+    'IQN alpha=0.1':'IQN · 看最差十分之一',
+    'No shield':'不拦截',
+    'Test-only shield':'只在测试时拦截',
+    'Train+Test shield':'训练和测试都拦截'
+  };
+  var demoScenes={'Nominal':'标准车流','Nominal-Stoch':'随机急刹车流','Dense':'拥挤车流'};
+  var demoActions={LANE_LEFT:'向左换道',IDLE:'保持',LANE_RIGHT:'向右换道',FASTER:'加速',SLOWER:'减速'};
+  function demoTitle(label){return demoTitles[label]||label;}
+  function demoScene(label){return demoScenes[label]||label;}
+  function demoAction(action){return demoActions[action]||action;}
   function buildHud(box,d,n){
     var head=document.createElement('div');head.className='hl-head';
     head.innerHTML='<b class="hl-time"></b><span class="hl-env"></span><span class="hl-keys"></span>';
@@ -1506,18 +1686,22 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     var panels=[];
     for(var j=0;j<n;j++){
       var p=document.createElement('div');p.className='hl-p';
-      var t=document.createElement('div');t.className='hl-title';t.textContent=d.titles[j];
+      var t=document.createElement('div');t.className='hl-title';t.textContent=demoTitle(d.titles[j]);
       var act=document.createElement('div');act.className='hl-action';
       var row=document.createElement('div');row.className='hl-row';
-      row.innerHTML='<span><b>v</b><em class="v-v"></em></span><span><b>TTC</b><em class="v-ttc"></em></span>'
-        +'<span><b>gap</b><em class="v-gap"></em></span><span><b>mask</b><em class="v-mask"></em></span>';
+      row.innerHTML='<span><b>速度</b><em class="v-v"></em></span><span><b>预计碰撞</b><em class="v-ttc"></em></span>'
+        +'<span><b>前车净距</b><em class="v-gap"></em></span><span><b>规则允许</b><em class="v-mask"></em></span>';
       var bars=document.createElement('div');bars.className='hl-bars';
-      var barEls=[];
+      var barEls=[],scoreEls=[];
       for(var k=0;k<5;k++){
         var b=document.createElement('div');b.className='hl-bar';
-        var inner=document.createElement('i');b.appendChild(inner);bars.appendChild(b);barEls.push(inner);
+        var cell=document.createElement('div');cell.className='hl-choice';
+        var name=document.createElement('span');name.textContent=demoAction(d.actions[k]);
+        var value=document.createElement('b');scoreEls.push(value);
+        var inner=document.createElement('i');b.appendChild(inner);barEls.push(inner);
+        cell.appendChild(name);cell.appendChild(value);cell.appendChild(b);bars.appendChild(cell);
       }
-      var qrow=document.createElement('div');qrow.className='hl-qrow';
+      var qrow=document.createElement('div');qrow.className='hl-qrow';qrow.textContent='动作得分 · 橙色为实际执行';
       var ns='http://www.w3.org/2000/svg';
       var svg=document.createElementNS(ns,'svg');
       svg.setAttribute('class','hl-spark');svg.setAttribute('viewBox','0 0 200 26');svg.setAttribute('preserveAspectRatio','none');
@@ -1525,16 +1709,19 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
       poly.setAttribute('fill','none');poly.setAttribute('stroke','#38a3a1');poly.setAttribute('stroke-width','1.8');
       var dot=document.createElementNS(ns,'circle');dot.setAttribute('r','2.8');dot.setAttribute('fill','#f2a94b');
       svg.appendChild(poly);svg.appendChild(dot);
-      p.appendChild(t);p.appendChild(act);p.appendChild(row);p.appendChild(bars);p.appendChild(qrow);p.appendChild(svg);
+      p.appendChild(t);p.appendChild(act);p.appendChild(row);p.appendChild(qrow);p.appendChild(bars);p.appendChild(svg);
       grid.appendChild(p);
       panels.push({root:p,action:act,v:row.querySelector('.v-v'),ttc:row.querySelector('.v-ttc'),
                    gap:row.querySelector('.v-gap'),mask:row.querySelector('.v-mask'),
-                   bars:barEls,q:qrow,poly:poly,dot:dot});
+                   bars:barEls,scores:scoreEls,poly:poly,dot:dot});
     }
     var foot=document.createElement('div');foot.className='hl-foot';foot.textContent=box.getAttribute('data-note')||'';
     box.innerHTML='';box.appendChild(head);box.appendChild(grid);box.appendChild(foot);
-    return {panels:panels,time:head.querySelector('.hl-time'),env:head.querySelector('.hl-env'),
-            keys:head.querySelector('.hl-keys')};
+    var speeds=d.frames.flat().map(function(p){return p.speed;});
+    var low=Math.floor(Math.min.apply(null,speeds)), high=Math.ceil(Math.max.apply(null,speeds));
+    head.querySelector('.hl-keys').textContent='下方曲线为车速 · 各栏共用 '+low+'–'+high+' m/s 刻度';
+    var focus=box.closest('.slide').querySelector('.anim-focus');
+    return {panels:panels,low:low,high:high,foot:foot,focus:focus?Number(focus.dataset.step):null,time:head.querySelector('.hl-time'),env:head.querySelector('.hl-env')};
   }
   function renderHud(slide,idx){
     var box=slide.querySelector('.hud-live'),d=hudData(slide);
@@ -1544,28 +1731,33 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
       box._ui=buildHud(box,d,snap.length);box._panels=snap.length;
     }
     var ui=box._ui,anyAlert=false;
-    ui.time.textContent='t='+pad(idx)+' / 40';
-    ui.env.textContent=d.eval_env+' · 种子 '+d.episode_seed;
-    ui.keys.textContent='关键帧 '+d.key_steps.map(function(x){return pad(x);}).join(' / ');
+    ui.time.textContent='第 '+(idx+1)+' / '+ANIM_FRAMES+' 步';
+    ui.env.textContent=demoScene(d.eval_env);
+    if(ui.focus!==null){
+      ui.foot.textContent=idx===ui.focus?box.dataset.note:'点“看第 '+(ui.focus+1)+' 步”暂停对照。上方是路况，下方五个分数对应各自的动作，曲线上的圆点标出当前车速。';
+    }
     snap.forEach(function(p,j){
       var u=ui.panels[j];if(!u)return;
       var q=p.q,lo=Math.min.apply(null,q),hi=Math.max.apply(null,q),rg=Math.max(hi-lo,1e-6);
-      var html=acts[p.action]
-        +(p.shield?' <span class="hl-flag">SHIELD</span>':'')
-        +(p.crashed?' <span class="hl-flag">CRASH</span>':'')
+      var html=demoAction(acts[p.action])
+        +(p.shield?' <span class="hl-flag">拦截</span>':'')
+        +(p.crashed?' <span class="hl-flag">碰撞</span>':'')
         +(p.brake?' <span class="hl-flag warn">急刹</span>':'');
       if(u.action.innerHTML!==html)u.action.innerHTML=html;
-      u.v.textContent=p.speed.toFixed(1);
-      u.ttc.textContent=(p.ttc===null||p.ttc>99)?'∞':p.ttc.toFixed(1)+'s';
-      u.gap.textContent=p.gap.toFixed(1)+'m';
-      u.mask.textContent=p.mask.join('');
+      u.v.textContent=p.speed.toFixed(1)+' m/s';
+      u.ttc.textContent=(p.ttc===null||p.ttc>99)?'—':p.ttc.toFixed(1)+' 秒';
+      u.gap.textContent=p.gap>=60?'达显示上限':p.gap.toFixed(1)+' 米';
+      u.gap.title='显示上限为 60 米，观测中没有前车时也记为上限。';
+      u.mask.textContent=p.mask.filter(Boolean).length+' / '+p.mask.length;
       q.forEach(function(v,k){
+        u.scores[k].textContent=v.toFixed(2);
+        u.scores[k].parentElement.classList.toggle('executed',k===p.action);
         u.bars[k].style.width=Math.max(3,Math.round(100*(v-lo)/rg))+'%';
-        u.bars[k].style.backgroundColor=k===p.action?'#f2a94b':'#38a3a1';
+        u.bars[k].style.backgroundColor=k===p.action?'#f2a94b':(p.mask[k]?'#38a3a1':'#687781');
+        u.bars[k].parentElement.title=demoAction(acts[k])+' '+v.toFixed(2)+(p.mask[k]?'':'（规则判为有风险）');
       });
-      u.q.textContent='Q/CVaR '+q.map(function(v){return v.toFixed(2);}).join(' · ');
       var vals=d.frames.map(function(s){return s[j].speed;});
-      var vlo=Math.min.apply(null,vals),vhi=Math.max.apply(null,vals),vrg=Math.max(vhi-vlo,1);
+      var vlo=ui.low,vrg=Math.max(ui.high-vlo,1);
       u.poly.setAttribute('points',vals.map(function(v,k){
         return (k/(vals.length-1)*200).toFixed(1)+','+(24-(v-vlo)/vrg*20).toFixed(1);
       }).join(' '));
@@ -1579,14 +1771,14 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     var tags=slide.querySelector('.panel-tags');
     if(tags&&!tags._built){
       tags.innerHTML=d.titles.map(function(t,k){
-        return '<span>'+String.fromCharCode(9312+k)+' '+t+'</span>';
+        return '<span>'+String.fromCharCode(9312+k)+' '+demoTitle(t)+'</span>';
       }).join('');
       tags._built=true;
     }
   }
   function setFrame(slide,idx){
     idx=Math.max(0,Math.min(ANIM_FRAMES-1,idx));
-    anim.playing=false;anim.slide=slide;anim.idx=idx;
+    stopPlayback();anim.idx=idx;
     var btn=slide.querySelector('.anim-toggle');if(btn)btn.textContent='继续';
     drawFrame(slide,idx);
   }
@@ -1597,6 +1789,10 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
       });
       var scrub=slide.querySelector('.anim-scrub');
       if(scrub)scrub.addEventListener('input',function(ev){ev.stopPropagation();setFrame(slide,parseInt(scrub.value,10));});
+      var focusBtn=slide.querySelector('.anim-focus');
+      if(focusBtn)focusBtn.addEventListener('click',function(ev){
+        ev.stopPropagation();setFrame(slide,Number(focusBtn.dataset.step));
+      });
       var keyBtn=slide.querySelector('.anim-key');
       if(keyBtn)keyBtn.addEventListener('click',function(ev){ev.stopPropagation();
         var d=hudData(slide);if(!d)return;
@@ -1608,16 +1804,16 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
       if(marksBox&&d){
         marksBox.innerHTML=d.key_steps.map(function(k){
           var hot=d.frames[k]&&d.frames[k].some(function(p){return p.shield||p.crashed;});
-          return '<i class="'+(hot?'hot':'')+'" style="left:'+(k/(ANIM_FRAMES-1)*100).toFixed(2)+'%" title="t='+pad(k)+'"></i>';
+          return '<i class="'+(hot?'hot':'')+'" style="left:'+(k/(ANIM_FRAMES-1)*100).toFixed(2)+'%" title="第 '+(k+1)+' 步"></i>';
         }).join('');
         [].slice.call(marksBox.querySelectorAll('i')).forEach(function(el,i){
           el.style.pointerEvents='auto';el.style.cursor='pointer';
           el.addEventListener('click',function(ev){ev.stopPropagation();setFrame(slide,d.key_steps[i]);});
         });
       }
-      var speed=slide.querySelector('.anim-speed'),speeds=[0.5,1,2],si=1;
+      var speed=slide.querySelector('.anim-speed'),speeds=[0.5,1,2];
       if(speed)speed.addEventListener('click',function(ev){
-        ev.stopPropagation();si=(si+1)%speeds.length;setSpeed(slide,speeds[si]);
+        ev.stopPropagation();setSpeed(slide,speeds[(speeds.indexOf(anim.speed)+1)%speeds.length]);
       });
     });
     document.addEventListener('keydown',function(e){
@@ -1641,8 +1837,6 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     slides.forEach(function(s,i){
       s.classList.toggle('active',i===n);
       s.classList.remove('anim-in');
-      var v=s.querySelector('video');
-      if(v){ if(i===n){v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){});} else {v.pause();} }
     });
     void stage.offsetWidth;
     if(slides[n].querySelector('.anim-frame'))startAnim(slides[n]);else stopAnim();
@@ -1652,7 +1846,7 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     for(var i=0;i<items.length;i++)items[i].classList.toggle('cur',parseInt(items[i].getAttribute('data-i'),10)===n);
     cur=n;
     progress.style.width=(shown/total*100)+'%';
-    var ai=coreOnly?actIndex(n+1):(isCore(n)?actIndex(corePos(n)+1):-1);
+    var ai=actIndex(n);
     footChap.textContent=chapterLabel(n);
     var nav=document.getElementById('actnav');
     if(nav){for(var j=0;j<nav.children.length;j++){nav.children[j].className=(j===ai?'on':(j<ai?'done':''));}
@@ -1724,15 +1918,15 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
   [].slice.call(document.querySelectorAll('.anim-toggle')).forEach(function(btn){
     btn.addEventListener('click',function(ev){
       ev.stopPropagation();
-      anim.playing=!anim.playing;
-      btn.textContent=anim.playing?'暂停':'继续';
+      if(anim.playing){setFrame(anim.slide,anim.idx);}
+      else{btn.textContent='暂停';playAnim();}
     });
   });
   [].slice.call(document.querySelectorAll('.anim-mp4')).forEach(function(a){
     a.addEventListener('click',function(ev){ev.stopPropagation();});
   });
   var actnav=document.getElementById('actnav');
-  if(actnav){actnav.innerHTML=ACTS.map(function(){return '<i></i>';}).join('');}
+  if(actnav){actnav.innerHTML=parts.map(function(){return '<i></i>';}).join('');}
   syncAppendix();syncPageNumbers();buildToc();fit();bindHudControls();
   var q=new URLSearchParams(location.search).get('slide');
   var start=q?parseInt(q,10)-1:(parseInt(location.hash.slice(1),10)-1);

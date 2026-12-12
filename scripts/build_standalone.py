@@ -1,7 +1,7 @@
 """把 slides/index.html 打包成完全自包含的 slides/standalone.html。
 
 所有外部资源（KaTeX CSS/JS/字体、中文子集字体、slides/figs/ 图表 PNG、120 张逐帧
-JPEG、3 段 MP4）都内联为 data URI；生成的单文件可脱离项目目录单独分发、双击打开。
+JPEG、回放与可下载的 MP4）都内联为 data URI；生成的单文件可脱离项目目录单独分发、双击打开。
 """
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def main() -> None:
     )
 
     for name in ("NotoSansSC-Regular.ttf", "NotoSansSC-Medium.ttf",
-                 "NotoSansSC-Bold.ttf", "NotoSerifSC-Bold.otf"):
+                 "NotoSansSC-Bold.ttf", "NotoSerifSC-Bold.ttf"):
         html = html.replace(
             'url("fonts/' + name + '")',
             "url(" + data_uri(SLIDES / "fonts" / name, font_mime(SLIDES / "fonts" / name)) + ")",
@@ -67,7 +67,7 @@ def main() -> None:
         html,
     )
 
-    slugs = list(dict.fromkeys(re.findall(r'data-seq="\.\./report/figs/anim/([^/]+)/road_"', html)))
+    slugs = list(dict.fromkeys(re.findall(r'data-sequence="([^"]+)"', html)))
     frames: dict[str, list[str]] = {}
     for slug in slugs:
         folder = ROOT / "report/figs/anim" / slug
@@ -76,10 +76,13 @@ def main() -> None:
             for i in range(40)
         ]
         first = 'src="../report/figs/anim/' + slug + '/road_00.jpg?v2"'
-        html = html.replace(first, 'src="' + data_uri(folder / "road_00.jpg", "image/jpeg") + '"')
-    html = re.sub(
-        r'data-seq="\.\./report/figs/anim/([^/]+)/road_"',
-        lambda m: 'data-key="' + m.group(1) + '"', html,
+        html = html.replace(first, 'src="data:image/jpeg;base64,' + frames[slug][0] + '"')
+    html = html.replace("var embeddedFrames=null;",
+                        "var embeddedFrames=" + json.dumps(frames, separators=(",", ":")) + ";", 1)
+    html, n_replays = re.subn(
+        r'src="(replay/[^"]+\.mp4)"',
+        lambda m: 'src="' + data_uri(resolve(m.group(1)), "video/mp4") + '"',
+        html,
     )
 
     # 逐帧 HUD 真值：内联为 JS 变量，避免 file:// 下的 fetch 限制
@@ -96,31 +99,6 @@ def main() -> None:
     # data: 链接改成下载，避免 Chrome 阻止顶层 data URL 导航
     html = re.sub(r'(<a class="anim-mp4" href="data:video/mp4[^>]*?) target="_blank" rel="noopener"', r"\1", html)
 
-    old_preload = """  function preloadSeq(seq){
-    if(animPreloaded[seq])return;
-    animPreloaded[seq]=true;
-    for(var i=0;i<ANIM_FRAMES;i++){var im=new Image();im.src=seq+pad(i)+'.jpg?'+ANIM_VER;}
-  }"""
-    new_preload = """  var ANIM_DATA=""" + json.dumps(frames, separators=(",", ":")) + """;
-  function frameSrc(slide,i){
-    var im=slide.querySelector('.anim-frame');
-    return 'data:image/jpeg;base64,'+ANIM_DATA[im.getAttribute('data-key')][i];
-  }
-  function preloadSeq(slide){
-    var key=slide.querySelector('.anim-frame').getAttribute('data-key');
-    if(animPreloaded[key])return;
-    animPreloaded[key]=true;
-    for(var i=0;i<ANIM_FRAMES;i++){var im=new Image();im.src=frameSrc(slide,i);}
-  }"""
-    if old_preload not in html:
-        raise SystemExit("index.html 的 preloadSeq 结构已变化，请同步更新打包脚本")
-    html = html.replace(old_preload, new_preload, 1)
-    html = html.replace(
-        "img.src=img.getAttribute('data-seq')+pad(idx)+'.jpg?'+ANIM_VER;",
-        "img.src=frameSrc(slide,idx);", 1,
-    )
-    html = html.replace("preloadSeq(img.getAttribute('data-seq'));", "preloadSeq(slide);", 1)
-
     external = re.findall(r'(?:src|href)="(?!data:|#|https?:)([^"]+)"', html)
     external += re.findall(r"url\((?!data:|#)([^)\"]+)", html)
     # KaTeX 内部有动态拼接的 img 模板字符串，不是静态外部资源
@@ -133,6 +111,7 @@ def main() -> None:
         "katex_fonts": n_fonts,
         "png": n_png,
         "mp4": n_mp4,
+        "inline_replays": n_replays,
         "frame_sequences": {k: len(v) for k, v in frames.items()},
         "external_refs": external,
     }, ensure_ascii=False))

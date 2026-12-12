@@ -1,6 +1,10 @@
-# 高速公路换道决策：风险敏感 IQN、安全动作掩码与跨密度泛化
+# 高速公路换道决策
 
-本项目为《强化学习与智能决策（2026 秋）》课程期末项目实现，方案见 ../项目方案.md。所有环境 Wrapper、奖励、动作掩码、指标、规则基线、Double DQN / IQN-CVaR、Ego-Attention、回放池、训练/评估、统计图表、Decision HUD 与 TeX 文稿均由本项目独立编写；仅使用 highway-env、gymnasium、PyTorch 等外部基础库。
+前车越来越近，左后方又有车追上来，该现在换道还是先减速？这是复旦大学《强化学习与智能决策》2026 秋季课程项目。我们在 HighwayEnv 的四车道高速公路上训练驾驶策略，每秒从五个动作中选一个，用碰撞率和平均车速比较不同开法。
+
+**课堂放映**请下载 HTML 文件，用浏览器打开。27 页正文从一次驾驶选择讲起，最后有三段可以暂停、逐步查看动作得分的回放。公式、字体和回放都已内嵌，断网也能播放。[下载离线演示](https://github.com/lorcanlh/RLPJ/raw/refs/heads/main/slides/standalone.html)
+
+同一份 IQN 模型，既可以按平均回报选动作，也可以更看重较差的结果。标准车流中，从看全部回报改为只看最差四分之一后，300 场测试中发生碰撞的场数从 97 降到 7，平均车速从 23.19 降至 20.84 m/s。每种学习设置独立训练 3 次，每份模型都跑相同的 100 个测试起点。[完整报告](report/main.pdf) · [实验结果与数据](project_results.ipynb)
 
 ## 结果导览 Notebook
 
@@ -11,7 +15,7 @@
 - 自包含复核：把 `project_results.ipynb` 单独复制到一个没有 `results/` 的空目录后重跑，13/13 个代码单元全部成功、11,400 条回合记录与 22 张表格、17 张图均正常。
 - 内容顺序：任务与实验矩阵 → E0/E1 校准 → E2 风险调控 → 配对 Bootstrap → 两层 Bootstrap 与结论边界（含 5.1 交叉结构 / 5.2 H2 交互效应 / 5.3 规则基线与暴露量）→ E3/E4/E5 → 决策演示 → 复现与终检。
 
-## 展示材料格式
+## 展示材料修订记录
 
 ### 第十三轮：18 页课堂主线（默认放映路径）
 
@@ -64,9 +68,9 @@
 - 例：第 2 页判断句由「输入 \(K\times 5\) 观测矩阵，输出 5 个离散动作，决策频率 1 Hz」改为「输入是 \(K\times 5\) 的观测矩阵，输出是 5 个离散动作，每秒决策一次」；第 5 页由「平均速度升至 28.53 m/s，碰撞率随之上升」改为「平均速度升到了 28.53 m/s，碰撞率也跟着上来」。
 - 顺手修掉第 8 页图注里重复了一遍的「规则基线来自 E0 校准」。
 
-### 原有 34 页完整版
+### 课堂放映
 
-课堂展示放映文件为 **slides/index.html**（开发版）与 **slides/standalone.html**（自包含单文件，现场放映推荐），1600×900 设计稿按窗口等比缩放。它不依赖 PDF 阅读器的 JavaScript，三段 Decision HUD 演示用 JS 逐帧切换 report/figs/anim/ 下各 40 张真实决策帧（约 5 fps，带暂停/继续、t=XX 与进度条），不依赖浏览器 autoplay；原始 H.264 MP4 仍在 results/videos/，可点开播放；公式由随项目自带的离线 KaTeX 渲染（slides/vendor/katex/），中文用本地思源黑体 / 思源宋体子集（slides/fonts/），图表引用 slides/figs/*.png。支持键盘翻页、章节目录、全屏、进度条，以及「导出 PDF」按钮（Chrome 打印样式可另存为课程要求的 PDF）。三段演示支持交叉淡入、变速播放、单步、可拖动时间轴与关键帧跳转。HTML 是静态文件，不需要编译。按 `C` 键在 18 页课堂主线与 52 节完整版之间切换，核心模式翻页自动跳过技术附录，目录把附录标灰。
+课堂展示放映文件为 **slides/index.html**（开发版）与 **slides/standalone.html**（自包含单文件，现场放映推荐），1600×900 设计稿按窗口等比缩放。它不依赖 PDF 阅读器的 JavaScript，三段道路回放以 30 fps 播放。动作与得分仍按原始决策步更新，暂停、单步、拖动或跳转时显示原始道路画面；原始 H.264 MP4 仍在 results/videos/，可点开播放；公式由随项目自带的离线 KaTeX 渲染（slides/vendor/katex/），中文用本地思源黑体 / 思源宋体子集（slides/fonts/），图表引用 slides/figs/*.png。支持键盘翻页、章节目录、全屏、进度条，以及「导出 PDF」按钮（Chrome 打印样式可另存为课程要求的 PDF）。三段演示支持变速播放、单步、可拖动时间轴与关键帧跳转。HTML 是静态文件，不需要编译。按 `C` 键在 27 页课堂主线（含 5 张章节标题页）与全部 60 页之间切换，核心模式翻页自动跳过技术附录，目录把附录标灰。
 
 推荐启动方式（避免部分浏览器对 file:// 本地字体的限制）：
 
@@ -127,19 +131,20 @@ HTML 播放层不再依赖浏览器自动播放：改为 JS 定时器每 180 ms 
 
 ### 自包含单文件
 
-slides/standalone.html 是 index.html 的打包版：KaTeX 的 CSS/JS 与 20 个字体、4 个中文子集字体、18 张图表 PNG（slides/figs/）、3×40 张逐帧 JPEG、3 段 MP4 全部内联为 data URI，约 11 MB，静态外部引用为 0。把它单独复制到任意目录、U 盘或作为附件发出，双击用 Chrome/Edge 打开即可放映；不需要本地服务、不需要项目里的其它文件，断网也能用。课堂放映建议直接用这一份。
+slides/standalone.html 是 index.html 的打包版：KaTeX 的 CSS/JS 与 20 个字体、4 个中文子集字体、18 张图表 PNG（slides/figs/）、3×40 张逐帧 JPEG、3 段平滑回放和 3 段可下载的 MP4 全部内联为 data URI，静态外部引用为 0。把它单独复制到任意目录、U 盘或作为附件发出，双击用 Chrome/Edge 打开即可放映；不需要本地服务、不需要项目里的其它文件，断网也能用。课堂放映建议直接用这一份。
 
-改动 slides/index.html、slides/figs/ 或 slides/fonts/ 后重新生成：
+改动 HTML、图表、回放视频或字体后，重新打包离线版。
 
 ~~~bash
-.venv/bin/python scripts/plot_slide_figures.py     # 可选：results/ 变了才需要重出图
+.venv/bin/python scripts/plot_slide_figures.py     # 可选：图表变更后重绘
+.venv/bin/python scripts/build_smooth_replays.py   # 可选：原始道路帧变更后重建，需要 FFmpeg
 .venv/bin/python scripts/build_standalone.py
 ~~~
 
 字体子集只在改了幻灯片用字时才需要重建（源字体需另行下载，见脚本开头说明）：
 
 ~~~bash
-.venv/bin/python scripts/build_slide_fonts.py --sans-vf /path/NotoSansSC-VF.ttf --serif-dir /path/to/serif
+.venv/bin/python scripts/build_slide_fonts.py --sans-vf /path/NotoSansSC-VF.ttf --serif-vf /path/NotoSerifSC-VF.ttf
 ~~~
 
 原 index.html 保留为可编辑开发版，仍可用 python3 -m http.server 8765 --bind 127.0.0.1 预览。
