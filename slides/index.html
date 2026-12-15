@@ -1313,7 +1313,7 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     <div class="core-verdict verdict">如果让车直接按车距开，<em>两种学习方法能赶上它吗？</em></div>
     <div class="content">
       <div class="grid g21">
-        <div class="figure"><div class="ftitle">规则驾驶与学习策略比较</div><img src="figs/fig_rule_baseline.png" alt="规则驾驶与学习策略比较"><figcaption>作为参照，我们还试了完全按规则开车。当前方净距不足 30 米或预计碰撞时间不足 3 秒，它先找允许换入、前方更空的车道。没有合适空当时，再按距离和接近速度决定是否减速。</figcaption></div>
+        <div class="figure"><div class="ftitle">规则驾驶与学习策略比较</div><img src="figs/fig_rule_baseline.png" alt="规则驾驶与学习策略比较"><figcaption>上一页的车距规则只用来拦动作；如果干脆让车完全按这套规则开呢？作为参照，我们写了一条纯规则策略：当前方净距不足 30 米或预计碰撞时间不足 3 秒，先找允许换入、前方更空的车道；没有合适空当时，再按距离和接近速度决定是否减速。</figcaption></div>
         <div class="row method-compare"><table class="talk-table"><caption>标准车流，同样看速度和碰撞</caption><thead><tr><th>怎么开</th><th>碰撞率</th><th>车速（m/s）</th></tr></thead><tbody><tr><td>手写车距规则</td><td>1%</td><td>25.53</td></tr><tr><td>Double DQN</td><td>94.33%</td><td>28.53</td></tr><tr><td>IQN 按平均回报</td><td>32.33%</td><td>23.19</td></tr></tbody></table>
           <div class="card"><h3>先比较下面两行</h3><p>两种网络用相同的观测、奖励和训练步数，都按平均回报开。IQN 撞得更少，也开得更慢。下一部分固定这个 IQN，再看改变风险偏好能做什么。</p></div>
         </div>
@@ -1327,7 +1327,8 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     <div class="part-body">
       <div class="part-label">PART 4</div>
       <h2>实验发现</h2>
-      <p>上页换了模型。这一回先把训练好的 IQN 固定下来，只改它选动作时看重哪些结果。随后再分别改训练车流、改安全规则，看看哪种做法值得保留。</p>
+      <p>上一页看到，手写的车距规则碰撞率比两种学习策略都低。接下来不再跟规则比，而是把训练好的 IQN 固定下来，只改它选动作时看重哪些结果；再改训练时的车流、改安全规则的介入时机，看哪些做法真的值得保留。</p>
+      <div class="part-protocol"><b>这一章依次问四件事</b><span>① 同一份 IQN 换一种看重结果的取法，碰撞会少吗？换到急刹车流呢（17–18 页）；② 换一种训练车流，遇到没见过的超密车流还成立吗（19 页）；③ 安全规则在测试时拦、还是训练时也拦（20–21 页）；④ 哪些做法只需换选法、哪些必须重新训练（22 页）。</span></div>
       <div class="part-protocol"><b>一组实验怎样比较</b><span>每种学习设置独立训练 3 次，每次 30,000 步。每份模型都跑相同的 100 个测试起点。一种设置就有 300 场，既能逐场配对，也能看结果会不会随训练而变。</span></div>
     </div>
   </section>
@@ -1337,7 +1338,7 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     <div class="core-verdict verdict">同一模型更看重坏结果后，<em>碰撞率从 32.33% 降到 2.33%</em></div>
     <div class="content">
       <div class="grid g21">
-        <div class="figure"><div class="ftitle">不同风险偏好下的碰撞率和平均速度</div><img src="figs/fig_e2_alpha.png" alt="不同风险偏好下的碰撞率和平均速度"><figcaption>沿标准车流的线从右往左读。最右端看全部回报，移到 0.25 就只看最差四分之一。沿同一条线对照两张图，左图读碰撞率，右图读车速。</figcaption></div>
+        <div class="figure"><div class="ftitle">不同风险偏好下的碰撞率和平均速度</div><img src="figs/fig_e2_alpha.png" alt="不同风险偏好下的碰撞率和平均速度"><figcaption>沿标准车流的线从右往左读：最右端 \(\alpha=1\) 看全部回报，移到 \(\alpha=0.25\) 就只看最差四分之一。沿同一条线对照两张图，左图读碰撞率，右图读车速。</figcaption></div>
         <div class="grid g2" style="grid-template-columns:1fr;gap:16px">
           <div class="stat"><div class="big">−30.00</div><div class="lbl">\(2.33\%-32.33\%=-30.00\) 个百分点。每 100 场里约少 30 场发生碰撞。</div></div>
           <div class="stat warm"><div class="big">−2.36</div><div class="lbl">平均慢了约 2.36 m/s，相当于约 8.5 km/h。标准车流里，平均车速从 23.19 降到 20.84 m/s。</div></div>
@@ -1351,7 +1352,7 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     <div class="eyebrow"><span class="dot"></span> 04 · 实验发现 <span class="rule"></span><span class="pageno-top"></span></div>
     <div class="core-verdict verdict">前车也可能突然减速时，<em>改看低回报仍然减少了碰撞</em></div>
     <div class="content">
-      <div class="lesson-intro">标准场景里，前车按原来的规则行驶。在急刹场景里，仿真器还有机会让前方车辆突然降低目标速度。我们分别在两种车流训练 IQN，再在各自车流中比较同一份权重的两种开法。</div>
+      <div class="lesson-intro">第 17 页的结论来自标准车流，前车从不会突然急刹。把环境换成前车可能临时减速的急刹车流（每步 8% 概率让前方 40 米内最近的车降速 5 m/s），这份「只看最差四分之一」的收益还在吗？我们分别在两种车流训练 IQN，再各自比较同一份权重的两种开法。</div>
       <table class="talk-table"><thead><tr><th>训练与测试车流</th><th>看全部回报</th><th>看最差四分之一</th><th>碰撞率下降多少（95% 区间）</th></tr></thead><tbody>
       <tr><th scope="row">标准车流</th><td>32.33% 碰撞</td><td>2.33% 碰撞</td><td><strong>30 个百分点</strong>（20.67 至 40.33）</td></tr>
       <tr><th scope="row">随机急刹车流</th><td>53.33% 碰撞</td><td>3.33% 碰撞</td><td><strong>50 个百分点</strong>（36.67 至 64.33）</td></tr>
@@ -1366,7 +1367,7 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     <div class="core-verdict verdict">在多种车流里练习，<em>遇到没见过的超密车流会开得更好吗？</em></div>
     <div class="content">
       <div class="grid g21">
-        <div class="figure"><div class="ftitle">只在标准车流训练与在多种车流训练</div><img src="figs/fig_e3_density.png" alt="四种测试车流下的碰撞率和平均速度"><figcaption>两套模型都到四种车流里测试。重点看最右侧的超密车流，因为两套模型都没在这个场景练过。</figcaption></div>
+        <div class="figure"><div class="ftitle">换一个训练车流：只在标准车流 vs 多种车流</div><img src="figs/fig_e3_density.png" alt="四种测试车流下的碰撞率和平均速度"><figcaption>上一页换的是测试车流；这一页换的是训练车流。两套模型都到四种车流里测试，重点看最右侧的超密车流——两套都没在这个场景练过。</figcaption></div>
         <div class="grid g2" style="grid-template-columns:1fr;gap:14px">
           <div class="card"><h3>怎么练</h3><p>一套模型只在 50 辆背景车的标准车流练习。另一套在 25、50、75 辆背景车之间切换，并随机改变车流密度。90 辆背景车的超密场景留到测试。</p></div>
           <div class="card"><h3>测试结果</h3><p>在超密车流，混合训练的车撞得少一些（70% 对 84%）。回到稀疏车流，顺序却倒过来（41.67% 对 19%）。训练时见得更多，各种路况上的收益并不一样。</p></div>
@@ -1427,7 +1428,7 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     <div class="part-body">
       <div class="part-label">PART 5</div>
       <h2>演示与总结</h2>
-      <p>回到开头那个驾驶问题。三段回放分别换模型、换回报的取法、加动作拦截。绿车是模型控制的车。暂停后，先看哪项动作分数最高，再看橙色标出的实际动作。两者不一致时，找一找有没有“拦截”标记。</p>
+      <p>回到开头那个驾驶问题。三段回放分别对应前面看过的三处：演示一对照第 15 页的两种模型，演示二把第 17 页的同一份权重只改看分位范围（演示里换成最差十分之一），演示三看第 20 页的动作拦截。绿车是模型控制的车。暂停后，先看哪项动作分数最高，再看橙色标出的实际动作。两者不一致时，找一找有没有“拦截”标记。</p>
     </div>
   </section>
 
@@ -1459,7 +1460,7 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
   </section>
 
   <section class="slide final mainline" data-chapter="结束" data-title="三个答案">
-    <div class="closing-question">前车变慢时，车有理由等一等吗？</div>
+    <div class="closing-question">回到开头：前车越来越近，该现在换道，还是减速等一秒？</div>
     <div class="pills">
       <div class="pill"><div class="t">规定怎样得分，会改变学出的开法</div><div class="d">同一种 Double DQN 换套奖励再练，平均车速从 20.19 升到 28.53 m/s，但一场平均只开了 18.74 秒就结束了。</div></div>
       <div class="pill"><div class="t">同一份 IQN 权重，可以有两种开法</div><div class="d">开场那段回放里，只看最差一成，车就从换道改选减速。再看标准车流的 300 场测试，把范围从全部改成最差四分之一，碰撞从 97 场降到 7 场。</div></div>
