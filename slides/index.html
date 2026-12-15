@@ -197,21 +197,10 @@ tbody tr:nth-child(even){background:transparent}
 .cover .numbers .n{font-size:44px;font-weight:700;color:var(--ink);line-height:1;letter-spacing:-.01em}
 .cover .numbers .t{font-size:16px;color:var(--ink3);margin-top:8px;letter-spacing:.1em}
 .cover .lane{position:absolute;right:0;top:0;bottom:0;width:560px;height:100%;background:var(--ink);opacity:1}
-.cover.mainline .inner{width:930px;padding-right:54px}
+.cover.mainline .inner{width:1040px}
 .cover.mainline h1{margin:30px 0 22px}
 .cover.mainline .sub{font-size:33px;line-height:1.5;color:var(--ink)}
 .cover-task{font-size:25px;line-height:1.65;color:var(--ink2);margin:18px 0 0}
-.cover-replay{position:absolute;inset:0 0 0 auto;width:652px;background:var(--ink);color:#e9eeec;padding:75px 62px;display:flex;flex-direction:column;justify-content:center}
-.cover-scene{font-size:19px;color:#8cd6cc;letter-spacing:.08em}
-.cover-replay h3{font:700 43px/1.35 var(--serif);margin:11px 0 24px}
-.cover-replay figure,.cover-replay dl,.cover-replay dd{margin:0}
-.cover-road{overflow:hidden;border-block:1px solid #698080}
-.cover-road img{width:calc(200% + 16px);max-width:none;display:block}
-.cover-replay figcaption,.cover-caption{font-size:21px;line-height:1.5;color:#d0dedc;margin-top:12px}
-.cover-replay h4{font-size:18px;color:#8cd6cc;margin:27px 0 6px}
-.cover-replay dl > div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-top:1px solid #526267;padding:12px 0}
-.cover-replay dt{font-size:21px}
-.cover-replay dd{font-size:26px;font-weight:700;color:#a4e5da}
 #viewport:has(.cover.mainline.active) .footbar{visibility:hidden}
 .cover .hint{position:absolute;bottom:62px;left:88px;font-size:14px;color:var(--ink3);letter-spacing:.08em;z-index:2}
 
@@ -1094,17 +1083,6 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
       <div class="bar"></div>
       <div class="meta">刘林昊 <span>·</span> 郭宇翔 <span>·</span> 2026 年 12 月</div>
     </div>
-    <aside class="cover-replay" aria-label="同一模型的两种开法">
-      <p class="cover-scene">一次真实的仿真回放</p>
-      <h3>两辆车从同一处出发</h3>
-      <figure>
-        <div class="cover-road"><img src="../report/figs/anim/alphacontrol/road_00.jpg?v2" alt="回放起点的四车道路况，绿色的是模型控制的车"></div>
-        <figcaption>绿车由模型控制。第一步，两种开法都选了向右换道。</figcaption>
-      </figure>
-      <h4>到了第二步</h4>
-      <dl><div><dt>看所有结果的平均得分</dt><dd>向右换道</dd></div><div><dt>只看得分最低的一成</dt><dd>减速</dd></div></dl>
-      <p class="cover-caption">用的是同一份学好的模型。为什么换个打分方式，动作就变了？</p>
-    </aside>
   </section>
 
   <section class="slide chapter-slide part-divider mainline" data-chapter="01 · 背景与任务" data-title="背景与任务">
@@ -1463,7 +1441,7 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     <div class="closing-question">回到开头：前车越来越近，该现在换道，还是减速等一秒？</div>
     <div class="pills">
       <div class="pill"><div class="t">规定怎样得分，会改变学出的开法</div><div class="d">同一种 Double DQN 换套奖励再练，平均车速从 20.19 升到 28.53 m/s，但一场平均只开了 18.74 秒就结束了。</div></div>
-      <div class="pill"><div class="t">同一份 IQN 权重，可以有两种开法</div><div class="d">开场那段回放里，只看最差一成，车就从换道改选减速。再看标准车流的 300 场测试，把范围从全部改成最差四分之一，碰撞从 97 场降到 7 场。</div></div>
+      <div class="pill"><div class="t">同一份 IQN 权重，可以有两种开法</div><div class="d">同一份权重，把看全部回报改成只看最差一成，演示二第 2 步就从换道改选减速。标准车流的 300 场测试，把范围从全部改成最差四分之一，碰撞从 97 场降到 7 场。</div></div>
       <div class="pill"><div class="t">规则何时介入，也要用碰撞率检验</div><div class="d">拥挤车流里，只在测试时拦动作，碰撞率为 42.67%。用同样的固定车距从训练时就拦，碰撞率为 99.67%。</div></div>
     </div>
     <h2>谢谢，欢迎提问</h2>
