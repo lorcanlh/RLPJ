@@ -369,8 +369,8 @@ tbody tr:nth-child(even){background:transparent}
 .anim-scrub.at-key::-webkit-slider-thumb{background:#FBE9CF;border-color:#D9932F}
 
 /* ---------- 目录抽屉 / 帮助 / 工具（界面外框，不属于页面内容） ---------- */
-#toc{position:fixed;top:0;right:0;bottom:0;width:360px;background:#14202B;color:#fff;z-index:100;transform:translateX(100%);transition:transform .28s ease;padding:36px 30px;overflow:auto;box-shadow:-20px 0 60px rgba(0,0,0,.4)}
-#toc.open{transform:none}
+#toc{position:fixed;top:0;right:0;bottom:0;width:360px;background:#14202B;color:#fff;z-index:100;transform:translateX(100%);transition:transform .28s ease,box-shadow .28s ease,visibility .28s;padding:36px 30px;overflow:auto;box-shadow:none;visibility:hidden}
+#toc.open{transform:none;box-shadow:-20px 0 60px rgba(0,0,0,.4);visibility:visible}
 #toc h3{font-family:var(--serif);font-size:24px;margin-bottom:8px}
 #toc .tip{font-size:13px;color:#8FA3AE;margin-bottom:26px}
 #toc .item{padding:10px 12px;border-radius:2px;font-size:16px;color:#C9D6DC;cursor:pointer;display:flex;gap:12px;align-items:baseline}
@@ -1891,8 +1891,24 @@ return lmap(r_raw, [c_crash, M_pos], [0, 1])
     if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;
     if(Math.abs(dx)>60){dx<0?next():prev();}tx=null;
   },{passive:true});
+  /* 预热每个演示页的关键帧图片，保证按 P 打印时图片已在缓存、不会被截成空白 */
+  [].slice.call(document.querySelectorAll('.demo-page')).forEach(function(sl){
+    var fb=sl.querySelector('.anim-focus');
+    var idx=fb?Number(fb.dataset.step):0; if(isNaN(idx))idx=0;
+    var im=sl.querySelector('.anim-frame');
+    if(im&&im.dataset.sequence){var pre=new Image();pre.src=frameSrc(im.dataset.sequence,idx);}
+  });
   window.addEventListener('beforeprint',function(){
     document.body.classList.toggle('print-core',coreOnly);
+    /* 演示页 HUD 只在访问该页时渲染；打印前把所有演示页按关键帧渲染一遍，避免 PDF 里出现空的深色面板 */
+    [].slice.call(document.querySelectorAll('.demo-page')).forEach(function(sl){
+      var focusBtn=sl.querySelector('.anim-focus');
+      var idx=focusBtn?Number(focusBtn.dataset.step):0;
+      if(isNaN(idx))idx=0;
+      var img=sl.querySelector('.anim-frame');
+      if(img&&img.dataset.sequence)img.src=frameSrc(img.dataset.sequence,idx);
+      renderHud(sl,idx);
+    });
   });
   window.addEventListener('afterprint',function(){document.body.classList.remove('print-core');});
   document.addEventListener('mousemove',function(e){document.body.classList.toggle('near-top',e.clientY<90);},{passive:true});
