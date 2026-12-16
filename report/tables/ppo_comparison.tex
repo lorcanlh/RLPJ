@@ -1,0 +1,14 @@
+\begin{table}[htbp]\centering\small
+\caption{标准车流中两种奖励下的决策结果。每组 300 个回合。车速单位为 m/s。PPO 的最后一行沿用上一行的权重，仅改变测试时的动作选择方法。}\label{tab:ppo}
+\setlength{\tabcolsep}{5pt}\begin{tabular}{lllrrrr}\toprule
+ & & & \multicolumn{2}{c}{原测试} & \multicolumn{2}{c}{复测}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+算法 & 奖励 & 动作选择依据 & 碰撞回合数 & 均速 & 碰撞回合数 & 均速\\\midrule
+Double DQN & 归一化 & 最大动作价值 & 32 & 20.19 & 32 & 20.13 \\
+Double DQN & 分项 & 最大动作价值 & 283 & 28.53 & 275 & 28.59 \\
+\midrule
+PPO & 归一化 & 最大动作概率 & 13 & 20.51 & 7 & 20.57 \\
+PPO & 分项 & 最大动作概率 & 227 & 26.08 & 224 & 25.93 \\
+PPO & 分项 & 按概率采样 & 264 & 25.59 & 255 & 25.40 \\
+\bottomrule\end{tabular}
+\end{table}

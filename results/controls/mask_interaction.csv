@@ -1,0 +1,3 @@
+scenario,mask_delta_mean_pp,mask_delta_tail_pp,interaction_pp,ci_low_pp,ci_high_pp
+Nominal,-22.000000,-2.333333,19.666667,10.333333,28.000000
+Dense,-29.666667,-2.666667,27.000000,13.000000,40.666667

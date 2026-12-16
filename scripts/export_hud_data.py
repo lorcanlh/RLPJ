@@ -24,7 +24,7 @@ ACTIONS = ["LANE_LEFT", "IDLE", "LANE_RIGHT", "FASTER", "SLOWER"]
 
 
 def key_steps(series, n_panels):
-    """标记护栏首次触发、动作首次被屏蔽、危险 TTC 与碰撞前的关键帧。"""
+    """标记掩码首次改变决策、首次排除动作、预计碰撞时间较短以及发生碰撞前的关键帧。"""
     marks = {0, 10, 20, 30}
     for j in range(n_panels):
         first_blocked = next((i for i, snap in enumerate(series)

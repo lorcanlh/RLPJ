@@ -1,0 +1,10 @@
+\begin{table}[htbp]\centering\small
+\caption{IQN（$\alpha=0.25$）与均速对照的配对差值。差值为前者减后者。方括号内为固定校准权重后双向重采样所得的 95\% 置信区间。}\label{tab:matchedspeed}
+\setlength{\tabcolsep}{4.5pt}\begin{tabular}{lrrrrr}\toprule
+样本 & 配对数 & \multicolumn{2}{c}{平均车速差（m/s）} & \multicolumn{2}{c}{碰撞率差（百分点）} \\
+\midrule
+原测试 & 300 & 0.05 & [-0.16, 0.27] & -6.61 & [-13.23, 1.07] \\
+剔除重合种子 & 276 & 0.06 & [-0.17, 0.29] & -7.18 & [-13.55, 0.31] \\
+复测 & 300 & -0.02 & [-0.41, 0.38] & -8.78 & [-14.00, -3.59] \\
+\bottomrule\end{tabular}
+\end{table}

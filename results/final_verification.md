@@ -1,9 +1,6 @@
 # 最终核验
 
-- 全部检查通过：是。
-- 课程真人合规完成：是。
-- 详细结果：results/final_verification.json。
-- 真人合规姓名：刘林昊、郭宇翔；本人反思、联排/Q&A 与核验确认均已完成。
-- 用户回复：确认全部采用
-- Beamer 动画：3 组 40 帧序列与淡入切换已生成；逐页视觉审查记录见 slides_page_review.md。
-- Beamer 内容深度：显式公式、实验矩阵、训练/统计协议与 Q\&A 答案要点已加入。
+- 自动检查通过 29/29 项，详见 final_verification.json。
+- 课堂放映使用 slides/standalone.html，提交的展示材料是 slides/classroom_slides.pdf。
+- 组员确认记录日期为 2026-12-16。
+- 已核对离线网页及三段回放。每段 40 步，画面与动作记录的步数一致。

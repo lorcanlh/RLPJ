@@ -22,11 +22,26 @@ report/*.fdb_latexmk
 report/*.synctex.gz
 report/*.xdv
 
-# Model weights and training scratch (reproducible via README one-click sequence)
+# Model weights and training scratch (see docs/REPRODUCE.md)
 *.pt
 results/checkpoints/
+results/replication/checkpoints/
+results/replication/interrupted/
 results/smoke_checkpoints/
 results/speedaware_checkpoints/
 results/speedaware_checkpoints_full/
 results/smoke_logs/
 results/page_previews/
+
+# Reproducible local output. Historical logs are kept under archive/logs/.
+dist/
+.ipynb_checkpoints/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
+results/*.log
+results/smoke_checkpoint_manifest.*
+*.tmp
+core
+core.[0-9]*

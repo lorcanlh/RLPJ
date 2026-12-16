@@ -1,0 +1,67 @@
+{
+  "t1_norm": {
+    "crash": 10.67,
+    "speed": 20.19,
+    "survival": 89.33,
+    "length": 37.25,
+    "return": 33.61,
+    "invalid_lc": 44.79
+  },
+  "t2_base": {
+    "crash": 94.33,
+    "speed": 28.53,
+    "survival": 5.67,
+    "length": 18.74,
+    "return": 15.22,
+    "invalid_lc": 45.86
+  },
+  "sweep": [
+    {
+      "label": "c_crash=1",
+      "crash": 96.0,
+      "speed": 28.65,
+      "survival": 4.0,
+      "length": 16.3,
+      "return": 14.9,
+      "invalid_lc": 30.48
+    },
+    {
+      "label": "c_crash=3",
+      "crash": 94.33,
+      "speed": 28.53,
+      "survival": 5.67,
+      "length": 18.74,
+      "return": 15.22,
+      "invalid_lc": 45.86
+    },
+    {
+      "label": "c_crash=5",
+      "crash": 93.33,
+      "speed": 28.63,
+      "survival": 6.67,
+      "length": 17.92,
+      "return": 12.8,
+      "invalid_lc": 39.81
+    },
+    {
+      "label": "c_crash=3, c_lc=0",
+      "crash": 96.67,
+      "speed": 27.94,
+      "survival": 3.33,
+      "length": 16.47,
+      "return": 12.3,
+      "invalid_lc": 33.4
+    }
+  ],
+  "crash_gap_pp": 83.67,
+  "speed_gap_ms": 8.34,
+  "sweep_crash_range": [
+    93.33,
+    96.67
+  ],
+  "notes": [
+    "T1-norm 采用环境自带的奖励归一化，碰撞奖励为 −3。T2-base 将车速、目标车道、碰撞和换道分别计入奖励，碰撞惩罚为 3.0，换道代价为 0.05。",
+    "两组均使用 Double DQN，训练种子为 0、1 和 2。每次训练与环境交互 30,000 步，随后用相同的 100 个测试种子进行评估。",
+    "两组同时改变了奖励的组成与取值范围，无法将碰撞率的差异单独归因于归一化。表中的累计奖励未作折扣，数值不宜跨组直接比较。"
+  ]
+}

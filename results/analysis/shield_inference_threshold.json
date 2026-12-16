@@ -1,0 +1,33 @@
+{
+  "group": "T6-shield",
+  "train_seed": 0,
+  "eval_env": "Dense",
+  "episodes_per_rule": 40,
+  "summary": [
+    {
+      "rule": "fixed",
+      "crash_pct": 97.5,
+      "speed_ms": 27.04,
+      "danger_pct": 29.41,
+      "trigger_pct": 52.26,
+      "length": 10.55
+    },
+    {
+      "rule": "speed-aware",
+      "crash_pct": 70.0,
+      "speed_ms": 25.41,
+      "danger_pct": 24.4,
+      "trigger_pct": 62.37,
+      "length": 19.3
+    }
+  ],
+  "fixed_crash_pct": 97.5,
+  "speed_aware_crash_pct": 70.0,
+  "difference_pp": -27.5,
+  "caveats": [
+    "两组都使用同一个 T6-shield 模型，仅在测试时改变动作掩码的阈值。",
+    "可变阈值根据本车车速和两车的接近速度调整所需净距。",
+    "本实验仅使用 1 个训练种子，每组测试 40 个回合。结果仅供探索性比较，未纳入主实验的配对统计检验。",
+    "另有一组实验在训练时也采用了可变阈值。使用 3 个训练种子重新训练的结果见 results/speedaware_retrain_full.md。"
+  ]
+}

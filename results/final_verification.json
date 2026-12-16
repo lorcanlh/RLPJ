@@ -1,11 +1,11 @@
 {
   "all_pass": true,
-  "course_human_compliance_complete": true,
-  "user_pause": "确认全部采用",
+  "historical_human_record_present": true,
+  "human_record_date": "2026-12-16",
   "checks": {
     "unit_tests": {
       "pass": true,
-      "detail": "9 passed in 4.10s"
+      "detail": "58 passed"
     },
     "locked_dependencies": {
       "pass": true,
@@ -47,25 +47,19 @@
       "pass": true,
       "detail": null
     },
-    "beamer_animation_frames": {
+    "offline_presentation": {
+      "pass": true,
+      "detail": null
+    },
+    "classroom_replays": {
       "pass": true,
       "detail": {
-        "sequences": 3
+        "ddqniqn": 40,
+        "alphacontrol": 40,
+        "shield": 40
       }
     },
-    "beamer_animation_markup": {
-      "pass": true,
-      "detail": null
-    },
-    "slides_page_review": {
-      "pass": true,
-      "detail": null
-    },
-    "slides_content_depth": {
-      "pass": true,
-      "detail": null
-    },
-    "course_human_compliance": {
+    "historical_human_record": {
       "pass": true,
       "detail": {
         "names": [
@@ -89,6 +83,50 @@
       "detail": null
     },
     "tuning_notes": {
+      "pass": true,
+      "detail": null
+    },
+    "classroom_exports": {
+      "pass": true,
+      "detail": null
+    },
+    "iqn_offline_demo": {
+      "pass": true,
+      "detail": null
+    },
+    "same_observation_rule": {
+      "pass": true,
+      "detail": null
+    },
+    "transfer_pairs": {
+      "pass": true,
+      "detail": null
+    },
+    "fresh_test_seeds": {
+      "pass": true,
+      "detail": null
+    },
+    "replication_counts": {
+      "pass": true,
+      "detail": null
+    },
+    "fresh_mask_pairs": {
+      "pass": true,
+      "detail": null
+    },
+    "calibration_ppo_tradeoff": {
+      "pass": true,
+      "detail": "✓ 已核对两种奖励下的 PPO 训练与验证选模、独立车速校准、两批测试回合、风险曲线的 30 个数据点及独立复核的三个模型。"
+    },
+    "lecture_buttons": {
+      "pass": true,
+      "detail": null
+    },
+    "independent_results_in_pdfs": {
+      "pass": true,
+      "detail": null
+    },
+    "supplementary_materials": {
       "pass": true,
       "detail": null
     }

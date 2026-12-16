@@ -5,22 +5,22 @@
         {
           "command": "xelatex -interaction=nonstopmode -halt-on-error -output-directory=report report/main.tex",
           "exit_code": 0,
-          "stdout": " 行 为 病 理  |— \n—|  在 动 作 选 择 阶 段 用\n\nUnderfull \\hbox (badness 3954) in paragraph at lines 194--195\n\\TU/lmtt/m/n/10.95 action_type.get_available_actions() \\TU/FandolSong-Regular(0\n)/m/n/10.95 屏 蔽 越 界 动 作，|  就 能 让 无 效 指 令 不 再 免 费。|  护 栏\n\nUnderfull \\hbox (badness 10000) in paragraph at lines 197--198\n[]\\TU/FandolSong-Regular(0)/m/n/10.95 单 个 动 作 的 左 尾 $[][]$ 随 $\\OML/cmm/m/it/10.\n95 ^^K$ \\TU/FandolSong-Regular(0)/m/n/10.95 单 调 不 减，|  但 最 终 动 作 来 自 $\\OML/cmm/\nm/it/10.95 a[]\\OT1/cmr/m/n/10.95 (\\OML/cmm/m/it/10.95 s; ^^K\\OT1/cmr/m/n/10.95 \n) =\n\nUnderfull \\hbox (badness 1048) in paragraph at lines 197--198\n[] [][] [][]\\OT1/cmr/m/n/10.95 (\\OML/cmm/m/it/10.95 Z\\OT1/cmr/m/n/10.95 (\\OML/c\nmm/m/it/10.95 s; a\\OT1/cmr/m/n/10.95 ))$\\TU/FandolSong-Regular(0)/m/n/10.95 ，| \n 离 散 \\TU/lmr/m/n/10.95 argmax \\TU/FandolSong-Regular(0)/m/n/10.95 可 能 使 动 作 突 变\n；| \\TU/lmr/m/n/10.95 CVaR \\TU/FandolSong-Regular(0)/m/n/10.95 优 化 累 计 回 报 左 尾 而\n 非 直\n[20] (./report/tables/failures_summary.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 2--3\n[]\\TU/FandolSong-Regular(0)/m/n/10.95 下 列 条 目 均 由 真 实 运 行 日 志 或 失 败 测 试 实 时 记 录\n，|  完 整 记 录 见 附 录 中 的\n[21]) (./report/tables/division_table.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 9--10\n[]|\\TU/lmr/m/n/10.95 Double DQN/IQN-CVaR\\TU/FandolSong-Regular(0)/m/n/10.95 、| \n\\TU/lmr/m/n/10.95 Ego-\n) (./report/tables/human_compliance.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 10--11\n[]|\\TU/lmr/m/n/10.95 Double DQN/IQN-CVaR\\TU/FandolSong-Regular(0)/m/n/10.95 、| \n\\TU/lmr/m/n/10.95 Ego-\n[22]) (./report/tables/qa_checklist.tex [23])\n(./report/tables/failures_summary.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 2--3\n[]\\TU/FandolSong-Regular(0)/m/n/10.95 下 列 条 目 均 由 真 实 运 行 日 志 或 失 败 测 试 实 时 记 录\n，|  完 整 记 录 见 附 录 中 的\n[24]) (./report/tables/checkpoint_table.tex [25]) [26] (report/main.aux) )\n(see the transcript file for additional information)\nOutput written on report/main.pdf (26 pages).\nTranscript written on report/main.log.\n",
+          "stdout": "port/tables/result_macros.tex) (report/main.aux)\n*geometry* driver: auto-detecting\n*geometry* detected driver: xetex\n(report/main.out) (report/main.out)\nPackage pgfplots notification 'compat/show suggested version=true': document ha\ns been generated with the most recent feature set (\\pgfplotsset{compat=1.18}).\n\n(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd)\n(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd) (report/main.toc\n[1]) [2]\n\nPackage fontspec Warning: Font \"FandolFang-Regular\" does not contain requested\n(fontspec)                Script \"CJK\".\n\n[3] [4] [5] [6] [7] (./report/tables/reproducibility_table.tex) [8]\n(./report/tables/risk_replication.tex)\n(./report/tables/risk_replication_note.tex) (./report/tables/findings.tex\n[9]) (./report/tables/e0_occlusion_table.tex)\n(./report/tables/e1a_scaling_table.tex) [10] [11] [12] [13]\n(./report/tables/eval_summary_table.tex) (./report/tables/paired_ci_table.tex)\n[14] [15] [16] (./report/tables/statistical_rigor_table.tex) [17] [18]\n(./report/tables/risk_transfer.tex) (./report/tables/risk_transfer_note.tex)\n[19] [20] (./report/tables/matched_speed.tex) [21]\n(./report/tables/iqn_replication.tex) [22] [23] (./report/tables/risk_mask.tex)\n (./report/tables/risk_mask_note.tex) (./report/tables/risk_check_note.tex)\n(./report/tables/review_round3_table.tex [24]) [25]\n(./report/tables/shield_mechanism_table.tex) [26]\n(./report/tables/shield_inference_threshold_table.tex)\n(./report/tables/speedaware_retrain_table.tex)\n(./report/tables/speedaware_retrain_full_table.tex) [27] [28] [29]\n(./report/tables/rq1_reward_table.tex) [30] (./report/tables/ppo_comparison.tex\n) [31] (./report/tables/invalid_lc_table.tex) [32]\n(./report/tables/failures_summary.tex) [33] [34]\n(./report/tables/division_table.tex) (./report/tables/human_compliance.tex\n[35]) [36] [37] (./report/tables/checkpoint_table.tex [38]) [39] [40]\n(report/main.aux) )\nOutput written on report/main.pdf (40 pages).\nTranscript written on report/main.log.\n",
           "stderr": ""
         },
         {
           "command": "xelatex -interaction=nonstopmode -halt-on-error -output-directory=report report/main.tex",
           "exit_code": 0,
-          "stdout": " 行 为 病 理  |— \n—|  在 动 作 选 择 阶 段 用\n\nUnderfull \\hbox (badness 3954) in paragraph at lines 194--195\n\\TU/lmtt/m/n/10.95 action_type.get_available_actions() \\TU/FandolSong-Regular(0\n)/m/n/10.95 屏 蔽 越 界 动 作，|  就 能 让 无 效 指 令 不 再 免 费。|  护 栏\n\nUnderfull \\hbox (badness 10000) in paragraph at lines 197--198\n[]\\TU/FandolSong-Regular(0)/m/n/10.95 单 个 动 作 的 左 尾 $[][]$ 随 $\\OML/cmm/m/it/10.\n95 ^^K$ \\TU/FandolSong-Regular(0)/m/n/10.95 单 调 不 减，|  但 最 终 动 作 来 自 $\\OML/cmm/\nm/it/10.95 a[]\\OT1/cmr/m/n/10.95 (\\OML/cmm/m/it/10.95 s; ^^K\\OT1/cmr/m/n/10.95 \n) =\n\nUnderfull \\hbox (badness 1048) in paragraph at lines 197--198\n[] [][] [][]\\OT1/cmr/m/n/10.95 (\\OML/cmm/m/it/10.95 Z\\OT1/cmr/m/n/10.95 (\\OML/c\nmm/m/it/10.95 s; a\\OT1/cmr/m/n/10.95 ))$\\TU/FandolSong-Regular(0)/m/n/10.95 ，| \n 离 散 \\TU/lmr/m/n/10.95 argmax \\TU/FandolSong-Regular(0)/m/n/10.95 可 能 使 动 作 突 变\n；| \\TU/lmr/m/n/10.95 CVaR \\TU/FandolSong-Regular(0)/m/n/10.95 优 化 累 计 回 报 左 尾 而\n 非 直\n[20] (./report/tables/failures_summary.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 2--3\n[]\\TU/FandolSong-Regular(0)/m/n/10.95 下 列 条 目 均 由 真 实 运 行 日 志 或 失 败 测 试 实 时 记 录\n，|  完 整 记 录 见 附 录 中 的\n[21]) (./report/tables/division_table.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 9--10\n[]|\\TU/lmr/m/n/10.95 Double DQN/IQN-CVaR\\TU/FandolSong-Regular(0)/m/n/10.95 、| \n\\TU/lmr/m/n/10.95 Ego-\n) (./report/tables/human_compliance.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 10--11\n[]|\\TU/lmr/m/n/10.95 Double DQN/IQN-CVaR\\TU/FandolSong-Regular(0)/m/n/10.95 、| \n\\TU/lmr/m/n/10.95 Ego-\n[22]) (./report/tables/qa_checklist.tex [23])\n(./report/tables/failures_summary.tex\nUnderfull \\hbox (badness 10000) in paragraph at lines 2--3\n[]\\TU/FandolSong-Regular(0)/m/n/10.95 下 列 条 目 均 由 真 实 运 行 日 志 或 失 败 测 试 实 时 记 录\n，|  完 整 记 录 见 附 录 中 的\n[24]) (./report/tables/checkpoint_table.tex [25]) [26] (report/main.aux) )\n(see the transcript file for additional information)\nOutput written on report/main.pdf (26 pages).\nTranscript written on report/main.log.\n",
+          "stdout": "port/tables/result_macros.tex) (report/main.aux)\n*geometry* driver: auto-detecting\n*geometry* detected driver: xetex\n(report/main.out) (report/main.out)\nPackage pgfplots notification 'compat/show suggested version=true': document ha\ns been generated with the most recent feature set (\\pgfplotsset{compat=1.18}).\n\n(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd)\n(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd) (report/main.toc\n[1]) [2]\n\nPackage fontspec Warning: Font \"FandolFang-Regular\" does not contain requested\n(fontspec)                Script \"CJK\".\n\n[3] [4] [5] [6] [7] (./report/tables/reproducibility_table.tex) [8]\n(./report/tables/risk_replication.tex)\n(./report/tables/risk_replication_note.tex) (./report/tables/findings.tex\n[9]) (./report/tables/e0_occlusion_table.tex)\n(./report/tables/e1a_scaling_table.tex) [10] [11] [12] [13]\n(./report/tables/eval_summary_table.tex) (./report/tables/paired_ci_table.tex)\n[14] [15] [16] (./report/tables/statistical_rigor_table.tex) [17] [18]\n(./report/tables/risk_transfer.tex) (./report/tables/risk_transfer_note.tex)\n[19] [20] (./report/tables/matched_speed.tex) [21]\n(./report/tables/iqn_replication.tex) [22] [23] (./report/tables/risk_mask.tex)\n (./report/tables/risk_mask_note.tex) (./report/tables/risk_check_note.tex)\n(./report/tables/review_round3_table.tex [24]) [25]\n(./report/tables/shield_mechanism_table.tex) [26]\n(./report/tables/shield_inference_threshold_table.tex)\n(./report/tables/speedaware_retrain_table.tex)\n(./report/tables/speedaware_retrain_full_table.tex) [27] [28] [29]\n(./report/tables/rq1_reward_table.tex) [30] (./report/tables/ppo_comparison.tex\n) [31] (./report/tables/invalid_lc_table.tex) [32]\n(./report/tables/failures_summary.tex) [33] [34]\n(./report/tables/division_table.tex) (./report/tables/human_compliance.tex\n[35]) [36] [37] (./report/tables/checkpoint_table.tex [38]) [39] [40]\n(report/main.aux) )\nOutput written on report/main.pdf (40 pages).\nTranscript written on report/main.log.\n",
           "stderr": ""
         }
       ],
       "overfull_hbox": 0,
-      "underfull_hbox": 31,
+      "underfull_hbox": 0,
       "pdf": "report/main.pdf"
     },
     "render": {
-      "pages": 26,
+      "pages": 40,
       "pngs": [
         "results/page_previews/main-01.png",
         "results/page_previews/main-02.png",
@@ -47,67 +47,23 @@
         "results/page_previews/main-23.png",
         "results/page_previews/main-24.png",
         "results/page_previews/main-25.png",
-        "results/page_previews/main-26.png"
+        "results/page_previews/main-26.png",
+        "results/page_previews/main-27.png",
+        "results/page_previews/main-28.png",
+        "results/page_previews/main-29.png",
+        "results/page_previews/main-30.png",
+        "results/page_previews/main-31.png",
+        "results/page_previews/main-32.png",
+        "results/page_previews/main-33.png",
+        "results/page_previews/main-34.png",
+        "results/page_previews/main-35.png",
+        "results/page_previews/main-36.png",
+        "results/page_previews/main-37.png",
+        "results/page_previews/main-38.png",
+        "results/page_previews/main-39.png",
+        "results/page_previews/main-40.png"
       ],
       "contact_sheet": "results/page_previews/main_contact.png"
-    }
-  },
-  "slides": {
-    "compile": {
-      "outputs": [
-        {
-          "command": "xelatex -interaction=nonstopmode -halt-on-error -output-directory=report report/slides.tex",
-          "exit_code": 0,
-          "stdout": "-environment-dict\nionary-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/translator/translator-months-dictionar\ny-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/translator/translator-numbers-dictiona\nry-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/translator/translator-theorem-dictiona\nry-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/dictionary/translator-theorem-dic\ntionary-ChineseUTF8.dict) (report/slides.nav)\n(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd)\n(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd) [1] [2] [3] [4]\n[5] [6] [7] [8] [9] [10] [11] [12] [13] [14] [15] [16] [17] [18] [19] [20]\n[21] [22] [23] [24] <a0,fr0> <a0,fr1> <a0,fr2> <a0,fr3> <a0,fr4> <a0,fr5>\n<a0,fr6> <a0,fr7> <a0,fr8> <a0,fr9> <a0,fr10> <a0,fr11> <a0,fr12> <a0,fr13>\n<a0,fr14> <a0,fr15> <a0,fr16> <a0,fr17> <a0,fr18> <a0,fr19> <a0,fr20>\n<a0,fr21> <a0,fr22> <a0,fr23> <a0,fr24> <a0,fr25> <a0,fr26> <a0,fr27>\n<a0,fr28> <a0,fr29> <a0,fr30> <a0,fr31> <a0,fr32> <a0,fr33> <a0,fr34>\n<a0,fr35> <a0,fr36> <a0,fr37> <a0,fr38> <a0,fr39> [25] <a1,fr0> <a1,fr1>\n<a1,fr2> <a1,fr3> <a1,fr4> <a1,fr5> <a1,fr6> <a1,fr7> <a1,fr8> <a1,fr9>\n<a1,fr10> <a1,fr11> <a1,fr12> <a1,fr13> <a1,fr14> <a1,fr15> <a1,fr16>\n<a1,fr17> <a1,fr18> <a1,fr19> <a1,fr20> <a1,fr21> <a1,fr22> <a1,fr23>\n<a1,fr24> <a1,fr25> <a1,fr26> <a1,fr27> <a1,fr28> <a1,fr29> <a1,fr30>\n<a1,fr31> <a1,fr32> <a1,fr33> <a1,fr34> <a1,fr35> <a1,fr36> <a1,fr37>\n<a1,fr38> <a1,fr39> [26] <a2,fr0> <a2,fr1> <a2,fr2> <a2,fr3> <a2,fr4> <a2,fr5>\n<a2,fr6> <a2,fr7> <a2,fr8> <a2,fr9> <a2,fr10> <a2,fr11> <a2,fr12> <a2,fr13>\n<a2,fr14> <a2,fr15> <a2,fr16> <a2,fr17> <a2,fr18> <a2,fr19> <a2,fr20>\n<a2,fr21> <a2,fr22> <a2,fr23> <a2,fr24> <a2,fr25> <a2,fr26> <a2,fr27>\n<a2,fr28> <a2,fr29> <a2,fr30> <a2,fr31> <a2,fr32> <a2,fr33> <a2,fr34>\n<a2,fr35> <a2,fr36> <a2,fr37> <a2,fr38> <a2,fr39> [27] [28] [29] [30] [31]\n(report/slides.aux) )\nOutput written on report/slides.pdf (31 pages).\nTranscript written on report/slides.log.\n",
-          "stderr": ""
-        },
-        {
-          "command": "xelatex -interaction=nonstopmode -halt-on-error -output-directory=report report/slides.tex",
-          "exit_code": 0,
-          "stdout": "-environment-dict\nionary-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/translator/translator-months-dictionar\ny-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/translator/translator-numbers-dictiona\nry-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/translator/translator-theorem-dictiona\nry-English.dict)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/dictionary/translator-theorem-dic\ntionary-ChineseUTF8.dict) (report/slides.nav)\n(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd)\n(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd) [1] [2] [3] [4]\n[5] [6] [7] [8] [9] [10] [11] [12] [13] [14] [15] [16] [17] [18] [19] [20]\n[21] [22] [23] [24] <a0,fr0> <a0,fr1> <a0,fr2> <a0,fr3> <a0,fr4> <a0,fr5>\n<a0,fr6> <a0,fr7> <a0,fr8> <a0,fr9> <a0,fr10> <a0,fr11> <a0,fr12> <a0,fr13>\n<a0,fr14> <a0,fr15> <a0,fr16> <a0,fr17> <a0,fr18> <a0,fr19> <a0,fr20>\n<a0,fr21> <a0,fr22> <a0,fr23> <a0,fr24> <a0,fr25> <a0,fr26> <a0,fr27>\n<a0,fr28> <a0,fr29> <a0,fr30> <a0,fr31> <a0,fr32> <a0,fr33> <a0,fr34>\n<a0,fr35> <a0,fr36> <a0,fr37> <a0,fr38> <a0,fr39> [25] <a1,fr0> <a1,fr1>\n<a1,fr2> <a1,fr3> <a1,fr4> <a1,fr5> <a1,fr6> <a1,fr7> <a1,fr8> <a1,fr9>\n<a1,fr10> <a1,fr11> <a1,fr12> <a1,fr13> <a1,fr14> <a1,fr15> <a1,fr16>\n<a1,fr17> <a1,fr18> <a1,fr19> <a1,fr20> <a1,fr21> <a1,fr22> <a1,fr23>\n<a1,fr24> <a1,fr25> <a1,fr26> <a1,fr27> <a1,fr28> <a1,fr29> <a1,fr30>\n<a1,fr31> <a1,fr32> <a1,fr33> <a1,fr34> <a1,fr35> <a1,fr36> <a1,fr37>\n<a1,fr38> <a1,fr39> [26] <a2,fr0> <a2,fr1> <a2,fr2> <a2,fr3> <a2,fr4> <a2,fr5>\n<a2,fr6> <a2,fr7> <a2,fr8> <a2,fr9> <a2,fr10> <a2,fr11> <a2,fr12> <a2,fr13>\n<a2,fr14> <a2,fr15> <a2,fr16> <a2,fr17> <a2,fr18> <a2,fr19> <a2,fr20>\n<a2,fr21> <a2,fr22> <a2,fr23> <a2,fr24> <a2,fr25> <a2,fr26> <a2,fr27>\n<a2,fr28> <a2,fr29> <a2,fr30> <a2,fr31> <a2,fr32> <a2,fr33> <a2,fr34>\n<a2,fr35> <a2,fr36> <a2,fr37> <a2,fr38> <a2,fr39> [27] [28] [29] [30] [31]\n(report/slides.aux) )\nOutput written on report/slides.pdf (31 pages).\nTranscript written on report/slides.log.\n",
-          "stderr": ""
-        }
-      ],
-      "overfull_hbox": 0,
-      "underfull_hbox": 0,
-      "pdf": "report/slides.pdf"
-    },
-    "render": {
-      "pages": 31,
-      "pngs": [
-        "results/page_previews/slides-01.png",
-        "results/page_previews/slides-02.png",
-        "results/page_previews/slides-03.png",
-        "results/page_previews/slides-04.png",
-        "results/page_previews/slides-05.png",
-        "results/page_previews/slides-06.png",
-        "results/page_previews/slides-07.png",
-        "results/page_previews/slides-08.png",
-        "results/page_previews/slides-09.png",
-        "results/page_previews/slides-10.png",
-        "results/page_previews/slides-11.png",
-        "results/page_previews/slides-12.png",
-        "results/page_previews/slides-13.png",
-        "results/page_previews/slides-14.png",
-        "results/page_previews/slides-15.png",
-        "results/page_previews/slides-16.png",
-        "results/page_previews/slides-17.png",
-        "results/page_previews/slides-18.png",
-        "results/page_previews/slides-19.png",
-        "results/page_previews/slides-20.png",
-        "results/page_previews/slides-21.png",
-        "results/page_previews/slides-22.png",
-        "results/page_previews/slides-23.png",
-        "results/page_previews/slides-24.png",
-        "results/page_previews/slides-25.png",
-        "results/page_previews/slides-26.png",
-        "results/page_previews/slides-27.png",
-        "results/page_previews/slides-28.png",
-        "results/page_previews/slides-29.png",
-        "results/page_previews/slides-30.png",
-        "results/page_previews/slides-31.png"
-      ],
-      "contact_sheet": "results/page_previews/slides_contact.png"
     }
   },
   "compile_ok": true

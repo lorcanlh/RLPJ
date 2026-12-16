@@ -9,6 +9,7 @@ from envs.kinematics import DEFAULT_FEATURE_RANGES, compute_safe_mask, denormali
 from highway_env.envs.highway_env import HighwayEnv, HighwayEnvFast
 from highway_env.envs.common.observation import KinematicObservation
 from highway_env.vehicle.controller import MDPVehicle
+from scripts.audit_sources import reward_scaling_rows
 
 
 def test_local_source_audit_claims():
@@ -26,6 +27,38 @@ def test_local_source_audit_claims():
     assert "only check collision" in (HighwayEnvFast.__doc__ or "").lower()
     fast = HighwayEnvFast.default_config()
     assert fast["lanes_count"] == 3 and fast["vehicles_count"] == 20 and fast["simulation_frequency"] == 5
+
+
+def test_e1a_reward_ranges_match_highway_env():
+    """Check the exact installed reward implementation at both on-road endpoints."""
+    scaling = reward_scaling_rows().set_index("collision_reward")
+    assert set(scaling.index) == {-1, -3, -5}
+    env = HighwayEnv(config={"vehicles_count": 0, "reward_speed_range": [15, 30]})
+    try:
+        env.reset(seed=0)
+        vehicle = env.vehicle
+        assert vehicle.on_road and not vehicle.crashed
+        for penalty, row in scaling.iterrows():
+            env.config["collision_reward"] = penalty
+            vehicle.target_lane_index = (*vehicle.lane_index[:2], 0)
+            vehicle.speed = 15.0
+            low = env._reward(1)
+            vehicle.target_lane_index = (*vehicle.lane_index[:2], 3)
+            vehicle.speed = 30.0
+            high = env._reward(1)
+            assert high == 1.0
+            np.testing.assert_allclose(
+                [row.normalized_zero_speed_baseline, row.normalized_full_speed_baseline,
+                 row.normalized_absolute_range],
+                [low, high, high - low],
+            )
+    finally:
+        env.close()
+    relative = scaling.normalized_absolute_range / scaling.loc[-1, "normalized_absolute_range"]
+    np.testing.assert_allclose(scaling.speed_plus_lane_dynamic_range, relative)
+    np.testing.assert_allclose(scaling.compression_vs_crash_minus1 * relative, 1.0)
+    np.testing.assert_allclose(scaling.decoupled_dynamic_range, 1.1)
+    np.testing.assert_allclose(scaling.decoupled_relative_range, 1.0)
 
 
 def test_base_config_and_denormalization():

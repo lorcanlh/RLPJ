@@ -27,10 +27,11 @@ from agents.iqn_agent import build_agent
 from agents.replay_buffer import ReplayBuffer
 from configs.exp_registry import (
     SEEDS_TRAIN, SEEDS_VAL, TIER_GROUPS, TRAIN_GROUPS, TRAIN_HYPERPARAMS,
-    get_num_envs, benchmark_decision_path,
+    get_num_envs, benchmark_decision_path, training_reset_seed,
 )
 from envs.make_env import make_async_vector_env, make_env
 from envs.vector_transitions import VectorTransitionProcessor
+from scripts.manifest_paths import manifest_path
 from scripts.policy_utils import rollout_episode
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,13 +59,13 @@ def validate_agent(agent, env, seeds, alpha_eval: float, shield_mode: str):
     }
 
 
-def run_one(task: dict) -> dict:
+def run_one(task: dict, *, validate=validate_agent, recovery=None) -> dict:
     group_id = task["group_id"]
     seed = int(task["seed"])
     num_envs = int(task["num_envs"])
     total_timesteps = int(task["total_timesteps"])
     checkpoint_every = int(task["checkpoint_every"])
-    outdir = Path(task["checkpoint_dir"])
+    outdir = Path(task["checkpoint_dir"]).absolute()
     logdir = Path(task["log_dir"])
     outdir.mkdir(parents=True, exist_ok=True)
     logdir.mkdir(parents=True, exist_ok=True)
@@ -89,7 +90,8 @@ def run_one(task: dict) -> dict:
     try:
         vec = make_async_vector_env(num_envs, preset=cfg["train_env"], **env_kwargs)
         processor = VectorTransitionProcessor(num_envs, "SameStep")
-        obs, infos = vec.reset(seed=seed * 10000 + 1)
+        initial_seed = training_reset_seed(seed, num_envs, legacy=task.get("legacy_reset_seeds", False))
+        obs, infos = vec.reset(seed=initial_seed)
         masks = np.asarray(infos["safe_mask"], dtype=bool)
         agent = build_agent(
             cfg["algorithm"], cfg["encoder"], cfg["k"],
@@ -118,7 +120,16 @@ def run_one(task: dict) -> dict:
         final_path = None
         final_validation = None
         recent_losses = []
-        log_file = log_path.open("w", encoding="utf-8")
+        # Only the independent replication opts into local interruption recovery.
+        restored = recovery.restore(vec, log_path) if recovery is not None else None
+        if restored is not None:
+            (agent, buffer, processor, obs, masks, global_steps, gradient_budget, updates,
+             next_checkpoint, best_step, best_return, best_path, final_validation,
+             recent_losses, elapsed) = restored
+            started -= elapsed
+            del restored
+            print(f"训练种子 {seed} 已恢复至第 {global_steps:,} 步。", flush=True)
+        log_file = log_path.open("a" if global_steps else "w", encoding="utf-8")
 
         while global_steps < total_timesteps:
             epsilon = float(max(
@@ -154,13 +165,13 @@ def run_one(task: dict) -> dict:
                     gradient_budget -= 2
 
             while global_steps >= next_checkpoint:
-                validation = validate_agent(agent, val_env, val_seeds, val_alpha, val_shield)
+                validation = validate(agent, val_env, val_seeds, val_alpha, val_shield)
                 ckpt_path = outdir / f"ckpt_{next_checkpoint:06d}.pt"
                 agent.save(str(ckpt_path))
                 if validation["mean_return"] > best_return:
                     best_return = validation["mean_return"]
                     best_step = next_checkpoint
-                    best_path = str(ckpt_path)
+                    best_path = manifest_path(ckpt_path)
                 log_file.write(json.dumps({
                     "step": next_checkpoint,
                     "validation_mean_return": validation["mean_return"],
@@ -177,10 +188,16 @@ def run_one(task: dict) -> dict:
                 final_validation = validation
                 next_checkpoint += checkpoint_every
 
+            if recovery is not None and global_steps % 600 == 0:
+                recovery.save(vec, log_path, (
+                    agent, buffer, processor, obs, masks, global_steps, gradient_budget, updates,
+                    next_checkpoint, best_step, best_return, best_path, final_validation,
+                    recent_losses, time.perf_counter() - started))
+
         if final_path is None and best_path is not None:
             final_path = outdir / f"final_{total_timesteps:06d}.pt"
             shutil.copy2(outdir / f"ckpt_{total_timesteps:06d}.pt", final_path)
-            final_path = str(final_path)
+            final_path = manifest_path(final_path)
         log_file.close()
         vec.close()
         val_env.close()
@@ -197,6 +214,7 @@ def run_one(task: dict) -> dict:
             "alpha_train": cfg["alpha_train"],
             "train_shield": cfg["train_shield"],
             "num_envs": num_envs,
+            "initial_reset_seed": initial_seed,
             "total_timesteps": total_timesteps,
             "gradient_updates": updates,
             "parameter_count": agent.count_parameters(),
@@ -231,6 +249,11 @@ def merge_manifest(summaries, smoke: bool = False):
         if summary.get("status") == "ok":
             by_key[(summary["group_id"], int(summary["seed"]))] = summary
     merged = sorted(by_key.values(), key=lambda e: (e["group_id"], int(e["seed"])))
+    # Partial retraining may mix older absolute entries with the current results.
+    for entry in merged:
+        for key in ("best_checkpoint", "final_checkpoint"):
+            if entry.get(key):
+                entry[key] = manifest_path(entry[key])
     path.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
     pd.DataFrame(merged).to_csv(RESULTS / f"{stem}.csv", index=False)
 
@@ -244,6 +267,8 @@ def main():
     parser.add_argument("--num-envs", type=int, default=0)
     parser.add_argument("--timesteps", type=int, default=0)
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--legacy-reset-seeds", action="store_true",
+                        help="Only for historical replication. Initial resets can overlap evaluation.")
     args = parser.parse_args()
 
     groups = [x.strip() for x in args.groups.split(",") if x.strip()] if args.groups else TIER_GROUPS[args.tier]
@@ -267,6 +292,7 @@ def main():
             tasks.append({
                 "group_id": group_id,
                 "seed": int(seed),
+                "legacy_reset_seeds": args.legacy_reset_seeds,
                 "num_envs": num_envs,
                 "total_timesteps": total_timesteps,
                 "checkpoint_every": checkpoint_every,

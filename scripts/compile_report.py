@@ -1,4 +1,4 @@
-"""Compile report and Beamer with XeLaTeX, render pages and record visual checks."""
+"""Compile the project report with XeLaTeX, render pages and record visual checks."""
 from __future__ import annotations
 
 import json
@@ -78,36 +78,36 @@ def render_pages(stem: str):
 
 
 def main():
-    summary = {
-        "main": {"compile": compile_tex("main")},
-        "slides": {"compile": compile_tex("slides")},
-    }
-    for stem in ("main", "slides"):
-        summary[stem]["render"] = render_pages(stem)
-    ok = all(
-        all(x["exit_code"] == 0 for x in summary[stem]["compile"]["outputs"])
-        and Path(summary[stem]["compile"]["pdf"]).exists()
-        for stem in ("main", "slides")
-    )
-    summary["compile_ok"] = bool(ok)
+    built = compile_tex("main")
+    rendered = render_pages("main")
+    ok = (all(x["exit_code"] == 0 for x in built["outputs"])
+          and rendered["pages"] == len(rendered["pngs"]) > 0)
+    summary = {"main": {"compile": built, "render": rendered}, "compile_ok": ok}
     (RESULTS / "visual_check.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2).replace(str(ROOT) + "/", ""),
         encoding="utf-8")
     lines = [
-        "# TeX 编译与逐页视觉自检",
+        "# TeX 编译与页面预览",
         "",
-        f"- 编译状态：{'成功' if ok else '失败'}。",
-        f"- main.pdf 页数 / Overfull hbox / Underfull hbox：{summary['main']['render']['pages']} / {summary['main']['compile']['overfull_hbox']} / {summary['main']['compile']['underfull_hbox']}。",
-        f"- slides.pdf 页数 / Overfull hbox / Underfull hbox：{summary['slides']['render']['pages']} / {summary['slides']['compile']['overfull_hbox']} / {summary['slides']['compile']['underfull_hbox']}。",
-        f"- 逐页 PNG 与拼版图目录：{PREVIEWS}。",
-        f"- main 拼版图：{summary['main']['render']['contact_sheet']}。",
-        f"- slides 拼版图：{summary['slides']['render']['contact_sheet']}。",
+        "项目报告已编译并生成逐页预览。" if ok else "编译或预览生成失败，请查阅日志。",
         "",
-        "人工视觉检查须逐页确认无文字裁切、图表溢出、公式越界与空白页；本文件仅记录机器渲染与日志统计。",
+        "| 文档 | 页数 | 行宽超出次数 | 行内间距过大次数 |",
+        "|---|---:|---:|---:|",
+    ]
+    lines.append(f"| 项目报告（`main.pdf`） | {rendered['pages']} | "
+                 f"{built['overfull_hbox']} | {built['underfull_hbox']} |")
+    lines += [
+        "",
+        "表中两项排版统计分别对应 TeX 的 Overfull hbox 和 Underfull hbox。"
+        "预览图用于检查文字裁切、图表位置、公式边界和空白页。",
+        "",
+        f"运行 `make report` 后可在 `{PREVIEWS}` 目录内查看各页预览图，"
+        "以及项目报告的缩略图汇总。",
+        "课堂正式放映使用 `slides/standalone.html`，课堂展示 PDF 为 `slides/classroom_slides.pdf`。",
     ]
     (RESULTS / "visual_check.md").write_text(
         ("\n".join(lines) + "\n").replace(str(ROOT) + "/", ""), encoding="utf-8")
-    print(json.dumps({"compile_ok": ok, "main_pages": summary["main"]["render"]["pages"], "slides_pages": summary["slides"]["render"]["pages"]}, ensure_ascii=False))
+    print(json.dumps({"compile_ok": ok, "main_pages": summary["main"]["render"]["pages"]}, ensure_ascii=False))
     if not ok:
         raise SystemExit(1)
 

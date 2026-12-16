@@ -5,15 +5,15 @@
   },
   "videos": {
     "demo_ddqn_iqn": {
-      "video": "/data/home/linnhaooliu/RLPJ/pj/results/videos/demo_ddqn_iqn.mp4",
-      "keyframes_pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_ddqn_iqn_keyframes.pdf",
+      "video": "results/videos/demo_ddqn_iqn.mp4",
+      "keyframes_pdf": "report/figs/demo_ddqn_iqn_keyframes.pdf",
       "keyframe_pngs": [
-        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_ddqn_iqn_frame_00.png",
-        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_ddqn_iqn_frame_10.png",
-        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_ddqn_iqn_frame_20.png",
-        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_ddqn_iqn_frame_30.png"
+        "report/figs/demo_ddqn_iqn_frame_00.png",
+        "report/figs/demo_ddqn_iqn_frame_10.png",
+        "report/figs/demo_ddqn_iqn_frame_20.png",
+        "report/figs/demo_ddqn_iqn_frame_30.png"
       ],
-      "poster_png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_ddqn_iqn_frame_00.png",
+      "poster_png": "report/figs/demo_ddqn_iqn_frame_00.png",
       "frames": 40,
       "fps": 5,
       "key_steps": [
@@ -30,15 +30,15 @@
       ]
     },
     "demo_alpha_control": {
-      "video": "/data/home/linnhaooliu/RLPJ/pj/results/videos/demo_alpha_control.mp4",
-      "keyframes_pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_alpha_control_keyframes.pdf",
+      "video": "results/videos/demo_alpha_control.mp4",
+      "keyframes_pdf": "report/figs/demo_alpha_control_keyframes.pdf",
       "keyframe_pngs": [
-        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_alpha_control_frame_00.png",
-        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_alpha_control_frame_10.png",
-        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_alpha_control_frame_20.png",
-        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_alpha_control_frame_30.png"
+        "report/figs/demo_alpha_control_frame_00.png",
+        "report/figs/demo_alpha_control_frame_10.png",
+        "report/figs/demo_alpha_control_frame_20.png",
+        "report/figs/demo_alpha_control_frame_30.png"
       ],
-      "poster_png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_alpha_control_frame_00.png",
+      "poster_png": "report/figs/demo_alpha_control_frame_00.png",
       "frames": 40,
       "fps": 5,
       "key_steps": [
@@ -55,15 +55,15 @@
       ]
     },
     "demo_shield": {
-      "video": "/data/home/linnhaooliu/RLPJ/pj/results/videos/demo_shield.mp4",
-      "keyframes_pdf": "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_shield_keyframes.pdf",
+      "video": "results/videos/demo_shield.mp4",
+      "keyframes_pdf": "report/figs/demo_shield_keyframes.pdf",
       "keyframe_pngs": [
-        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_shield_frame_00.png",
-        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_shield_frame_10.png",
-        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_shield_frame_20.png",
-        "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_shield_frame_30.png"
+        "report/figs/demo_shield_frame_00.png",
+        "report/figs/demo_shield_frame_10.png",
+        "report/figs/demo_shield_frame_20.png",
+        "report/figs/demo_shield_frame_30.png"
       ],
-      "poster_png": "/data/home/linnhaooliu/RLPJ/pj/report/figs/demo_shield_frame_00.png",
+      "poster_png": "report/figs/demo_shield_frame_00.png",
       "frames": 40,
       "fps": 5,
       "key_steps": [
@@ -83,7 +83,7 @@
   },
   "video_count": 3,
   "attention_diagnostic": {
-    "checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T7-attn_seed0/ckpt_030000.pt",
+    "checkpoint": "results/checkpoints/T7-attn_seed0/ckpt_030000.pt",
     "max_q_difference_after_neighbor_permutation": 9.5367431640625e-07,
     "attention_shape": [
       2,
@@ -104,32 +104,5 @@
     "T5-dr",
     "T6-shield",
     "T7-attn"
-  ],
-  "animation_frames": {
-    "demo_ddqn_iqn": {
-      "frame_dir": "report/figs/anim/ddqniqn",
-      "frame_prefix": "anim/ddqniqn/frame_",
-      "frame_count": 40,
-      "decoded_frames": 40,
-      "held_frames": 0,
-      "fps": 5
-    },
-    "demo_alpha_control": {
-      "frame_dir": "report/figs/anim/alphacontrol",
-      "frame_prefix": "anim/alphacontrol/frame_",
-      "frame_count": 40,
-      "decoded_frames": 40,
-      "held_frames": 0,
-      "fps": 5
-    },
-    "demo_shield": {
-      "frame_dir": "report/figs/anim/shield",
-      "frame_prefix": "anim/shield/frame_",
-      "frame_count": 40,
-      "decoded_frames": 40,
-      "held_frames": 0,
-      "fps": 5
-    }
-  },
-  "animation_frame_count": 3
+  ]
 }

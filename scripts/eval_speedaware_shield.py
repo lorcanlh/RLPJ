@@ -1,9 +1,7 @@
-"""Train+Test 专门的阈值对照：同一已训练权重，推理期切换安全距离阈值。
+"""固定 T6-shield 的模型权重，比较拥挤车流中两种动作掩码阈值的测试结果。
 
-这不是重训实验。它回答一个更窄但可判定的问题：把 T6-shield 的
-固定 12 m 阈值换成速度/接近速度相关阈值后，同一套权重在 Dense 上
-是否仍出现近乎全碰撞的反常。若反常仍在，说明阈值本身不是充分解释；
-若消失，则提示阈值可能是主因，但仍需重新训练才能确认。
+本实验仅在测试时改变阈值。使用随车速变化的阈值重新训练模型的实验见
+scripts/train_speedaware_shield.py。
 """
 from __future__ import annotations
 
@@ -27,6 +25,11 @@ from envs.kinematics import compute_safe_mask, feature_ranges_from_env
 from envs.make_env import make_env
 from scripts.analyze_shield_mechanism import compute_mask as speed_mask
 from scripts.render_demo import make_agent
+
+if __package__:
+    from .report_plot_style import ACCENT, INK, MUTED, save_report_figure, use_report_fonts
+else:
+    from report_plot_style import ACCENT, INK, MUTED, save_report_figure, use_report_fonts
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
@@ -74,11 +77,33 @@ def run(speed_aware: bool) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def plot_test_thresholds(summary: pd.DataFrame) -> None:
+    """固定模型权重，比较不同测试阈值下的碰撞率。"""
+    use_report_fonts()
+    fig, ax = plt.subplots(figsize=(6.3, 3.4), layout="constrained")
+    rates = summary.set_index("rule").loc[["fixed", "speed-aware"], "crash_pct"]
+    x = np.arange(len(rates))
+    bars = ax.bar(x, rates, 0.52, color=[MUTED, ACCENT])
+    ax.bar_label(bars, fmt="%.1f%%", padding=3, color=INK, fontsize=11,
+                 bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.3})
+    ax.set_xticks(x, ["固定车距阈值", "车距阈值随车速变化"])
+    ax.set_xlim(-0.56, 1.56)
+    ax.set_ylim(0, 115)
+    ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_ylabel("碰撞率（%）")
+    ax.grid(axis="y")
+    ax.set_title("拥挤车流中的车距阈值与碰撞率", pad=25)
+    ax.text(0.5, 1.02, f"两组使用同一个 {GROUP} 模型和相同的 {N_EPISODES} 个测试种子。",
+            transform=ax.transAxes, ha="center", va="bottom", fontsize=10, color=MUTED)
+    save_report_figure(fig, "fig_shield_inference_threshold", FIGS)
+    plt.close(fig)
+
+
 def main() -> None:
     with ProcessPoolExecutor(max_workers=2) as pool:
         parts = list(pool.map(run, (False, True)))
     both = pd.concat(parts, ignore_index=True)
-    both.to_csv(RESULTS / "shield_inference_threshold.csv", index=False)
+    both.to_csv(RESULTS / "analysis/shield_inference_threshold.csv", index=False)
     summary = (both.groupby("rule")
                .agg(crash_pct=("crash_rate_pct", "mean"),
                     speed_ms=("mean_speed_ms", "mean"),
@@ -95,50 +120,41 @@ def main() -> None:
         "fixed_crash_pct": fixed, "speed_aware_crash_pct": aware,
         "difference_pp": round(aware - fixed, 2),
         "caveats": [
-            "实验只替换推理期安全掩码阈值，权重完全来自已训练的 T6-shield（train_test），没有重新训练。",
-            "因此不能判定『用速度相关阈值重新训练后 Train+Test 反常是否消失』；重新训练该组 1 个种子约需 46 分钟，3 种子不在本项目剩余预算内。",
-            "若两种阈值下反常仍在，说明固定阈值本身不是充分解释；若消失，也只提示阈值可能是主因，仍需重训确认。",
-            "单种子、40 个固定测试回合，属探索性对照，不纳入正式的配对 Bootstrap 结论。",
+            "两组都使用同一个 T6-shield 模型，仅在测试时改变动作掩码的阈值。",
+            "可变阈值根据本车车速和两车的接近速度调整所需净距。",
+            f"本实验仅使用 1 个训练种子，每组测试 {N_EPISODES} 个回合。结果仅供探索性比较，未纳入主实验的配对统计检验。",
+            "另有一组实验在训练时也采用了可变阈值。使用 3 个训练种子重新训练的结果见 results/speedaware_retrain_full.md。",
         ],
     }
-    (RESULTS / "shield_inference_threshold.json").write_text(
+    (RESULTS / "analysis/shield_inference_threshold.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    lines = ["# Train+Test 权重上的推理期阈值对照", "",
-             f"- 权重：{GROUP} seed {SEED} 的验证集最优 checkpoint；评估环境 Dense；每规则 {N_EPISODES} 个固定测试回合。",
-             f"- 固定阈值碰撞率 {fixed}%，速度相关阈值 {aware}%，差值 {out['difference_pp']} 个百分点。", "",
-             "| 阈值 | 碰撞率 % | 平均速度 m/s | 危险 TTC % | 触发率 % | 回合长度 |",
+    labels = {"fixed": "固定", "speed-aware": "随速度变化"}
+    lines = ["# 固定模型权重时不同动作掩码阈值的比较", "",
+             f"本实验采用 {GROUP} 组中训练种子为 {SEED} 的模型，按验证集平均累计奖励最高的原则选取权重。"
+             f"两组均在拥挤车流中使用相同的 {N_EPISODES} 个测试种子。", "",
+             f"采用固定阈值时，碰撞率为 {fixed}%。采用随速度变化的阈值时，碰撞率为 {aware}%。"
+             f"后者与前者的差值为 {out['difference_pp']} 个百分点。", "",
+             "| 车距阈值 | 碰撞率（%） | 平均车速（m/s） | 危险步占比（%） | 掩码触发率（%） | 平均回合长度（步） |",
              "| --- | --- | --- | --- | --- | --- |"]
     for r in summary.to_dict("records"):
-        lines.append(f"| {r['rule']} | {r['crash_pct']} | {r['speed_ms']} | "
+        lines.append(f"| {labels[r['rule']]} | {r['crash_pct']} | {r['speed_ms']} | "
                      f"{r['danger_pct']} | {r['trigger_pct']} | {r['length']} |")
-    lines += ["", "## 边界", ""] + ["- " + c for c in out["caveats"]]
-    (RESULTS / "shield_inference_threshold.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lines += ["", "## 比较方法与适用范围", ""] + ["- " + c for c in out["caveats"]]
+    (RESULTS / "analysis/shield_inference_threshold.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     tex = ["% 由 scripts/eval_speedaware_shield.py 生成，勿手工编辑。",
-           r"\begin{table}[htbp]\centering\footnotesize",
-           r"\caption{T6-shield 同一权重在推理期切换安全距离阈值的探索性对照。}",
+           r"\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}",
+           r"\caption{固定 T6-shield 模型参数时，两种车距阈值下的测试结果。两组使用相同的 40 个测试种子。}",
            r"\begin{tabular}{lccccc}\toprule",
-           r"阈值 & 碰撞率 \% & 速度 m/s & 危险 TTC \% & 触发率 \% & 回合长度 \\\midrule"]
+           r"车距阈值 & 碰撞率 (\%) & 平均车速 (m/s) & 危险步占比 (\%) & 掩码触发率 (\%) & 回合长度（步） \\\midrule"]
     for r in summary.to_dict("records"):
-        tex.append(f"{r['rule']} & {r['crash_pct']} & {r['speed_ms']} & {r['danger_pct']} & "
+        label = {"fixed": "固定", "speed-aware": "随速度变化"}[r["rule"]]
+        tex.append(f"{label} & {r['crash_pct']} & {r['speed_ms']} & {r['danger_pct']} & "
                    f"{r['trigger_pct']} & {r['length']} " + r"\\")
     tex += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     (TABLES / "shield_inference_threshold_table.tex").write_text("\n".join(tex) + "\n", encoding="utf-8")
 
-    fig, ax = plt.subplots(figsize=(5.6, 3.2))
-    colors = ["#526579", "#178f85"]
-    ax.bar(np.arange(len(summary)), summary.crash_pct, 0.55, color=colors)
-    ax.set_xticks(np.arange(len(summary)))
-    ax.set_xticklabels(summary.rule, fontsize=10)
-    ax.set_ylabel("crash rate (%)", fontsize=11)
-    ax.set_title("T6-shield: fixed vs speed-aware mask (inference only)", fontsize=11)
-    for i, v in enumerate(summary.crash_pct):
-        ax.text(i, v + 1, f"{v:.1f}%", ha="center", fontsize=10)
-    ax.tick_params(labelsize=10)
-    fig.tight_layout()
-    fig.savefig(FIGS / "fig_shield_inference_threshold.png", dpi=200, bbox_inches="tight")
-    fig.savefig(FIGS / "fig_shield_inference_threshold.pdf", bbox_inches="tight")
-    plt.close(fig)
+    plot_test_thresholds(summary)
     print(json.dumps({"fixed": fixed, "speed_aware": aware, "difference": out["difference_pp"]}))
 
 

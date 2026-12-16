@@ -1,0 +1,4 @@
+comparison,n,left_crashes,right_crashes,prevented,added,delta_pp,ci_low_pp,ci_high_pp,left_speed_ms,right_speed_ms,speed_delta_ms,left_distance_m,right_distance_m
+original,300,97,7,92,2,-30.000000,-40.333333,-20.666667,23.194011,20.835859,-2.358152,751.696250,821.859881
+without_overlaps,276,90,6,86,2,-30.434783,-40.217391,-21.014493,23.110114,20.824431,-2.285683,753.292889,823.096303
+holdout,300,102,4,98,0,-32.666667,-41.000000,-24.666667,23.194248,20.731536,-2.462712,730.708764,820.807273

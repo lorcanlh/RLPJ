@@ -1,7 +1,4 @@
-"""统计推断口径复核：逐训练种子结果、两层 Bootstrap、Holm 校正、Shield 探索性证据。
-
-输出均为从 results/ 下已有 CSV 计算所得，不含手工填写的数字。
-"""
+"""按训练种子汇总碰撞率，估计配对差值的置信区间，并对多重比较作 Holm 校正。"""
 from __future__ import annotations
 
 import json
@@ -12,6 +9,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+
+if __package__:
+    from .report_plot_style import ACCENT, GOLD, INK, MUTED, NEG, save_report_figure, use_report_fonts
+else:
+    from report_plot_style import ACCENT, GOLD, INK, MUTED, NEG, save_report_figure, use_report_fonts
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
@@ -38,6 +40,18 @@ SHORT = {
     "E4_Dense_TrainTest_minus_TestOnly": "Train+Test − Test-Only",
     "E3_UltraDense_DR_minus_NominalTrain": "DR − Nominal 训练",
     "E5_Dense_Attention_minus_MLP": "Attention − MLP",
+}
+
+# Display text is separate from the labels stored in the analysis files.
+COMPARISONS = {
+    "E2_Nominal_alpha0p25_minus_alpha1": "标准车流，α=0.25 与 α=1",
+    "E2_Nominal_IQN_minus_DDQN": "标准车流，IQN 均值策略与 Double DQN",
+    "E2_Stoch_alpha0p25_minus_alpha1": "随机减速车流，α=0.25 与 α=1",
+    "E2_Align_minus_ZeroRetrain": "标准车流，训练时 α=0.25 与 α=1（测试时均取 0.25）",
+    "E4_Dense_TestOnly_minus_No": "拥挤车流，仅测试时使用掩码与不使用掩码",
+    "E4_Dense_TrainTest_minus_TestOnly": "拥挤车流，训练和测试均使用掩码与仅测试时使用掩码",
+    "E3_UltraDense_DR_minus_NominalTrain": "超密车流，混合密度训练与标准车流训练",
+    "E5_Dense_Attention_minus_MLP": "拥挤车流，注意力编码器与多层感知机",
 }
 
 EN_SHORT = {
@@ -162,7 +176,8 @@ def main() -> None:
         boot[i]["holm_p"] = round(running, 6)
         boot[i]["holm_reject_005"] = bool(running < 0.05)
     for b in boot:
-        print(b["label"], "two-level CI", b["two_level_ci"], "holm", b["holm_p"], "reject", b["holm_reject_005"])
+        print(f"{COMPARISONS[b['comparison']]}　碰撞率之差的 95% 置信区间为 {b['two_level_ci']} 个百分点，"
+              f"经 Holm 校正后 p = {b['holm_p']}。")
 
     shield = []
     for col, label in SHIELD_COLS:
@@ -183,107 +198,158 @@ def main() -> None:
         "shield_exploratory": shield,
         "shared_index_sensitivity": shared,
         "notes": [
-            "条件配对 Bootstrap 只覆盖测试回合随机性；两层 Bootstrap 同时重采样 3 个训练种子与 100 个测试回合。",
-            "交叉结构：差值矩阵按 (训练种子, 测试种子) 构造，同一单元格内先取 A−B 配对差值再重采样；测试种子在三个训练模型间共享。",
-            "主结果各比较独立抽取重采样索引；共享索引方案的敏感性结果不改变显著性结论，Holm 只依赖各比较的边缘 p 值。",
-            "Bootstrap p 值用加一校正，最小可报告值约 2/(B+1)；Holm 取累积最大值保证单调。",
-            "只有 3 个独立训练重复，训练层重采样信息有限；两层区间仍偏乐观，结论限定为当前训练预算。",
-            "13 组配对比较中 8 组为碰撞率；Holm 校正针对这 8 组。",
-            "Shield 三模式指标是相关性观察，不构成因果证明；机制假说需额外实验。",
+            "条件置信区间固定已训练的模型，仅对测试种子重采样。双向重采样区间同时考虑训练种子和测试种子的变化。",
+            "以训练种子为行、测试种子为列，在每个单元格内计算两种设置的配对差值。分别有放回地抽取行和列，同一次抽样中的三个模型共用同一组测试种子。",
+            "取重采样所得平均差值的第 2.5 和第 97.5 百分位数作为 95% 置信区间的下限和上限。",
+            "双侧 p 值按重采样分布在零点两侧的尾部频率估计，并作加一校正。重采样 B 次时，可报告的最小双侧 p 值为 2/(B+1)。",
+            "每组仅有 3 次独立训练，训练种子的变异可能估计不足，置信区间可能偏窄。结果限于本实验的训练步数和交通场景。",
+            "主实验的 13 组配对比较中，8 组比较碰撞率，5 组比较平均车速。Holm 校正仅用于这 8 组碰撞率比较。",
+            "不同动作掩码设置下的平均车速、危险步占比和回合长度均受策略行为影响。仅凭这些指标的差异无法确定碰撞率变化的原因。",
         ],
     }
-    (RESULTS / "statistical_rigor.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    (RESULTS / "analysis/statistical_rigor.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # Markdown 报告
+    model_names = {
+        "IQN α=1 (Nominal)": "标准车流，IQN（α=1）",
+        "IQN α=0.25 (Nominal)": "标准车流，IQN（α=0.25）",
+        "DDQN (Nominal)": "标准车流，Double DQN",
+        "No shield (Dense)": "拥挤车流，不使用动作掩码",
+        "Test-only (Dense)": "拥挤车流，仅测试时使用动作掩码",
+        "Train+Test (Dense)": "拥挤车流，训练和测试均使用动作掩码",
+    }
+    metric_names = {
+        "crash": "碰撞率（%）", "speed": "平均车速（m/s）", "trigger": "掩码触发率（%）",
+        "danger_ttc": "危险步占比（%）", "min_gap": "最小前车净距的平均值（m）",
+        "survival": "无碰撞完成率（%）", "length": "平均回合长度（步）",
+    }
     lines = [
-        "# 统计推断口径复核",
-        "",
-        f"- 两层 Bootstrap：训练种子 {out['n_train_seeds']} 个与测试回合 {out['n_paired_episode_seeds']} 个同时重采样，B={B}，随机种子 {SEED}。",
-        "- 条件配对 Bootstrap 只反映给定三组已训练模型下的测试随机性。",
-        "",
-        "## 逐训练种子碰撞率（%）",
-        "",
-        "| 配置 | 种子 0 | 种子 1 | 种子 2 | 极差 |",
+        "# 碰撞率的配对比较与多重比较校正", "",
+        f"主实验采用 {out['n_train_seeds']} 个训练种子，每个模型使用相同的 {out['n_paired_episode_seeds']} 个测试种子。"
+        f"双向重采样共进行 {B:,} 次，随机种子为 {SEED}。", "",
+        "## 各训练种子下的碰撞率", "",
+        "| 评估配置 | 种子 0（%） | 种子 1（%） | 种子 2（%） | 极差（百分点） |",
         "| --- | --- | --- | --- | --- |",
     ]
     for k, v in per_seed.items():
-        lines.append(f"| {k} | {v['seeds'][0]} | {v['seeds'][1]} | {v['seeds'][2]} | {v['spread']} |")
-    lines += ["", "## 条件区间 vs 两层区间（碰撞率百分点）", "", "| 对比 | 条件 95% CI | 两层 95% CI | 两层 p | Holm p | 校正后显著 |", "| --- | --- | --- | --- | --- | --- |"]
+        lines.append(f"| {model_names[k]} | {v['seeds'][0]} | {v['seeds'][1]} | {v['seeds'][2]} | {v['spread']} |")
+    lines += ["", "## 碰撞率之差的两种置信区间", "",
+              "差值为前者的碰撞率减去后者的碰撞率，单位为百分点。两列区间的置信水平均为 95%。"
+              "原始 p 值来自双向重采样。", "",
+              "| 比较对象 | 条件区间 | 双向重采样区间 | 原始 p 值 | Holm 校正后的 p 值 | 校正后差异是否显著 |",
+              "| --- | --- | --- | --- | --- | --- |"]
     for b in boot:
-        lines.append(f"| {b['label']} | [{b['conditional_ci'][0]}, {b['conditional_ci'][1]}] | "
+        lines.append(f"| {COMPARISONS[b['comparison']]} | [{b['conditional_ci'][0]}, {b['conditional_ci'][1]}] | "
                      f"[{b['two_level_ci'][0]}, {b['two_level_ci'][1]}] | {b['p_two_level']} | {b['holm_p']} | "
                      f"{'是' if b['holm_reject_005'] else '否'} |")
-    lines += ["", f"Holm 在 0.05 水平拒绝 {out['holm_reject_count']}/{m} 组；DR 与 Ego-Attention 两组证据不足。", "", "## Shield 三模式现有指标（探索性）", "",
-              "| 指标 | 无护栏 | Test-Only | Train+Test |", "| --- | --- | --- | --- |"]
+    lines += ["", f"经 Holm 校正后，{m} 组比较中有 {out['holm_reject_count']} 组在 0.05 水平上差异显著。"
+              "混合密度训练与注意力编码器两组的差异未达到显著水平。", "",
+              "## 拥挤车流中三种动作掩码设置的比较", "",
+              "各组 IQN 在评估时均取 α=1。表中结果均为回合平均值。", "",
+              "| 指标 | 不使用掩码 | 仅测试时使用 | 训练和测试均使用 |", "| --- | --- | --- | --- |"]
     for row in shield:
-        lines.append(f"| {row['metric']} | {row['No shield (Dense)']} | {row['Test-only (Dense)']} | {row['Train+Test (Dense)']} |")
-    lines += ["", "## 重采样索引的敏感性", "",
-              f"- 共享索引方案：全部 {m} 组碰撞率对比复用同一批训练/测试重采样索引，随机种子 {shared['seed']}。",
-              f"- 两种方案区间端点最大差异 {shared['max_endpoint_shift_pp']} 个百分点；显著性与结论不变。",
+        lines.append(f"| {metric_names[row['metric']]} | {row['No shield (Dense)']} | {row['Test-only (Dense)']} | {row['Train+Test (Dense)']} |")
+    lines += ["", "## 重采样方式对区间估计的影响", "",
+              f"原分析对每组比较独立抽样。复核时，{m} 组比较在每次重采样中共用相同的训练种子和测试种子，随机种子为 {shared['seed']}。"
+              f"两种方法所得置信区间的端点最多相差 {shared['max_endpoint_shift_pp']} 个百分点。",
               "",
-              "| 对比 | 各比较独立索引 | 共享索引 |",
+              "| 比较对象 | 各组独立抽样 | 各组共用抽样结果 |",
               "| --- | --- | --- |"]
     for b, s in zip(boot, shared["rows"]):
-        lines.append(f"| {b['label']} | [{b['two_level_ci'][0]}, {b['two_level_ci'][1]}] | "
+        lines.append(f"| {COMPARISONS[b['comparison']]} | [{b['two_level_ci'][0]}, {b['two_level_ci'][1]}] | "
                      f"[{s['shared_ci'][0]}, {s['shared_ci'][1]}] |")
-    lines += ["", "## 边界", ""] + ["- " + n for n in out["notes"]]
-    (RESULTS / "statistical_rigor.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lines += ["", "## 估计方法与适用范围", ""] + ["- " + n for n in out["notes"]]
+    (RESULTS / "analysis/statistical_rigor.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     # LaTeX 表（供报告引用）
     tex = [
         "% 由 scripts/analyze_statistical_rigor.py 生成，勿手工编辑。",
         "\\begin{table}[htbp]\\centering\\footnotesize\\setlength{\\tabcolsep}{3pt}",
-        "\\caption{条件配对 Bootstrap 与两层 Bootstrap 区间对照（碰撞率差，百分点）。}",
+        "\\caption{碰撞率差（前者减后者，单位为百分点）的两种 95\\% 置信区间及 Holm 校正结果。}",
         "\\begin{tabular}{lccccc}\\toprule",
-        "对比 & 条件 95\\% CI & 两层 95\\% CI & 两层 $p$ & Holm $p$ & 校正后显著 \\\\",
+        "比较对象 & 条件区间 & 双向重采样区间 & 原始 $p$ 值 & 校正 $p$ 值 & 显著 \\\\",
         "\\midrule",
     ]
+    labels = {
+        "E2_Nominal_alpha0p25_minus_alpha1": r"标准，$\alpha=0.25$ 与 $1$",
+        "E2_Nominal_IQN_minus_DDQN": "IQN 与 Double DQN",
+        "E2_Stoch_alpha0p25_minus_alpha1": r"随机减速，$\alpha=0.25$ 与 $1$",
+        "E2_Align_minus_ZeroRetrain": r"$\alpha_{\rm train}=0.25$ 与 $1$",
+        "E4_Dense_TestOnly_minus_No": "掩码（仅测试）与无掩码",
+        "E4_Dense_TrainTest_minus_TestOnly": "掩码（训练和测试）与掩码（仅测试）",
+        "E3_UltraDense_DR_minus_NominalTrain": "混合密度训练与标准车流训练",
+        "E5_Dense_Attention_minus_MLP": "注意力编码器与 MLP",
+    }
     for b in boot:
-        tex.append(f"{tex_escape(b['label'])} & [{b['conditional_ci'][0]}, {b['conditional_ci'][1]}] & "
+        tex.append(f"{labels[b['comparison']]} & [{b['conditional_ci'][0]}, {b['conditional_ci'][1]}] & "
                    f"[{b['two_level_ci'][0]}, {b['two_level_ci'][1]}] & {b['p_two_level']} & {b['holm_p']} & "
                    f"{'是' if b['holm_reject_005'] else '否'} \\\\")
     tex += ["\\bottomrule", "\\end{tabular}", "\\end{table}", "",
             "\\begin{table}[htbp]\\centering\\footnotesize\\setlength{\\tabcolsep}{3pt}",
-            "\\caption{Dense 环境三种护栏模式的现有指标，仅为相关性观察。}",
+            "\\caption{拥挤车流下不同阶段使用动作掩码的测试结果。各行均为回合平均值。}",
             "\\begin{tabular}{lccc}\\toprule",
-            "指标 & 无护栏 & Test-Only & Train+Test \\\\", "\\midrule"]
+            "指标 & 不使用掩码 & 仅测试时使用 & 训练和测试均使用 \\\\", "\\midrule"]
+    metrics = {
+        "crash": r"碰撞率 (\%)", "speed": "平均车速 (m/s)", "trigger": r"掩码触发率 (\%)",
+        "danger_ttc": r"危险步占比 (\%)", "min_gap": "最小前车净距 (m)",
+        "survival": r"无碰撞完成率 (\%)", "length": "回合长度（步）",
+    }
     for row in shield:
-        tex.append(f"{tex_escape(row['metric'])} & {row['No shield (Dense)']} & {row['Test-only (Dense)']} & {row['Train+Test (Dense)']} \\\\")
+        tex.append(f"{metrics[row['metric']]} & {row['No shield (Dense)']} & {row['Test-only (Dense)']} & {row['Train+Test (Dense)']} \\\\")
     tex += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     (TABLES / "statistical_rigor_table.tex").write_text("\n".join(tex) + "\n", encoding="utf-8")
 
-    # 图 1：逐种子碰撞率
-    fig, ax = plt.subplots(figsize=(9, 3.6))
-    labels = list(per_seed)
-    x = np.arange(len(labels))
-    for j, color in enumerate(("#186faf", "#00a99d", "#e0952f")):
-        ax.plot(x, [per_seed[k]["seeds"][j] for k in labels], "o-", color=color, label=f"train seed {j}", linewidth=1.8)
-    ax.set_xticks(x)
-    ax.set_xticklabels(labels, rotation=20, ha="right", fontsize=8)
-    ax.set_ylabel("crash rate (%)")
-    ax.set_title("Per-training-seed crash rate (3 independent runs)")
-    ax.grid(alpha=0.25)
-    ax.legend(fontsize=8)
-    fig.tight_layout()
-    fig.savefig(FIGS / "fig_seed_variability.png", dpi=150)
-    fig.savefig(FIGS / "fig_seed_variability.pdf")
+    # 不同配置为离散类别，同组内并列显示三个训练种子的结果。
+    use_report_fonts()
+    fig, ax = plt.subplots(figsize=(9.1, 3.85), layout="constrained")
+    seed_labels = {
+        "IQN α=1 (Nominal)": "标准车流\nIQN（α=1）",
+        "IQN α=0.25 (Nominal)": "标准车流\nIQN（α=0.25）",
+        "DDQN (Nominal)": "标准车流\nDouble DQN",
+        "No shield (Dense)": "拥挤车流\n不使用掩码",
+        "Test-only (Dense)": "拥挤车流\n仅测试时使用掩码",
+        "Train+Test (Dense)": "拥挤车流\n训练和测试均使用掩码",
+    }
+    x = np.arange(len(per_seed))
+    for j, color in enumerate((MUTED, ACCENT, GOLD)):
+        rates = [item["seeds"][j] for item in per_seed.values()]
+        bars = ax.bar(x + (j - 1) * 0.255, rates, 0.23, color=color, label=f"训练种子 {j}")
+        ax.bar_label(bars, fmt="%g", padding=3, fontsize=9)
+    ax.set_xticks(x, [seed_labels[k] for k in per_seed])
+    ax.set_ylim(0, 113)
+    ax.set_ylabel("碰撞率（%）")
+    ax.set_title("六种配置在不同训练种子下的碰撞率")
+    ax.grid(axis="y")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncols=3, handlelength=1.4)
+    save_report_figure(fig, "fig_seed_variability", FIGS)
     plt.close(fig)
 
-    # 图 2：条件 vs 两层区间
-    fig, ax = plt.subplots(figsize=(9, 4.2))
+    fig, ax = plt.subplots(figsize=(9.1, 4.5), layout="constrained")
+    pair_labels = {
+        "E2_Nominal_alpha0p25_minus_alpha1": "标准车流，α=0.25 − α=1",
+        "E2_Nominal_IQN_minus_DDQN": "标准车流，IQN − Double DQN",
+        "E2_Stoch_alpha0p25_minus_alpha1": "随机减速车流，α=0.25 − α=1",
+        "E2_Align_minus_ZeroRetrain": "测试时 α=0.25，训练时 α=0.25 − α=1",
+        "E4_Dense_TestOnly_minus_No": "拥挤车流，仅测试时用掩码 − 不使用",
+        "E4_Dense_TrainTest_minus_TestOnly": "拥挤车流，训练和测试均用掩码 − 仅测试时用",
+        "E3_UltraDense_DR_minus_NominalTrain": "超密车流，混合密度训练 − 标准车流训练",
+        "E5_Dense_Attention_minus_MLP": "拥挤车流，Ego-Attention − MLP",
+    }
     ys = np.arange(len(boot))
-    for i, b in enumerate(boot):
-        ax.plot(b["conditional_ci"], [ys[i] + 0.16, ys[i] + 0.16], color="#186faf", linewidth=5, solid_capstyle="butt")
-        ax.plot(b["two_level_ci"], [ys[i] - 0.16, ys[i] - 0.16], color="#e2605a", linewidth=5, solid_capstyle="butt")
-    ax.axvline(0, color="#555", linestyle="--", linewidth=1)
-    ax.set_yticks(ys)
-    ax.set_yticklabels([EN_SHORT.get(b["comparison"], b["label"]) for b in boot], fontsize=8)
-    ax.set_xlabel("crash rate difference (pp)")
-    ax.set_title("Conditional (blue) vs two-level (red) 95% CI")
-    ax.grid(alpha=0.25, axis="x")
-    fig.tight_layout()
-    fig.savefig(FIGS / "fig_twolevel_ci.png", dpi=150)
-    fig.savefig(FIGS / "fig_twolevel_ci.pdf")
+    for offset, key, color, legend in (
+        (0.165, "conditional_ci", "#2B6590", "条件置信区间"),
+        (-0.165, "two_level_ci", NEG, "双向重采样置信区间"),
+    ):
+        lower, upper = zip(*(b[key] for b in boot))
+        ax.hlines(ys + offset, lower, upper, color=color, linewidth=4.5, label=legend)
+    ax.axvline(0, color=INK, ls="--", lw=1.0)
+    ax.set_yticks(ys, [pair_labels[b["comparison"]] for b in boot])
+    ax.set_xlim(-80, 80)
+    ax.set_xlabel("碰撞率之差（前者减后者，百分点）")
+    ax.set_title(f"{len(boot)} 组碰撞率差的 95% 置信区间")
+    ax.grid(axis="x")
+    fig.legend(*ax.get_legend_handles_labels(), loc="outside lower center", ncols=2)
+    save_report_figure(fig, "fig_twolevel_ci", FIGS)
     plt.close(fig)
 
     print("outputs:", "statistical_rigor.json/md", "statistical_rigor_table.tex", "fig_seed_variability.png", "fig_twolevel_ci.png")

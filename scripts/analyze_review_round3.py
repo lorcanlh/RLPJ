@@ -1,6 +1,4 @@
-"""第三轮外审意见的补充分析：H2 交互效应、TTC 规则基线、风险暴露量。
-
-所有数字都由 results/ 下已有 CSV 计算，不新增训练、不手写实验数值。
+"""风险参数与车流的交互效应、规则策略对照及单位行驶距离的碰撞次数。
 运行：PYTHONPATH=. .venv/bin/python scripts/analyze_review_round3.py
 """
 from __future__ import annotations
@@ -13,6 +11,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+
+if __package__:
+    from .report_plot_style import ACCENT, INK, MUTED, NEG, save_report_figure, use_report_fonts
+else:
+    from report_plot_style import ACCENT, INK, MUTED, NEG, save_report_figure, use_report_fonts
 
 from configs.exp_registry import BASE_ENV_CONFIG
 
@@ -133,112 +136,125 @@ def main() -> None:
         "exposure": exposure,
         "rule_baseline": baseline,
         "caveats": [
-            "交互效应在同一 (train_seed, episode_seed) 单元格上取两个环境效应之差，两层 Bootstrap 同时重采样训练与测试维度。",
-            "分别显著不等于交互显著；本检验直接估计 θ 并给出区间，同时报告相对风险变化以缓解基线碰撞率不同的影响。",
-            "规则基线来自 E0 校准（K=10 观测、400 回合），学习策略为 K=8 观测、固定测试种子；观测容量不同，比较仅作量级参照。",
-            "风险暴露量按 distance = mean_speed × episode_length / policy_frequency 估算，policy_frequency 取自锁定的环境配置。",
-            "危险 TTC 帧占比受回合提前终止影响，分母与访问状态分布随策略变化，只能支持机制假说。",
+            "先按相同的训练种子和测试种子配对，计算两种车流下碰撞率变化的差值，再分别对训练种子和测试种子重采样，估计交互效应的置信区间。",
+            "两种车流各自使用在相应场景中训练的模型。交互效应包含训练条件的差异，无法单独归因于测试时的随机减速。固定模型后更换测试车流的结果见 results/controls/fixed_model_interaction.csv。",
+            "E0 实验中的规则策略采用 K=10，共测试 400 个回合。IQN 采用 K=8。两者均采用 K=8 时的结果见 results/controls/matched_rule_summary.csv。",
+            "每回合的行驶距离由平均纵向车速乘以回合时长估算。回合时长等于决策步数除以决策频率。",
+            "碰撞会使回合提前结束。按回合计算的碰撞率和按行驶距离折算的碰撞次数采用不同的分母，需分别解释。",
         ],
     }
-    (RESULTS / "review_round3.json").write_text(
+    (RESULTS / "analysis/review_round3.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     # ---- Markdown ----
     lines = [
-        "# 第三轮外审补充分析", "",
-        "## H2：交互效应检验", "",
-        f"- θ = Δ_Stoch − Δ_Nominal = {interaction['point_estimate_pp']} 个百分点，"
-        f"两层 Bootstrap 95% CI [{lo}, {hi}]，双侧 p = {p}。",
-        f"- 两个环境的效应分别为 Nominal {interaction['nominal_effect_pp']} pp、"
-        f"急刹流 {interaction['stoch_effect_pp']} pp；基线碰撞率 {base_nom}% vs {base_stoch}%。",
-        f"- 相对风险变化：Nominal {interaction['nominal_relative_reduction_pct']}%、"
-        f"急刹流 {interaction['stoch_relative_reduction_pct']}%（分母为各自 α=1 基线）。",
-        f"- 逐训练种子 θ：{interaction['per_train_seed_theta_pp']}。",
-        "", "## 非学习规则基线（E0 / TTC-rule）", "",
-        "| 密度 | 规则碰撞率 % | 规则速度 m/s | IQN α=1 碰撞率 % | IQN 速度 m/s |",
+        "# 风险偏好、车流条件与碰撞率的补充分析", "",
+        "## 风险参数与车流条件的交互效应（H2）", "",
+        "在标准车流和随机减速车流中分别训练并测试 IQN。对每种车流，记 α=0.25 时的碰撞率减去 α=1 时的碰撞率为 Δ。"
+        "相对变化率为 Δ 除以该车流中 α=1 时的碰撞率。", "",
+        "| 训练与测试车流 | α=1 时的碰撞率 | Δ（百分点） | 碰撞率的相对变化率 |",
+        "| --- | --- | --- | --- |",
+        f"| 标准 | {base_nom}% | {interaction['nominal_effect_pp']} | {interaction['nominal_relative_reduction_pct']}% |",
+        f"| 随机减速 | {base_stoch}% | {interaction['stoch_effect_pp']} | {interaction['stoch_relative_reduction_pct']}% |", "",
+        "交互效应 θ 定义为随机减速车流的 Δ 减去标准车流的 Δ。"
+        f"估计值为 {interaction['point_estimate_pp']} 个百分点，95% 置信区间为 [{lo}, {hi}] 个百分点，双侧 p 值为 {p}。"
+        f"按训练种子 0、1、2 分别估计，θ 的取值依次为 {'、'.join(map(str, interaction['per_train_seed_theta_pp']))} 个百分点。",
+        "", "## 规则策略与 IQN 均值策略的比较（E0）", "",
+        "规则策略和 IQN 分别采用 K=10 和 K=8。IQN 按期望回报选择动作（α=1）。", "",
+        "| 测试车流 | 规则策略碰撞率（%） | 规则策略平均车速（m/s） | IQN 碰撞率（%） | IQN 平均车速（m/s） |",
         "| --- | --- | --- | --- | --- |",
     ]
-    for r in baseline:
-        lines.append(f"| {r['density']} | {r['rule_crash_pct']} | {r['rule_speed_ms']} | "
-                     f"{r['learned_crash_pct']} | {r['learned_speed_ms']} |")
-    lines += ["", "## 风险暴露量", "",
-              "| 配置 | 每回合行驶距离 m | 碰撞率 % | 每 100 m 碰撞次数 | 无碰撞完成率 % | 平均速度 m/s |",
-              "| --- | --- | --- | --- | --- | --- |"]
-    for r in exposure:
-        lines.append(f"| {r['label']} | {r['distance_m']} | {r['crash_rate_pct']} | "
-                     f"{r['crashes_per_100m']} | {r['full_survival_pct']} | {r['mean_speed_ms']} |")
-    lines += ["", "## 口径与边界", ""] + ["- " + c for c in out["caveats"]]
-    (RESULTS / "review_round3.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     # ---- LaTeX 表 ----
     tex = ["% 由 scripts/analyze_review_round3.py 生成，勿手工编辑。",
            r"\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}",
-           r"\caption{H2 交互效应：两个环境的风险调控效应之差（碰撞率百分点）。}",
+           r"\caption{分别在标准车流与随机减速车流中训练和测试时，调低 $\alpha$ 所对应的碰撞率变化之差（百分点）。}",
            r"\begin{tabular}{lcccc}\toprule",
-           r"量 & 点估计 & 两层 95\% CI & 双侧 $p$ & 结论 \\\midrule"]
+           r"参数 & 点估计 & 95\% 置信区间 & 双侧 $p$ 值 & 区间与零的关系 \\\midrule"]
     tex.append(f"$\\theta=\\Delta_{{\\rm Stoch}}-\\Delta_{{\\rm Nominal}}$ & "
                f"{interaction['point_estimate_pp']} & $[{lo},{hi}]$ & {p} & "
-               f"{'区间不跨零' if interaction['ci_excludes_zero'] else '区间跨零'} " + r"\\")
+               f"{'不包含零' if interaction['ci_excludes_zero'] else '包含零'} " + r"\\")
     tex += [r"\bottomrule", r"\end{tabular}", r"\end{table}", "",
             r"\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}",
-            r"\caption{TTC 启发式规则基线与 IQN（$\alpha=1$）在四个密度下的对照。}",
+            r"\caption{E0 实验中规则策略（$K=10$）和 IQN（$K=8$，$\alpha=1$）的测试结果。相同观测条件下的比较见第~\ref{sec:matched}~节。}",
             r"\begin{tabular}{lcccc}\toprule",
-            r"密度 & 规则碰撞率 \% & 规则速度 m/s & IQN 碰撞率 \% & IQN 速度 m/s \\\midrule"]
+            r"车流 & 规则策略碰撞率 (\%) & 规则策略车速 (m/s) & IQN 碰撞率 (\%) & IQN 车速 (m/s) \\\midrule"]
+    densities = {"Sparse": "稀疏", "Nominal": "标准", "Dense": "拥挤", "Ultra-Dense": "超密"}
     for r in baseline:
-        tex.append(f"{tex_escape(r['density'])} & {r['rule_crash_pct']} & {r['rule_speed_ms']} & "
+        lines.append(f"| {densities[r['density']]} | {r['rule_crash_pct']} | {r['rule_speed_ms']} | "
+                     f"{r['learned_crash_pct']} | {r['learned_speed_ms']} |")
+        tex.append(f"{densities[r['density']]} & {r['rule_crash_pct']} & {r['rule_speed_ms']} & "
                    f"{r['learned_crash_pct']} & {r['learned_speed_ms']} " + r"\\")
     tex += [r"\bottomrule", r"\end{tabular}", r"\end{table}", "",
             r"\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}",
-            r"\caption{风险暴露量：每回合行驶距离与每 100 m 碰撞次数。}",
+            r"\caption{各策略的平均估计行驶距离与每 100 m 的碰撞次数。完成率为达到规定时限且未发生碰撞的回合所占的比例。}",
             r"\begin{tabular}{lccccc}\toprule",
-            r"配置 & 距离 m & 碰撞率 \% & 每 100 m 碰撞 & 无碰撞完成 \% & 速度 m/s \\\midrule"]
+            r"测试车流与策略 & 距离 (m) & 碰撞率 (\%) & 碰撞次数/100 m & 完成率 (\%) & 车速 (m/s) \\\midrule"]
+    labels = {
+        "T2_base__Nominal__alpha1p0__no": "标准，Double DQN",
+        NOM[1]: "标准，IQN (α=1)",
+        NOM[0]: "标准，IQN (α=0.25)",
+        STOCH[1]: "随机减速，IQN (α=1)",
+        STOCH[0]: "随机减速，IQN (α=0.25)",
+        LEARNED_BY_DENSITY["Dense"]: "拥挤，IQN (α=1)",
+        "T3_iqn__Dense__alpha1p0__test_only": "拥挤，仅测试时用掩码",
+        "T6_shield__Dense__alpha1p0__train_test": "拥挤，训练和测试均用掩码",
+    }
+    lines += ["", "## 单位行驶距离的碰撞次数", "",
+              "每 100 米的碰撞次数等于碰撞回合数除以总行驶距离（米），再乘以 100。"
+              "无碰撞完成率为达到规定时限且未发生碰撞的回合所占的比例。", "",
+              "| 测试车流与策略 | 每回合平均行驶距离（m） | 碰撞率（%） | 每 100 米碰撞次数 | 无碰撞完成率（%） | 平均车速（m/s） |",
+              "| --- | --- | --- | --- | --- | --- |"]
     for r in exposure:
-        tex.append(f"{tex_escape(r['label'])} & {r['distance_m']} & {r['crash_rate_pct']} & "
+        lines.append(f"| {labels[r['eval_id']]} | {r['distance_m']} | {r['crash_rate_pct']} | "
+                     f"{r['crashes_per_100m']} | {r['full_survival_pct']} | {r['mean_speed_ms']} |")
+        tex.append(f"{tex_escape(labels[r['eval_id']])} & {r['distance_m']} & {r['crash_rate_pct']} & "
                    f"{r['crashes_per_100m']} & {r['full_survival_pct']} & {r['mean_speed_ms']} " + r"\\")
     tex += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    lines += ["", "## 估计方法与适用范围", ""] + ["- " + c for c in out["caveats"]]
+    (RESULTS / "analysis/review_round3.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (TABLES / "review_round3_table.tex").write_text("\n".join(tex) + "\n", encoding="utf-8")
 
-    # ---- 图 1：交互效应 Bootstrap 分布 ----
-    fig, ax = plt.subplots(figsize=(7.6, 3.4))
-    ax.hist(draws, bins=60, color="#9fb8cb", edgecolor="none")
-    ax.axvline(interaction["point_estimate_pp"], color="#178f85", lw=2.2,
-               label=f"point estimate {interaction['point_estimate_pp']} pp")
-    ax.axvline(lo, color="#d35a50", lw=1.6, ls="--", label=f"95% CI [{lo}, {hi}]")
-    ax.axvline(hi, color="#d35a50", lw=1.6, ls="--")
-    ax.axvline(0, color="#13263d", lw=1.2, ls=":")
-    ax.set_xlabel("theta = Delta_Stoch - Delta_Nominal (crash-rate pp)", fontsize=11)
-    ax.set_ylabel("bootstrap draws", fontsize=11)
-    ax.set_title("H2 interaction effect (two-level bootstrap)", fontsize=12)
-    ax.tick_params(labelsize=10)
-    ax.legend(frameon=False, fontsize=10)
-    fig.tight_layout()
-    fig.savefig(FIGS / "fig_interaction.png", dpi=200, bbox_inches="tight")
-    fig.savefig(FIGS / "fig_interaction.pdf", bbox_inches="tight")
+    # 两种车流中的模型分别训练，横轴保留带符号的变化量之差。
+    use_report_fonts()
+    fig, ax = plt.subplots(figsize=(7.65, 3.55), layout="constrained")
+    ax.hist(draws, bins=60, color="#99B5C1", edgecolor="none")
+    point = interaction["point_estimate_pp"]
+    ax.axvline(point, color=ACCENT, lw=2.1, label=f"点估计 θ = {point:g}".replace("-", "−"))
+    ax.axvline(lo, color=NEG, lw=1.6, ls="--",
+               label=f"95% 置信区间 [{lo:g}, {hi:g}]".replace("-", "−"))
+    ax.axvline(hi, color=NEG, lw=1.6, ls="--")
+    ax.axvline(0, color=INK, lw=1.2, ls=":", label="θ = 0")
+    ax.set_xlabel("碰撞率变化量之差 θ（随机减速车流的 Δ 减去标准车流的 Δ，百分点）")
+    ax.set_ylabel("重采样次数")
+    ax.set_title("分别训练时交互效应 θ 的重采样分布（H2）")
+    ax.grid(axis="y")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.23), ncols=3)
+    save_report_figure(fig, "fig_interaction", FIGS)
     plt.close(fig)
 
-    # ---- 图 2：规则基线对照 ----
-    fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.5))
+    # E0 的两种策略使用不同的观测容量。
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.55), layout="constrained")
     x = np.arange(len(baseline))
-    w = 0.36
-    axes[0].bar(x - w / 2, [r["rule_crash_pct"] for r in baseline], w,
-                label="TTC rule", color="#526579")
-    axes[0].bar(x + w / 2, [r["learned_crash_pct"] for r in baseline], w,
-                label="IQN alpha=1", color="#178f85")
-    axes[1].bar(x - w / 2, [r["rule_speed_ms"] for r in baseline], w, label="TTC rule", color="#526579")
-    axes[1].bar(x + w / 2, [r["learned_speed_ms"] for r in baseline], w,
-                label="IQN alpha=1", color="#178f85")
-    for ax in axes:
-        ax.set_xticks(x)
-        ax.set_xticklabels([r["density"] for r in baseline], fontsize=9)
-        ax.tick_params(labelsize=10)
-    axes[0].set_ylabel("crash rate (%)", fontsize=11)
-    axes[1].set_ylabel("mean speed (m/s)", fontsize=11)
-    axes[0].set_title("Safety: rule vs learned", fontsize=12)
-    axes[1].set_title("Efficiency: rule vs learned", fontsize=12)
-    axes[1].legend(frameon=False, fontsize=10)
-    fig.tight_layout()
-    fig.savefig(FIGS / "fig_rule_baseline.png", dpi=200, bbox_inches="tight")
-    fig.savefig(FIGS / "fig_rule_baseline.pdf", bbox_inches="tight")
+    for ax, metric, title, unit, ymax in (
+        (axes[0], "crash_pct", "不同车流下的碰撞率", "碰撞率（%）", 100),
+        (axes[1], "speed_ms", "不同车流下的平均车速", "平均车速（m/s）", 34),
+    ):
+        for offset, key, color, label in (
+            (-0.205, "rule", MUTED, "规则策略（K=10）"),
+            (0.205, "learned", ACCENT, "IQN（K=8，α=1）"),
+        ):
+            values = [r[f"{key}_{metric}"] for r in baseline]
+            bars = ax.bar(x + offset, values, 0.38, label=label, color=color)
+            ax.bar_label(bars, fmt="%g", padding=3, fontsize=9)
+        ax.set_xticks(x, [densities[r["density"]] for r in baseline])
+        ax.set_ylim(0, ymax)
+        ax.set_ylabel(unit)
+        ax.set_title(title)
+        ax.grid(axis="y")
+    fig.legend(*axes[0].get_legend_handles_labels(), ncols=2, loc="outside lower center",
+               handlelength=1.4)
+    save_report_figure(fig, "fig_rule_baseline", FIGS)
     plt.close(fig)
 
     print("interaction theta", interaction["point_estimate_pp"], "CI", [lo, hi], "p", p)

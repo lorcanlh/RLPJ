@@ -1,8 +1,10 @@
 % 由 scripts/train_speedaware_shield.py 生成，勿手工编辑。
-\begin{table}[htbp]\centering\footnotesize
-\caption{速度相关阈值重训 Train+Test Shield 与固定阈值组的逐训练种子对照。}
-\begin{tabular}{ccccc}\toprule
-种子 & 固定阈值碰撞率 \% & 重训碰撞率 \% & 固定阈值速度 & 重训速度 \\\midrule
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\caption{拥挤车流下各训练种子的测试结果。固定阈值组训练 30,000 步，阈值随速度变化的组训练 30,000 步。}
+\begin{tabular}{crrrr}\toprule
+训练种子 & \multicolumn{2}{c}{碰撞率 (\%)} & \multicolumn{2}{c}{平均车速 (m/s)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & 固定阈值 & 阈值随速度变化 & 固定阈值 & 阈值随速度变化 \\\midrule
 0 & 99.0 & 72.0 & 27.06 & 25.3 \\
 1 & 100.0 & 69.0 & 27.23 & 25.36 \\
 2 & 100.0 & 68.0 & 27.2 & 25.18 \\

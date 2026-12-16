@@ -159,7 +159,7 @@ class BaseAgent:
         }, path)
 
     def load(self, path: str):
-        data = torch.load(path, map_location=self.device, weights_only=False)
+        data = torch.load(path, map_location=self.device, weights_only=True)
         self.online.load_state_dict(data["online"])
         self.target.load_state_dict(data.get("target", data["online"]))
         self.online.eval()

@@ -1,10 +1,5 @@
-\paragraph{$H_1$：配置校准。}
-在 Nominal 车流中，$K=5/8/10$ 的最近前车漏检率分别为 \PJeZeroKFiveNominal{}\%、\PJeZeroKEightNominal{}\%、\PJeZeroKTenNominal{}\%。默认归一化奖励在 collision\_reward 从 $-1$ 调至 $-5$ 时，速度与车道奖励的动态范围由 \PJeOneRangeMinusOne{}\ 压缩至 \PJeOneRangeMinusFive{}；解耦奖励保持固定尺度。
-\paragraph{$H_2$：风险敏感调控与随机性边界。}
-Nominal 上 IQN 的碰撞率与平均速度分别为 \PJiqnCrash{}\%、\PJiqnSpeed{}\ m/s；同奖励 Double DQN 为 \PJddqnCrash{}\%、\PJddqnSpeed{}\ m/s。将 $\alpha_{\rm eval}$ 从 $1.0$ 调至 $0.25$ 的碰撞率配对差值为 \PJalphaCrashDiff{}\ 个百分点，95\% Bootstrap CI 为 [\PJalphaCrashCILow{}, \PJalphaCrashCIHigh{}]，该区间\PJalphaNominalCIStatus{}；速度配对差值为 \PJalphaSpeedDiff{}\ m/s。
-在随机急刹车流中，同一 $\alpha$ 调整的碰撞率配对差值为 \PJstochAlphaCrashDiff{}\ 个百分点，CI 为 [\PJstochAlphaCrashCILow{}, \PJstochAlphaCrashCIHigh{}]，该区间\PJalphaStochCIStatus{}。
-标准车流中已观察到统计上可分辨的 $\alpha$ 调控；随机急刹对照用于检验该效应是否具有更强的左尾敏感性。
-\paragraph{$H_3$：护栏、域随机化与表示。}
-Dense 环境中 Test-Only Shield 相对无护栏的碰撞率配对差值为 \PJshieldTestNoCrashDiff{}\ 个百分点；Train+Test Shield 相对 Test-Only 的碰撞率差值为 \PJshieldTrainTestCrashDiff{}\ 个百分点、速度差值为 \PJshieldTrainTestSpeedDiff{}\ m/s。Ultra-Dense OOD 上混合密度训练与 Nominal 训练的碰撞率分别为 \PJoodDrCrash{}\%、\PJoodNominalCrash{}\%。Dense 上 Ego-Attention 与展平 MLP 的碰撞率分别为 \PJattnDenseCrash{}\%、\PJmlpDenseCrash{}\%；排列扰动后的最大 Q 差异为 \PJattentionMaxDiff{}，用于核验排列不变实现，而非作为性能提升证据。
-\paragraph{边界说明。}
-启发式动作掩码仅读取 $K$ 槽位局部观测，不是形式化验证 Shield；静态 CVaR 在多步 MDP 中存在时间不一致性；本报告只对数据表中实际完成的训练组作结论，未运行或缺失的配置以“--”表示。
+\paragraph{观测行数与奖励尺度。}在标准车流下，观测矩阵分别保留 5、8 和 10 行时，本车道前车漏检率依次为 \PJeZeroKFiveNominal{}\%、\PJeZeroKEightNominal{}\% 和 \PJeZeroKTenNominal{}\%。启用环境默认归一化后，将碰撞系数由 $-1$ 调至 $-5$ 会使速度与靠右奖励之和的相对分差由 \PJeOneRangeMinusOne{}\ 压缩至 \PJeOneRangeMinusFive{}；相比之下，分项解耦奖励下该动态范围不随碰撞惩罚改变。
+\paragraph{决策准则与车流条件。}在标准车流与相同分项奖励设定下，按期望回报选动作的 IQN 碰撞率为 \PJiqnCrash{}\%（平均车速 \PJiqnSpeed{}\ m/s），明显低于同条件 Double DQN 的 \PJddqnCrash{}\%（平均车速 \PJddqnSpeed{}\ m/s）。进一步固定 IQN 权重，将 $\alpha_{\rm eval}$ 由 $1.0$ 降至 $0.25$，碰撞率变化 $\PJalphaCrashDiff{}$ 个百分点（条件 95\% 置信区间 $[\PJalphaCrashCILow{},\PJalphaCrashCIHigh{}]$），平均车速变化 $\PJalphaSpeedDiff{}$ m/s；在随机减速车流中训练并测试的 IQN 上进行相同调节，碰撞率差值为 $\PJstochAlphaCrashDiff{}$ 个百分点（条件 95\% 置信区间 $[\PJstochAlphaCrashCILow{},\PJstochAlphaCrashCIHigh{}]$）。
+两项置信区间均严格不含零，但两种车流下碰撞率降幅是否存在差异仍需依赖后续交互作用检验判断。
+\paragraph{动作掩码、训练车流与观测编码。}在拥挤车流下，相较于不使用动作掩码，仅在测试阶段启用掩码使碰撞率变化 $\PJshieldTestNoCrashDiff{}$ 个百分点；而从训练初期即持续引入掩码，碰撞率反而高出仅测试掩码组 $\PJshieldTrainTestCrashDiff{}$ 个百分点（平均车速差 $\PJshieldTrainTestSpeedDiff{}$ m/s）。在分布外超密车流中，混合密度训练与标准车流训练的碰撞率分别为 \PJoodDrCrash{}\% 和 \PJoodNominalCrash{}\%。在拥挤车流中，采用 Ego-Attention 与 MLP 的两组模型碰撞率分别为 \PJattnDenseCrash{}\% 和 \PJmlpDenseCrash{}\%；置换邻车行序后，注意力模型的动作价值估计最大绝对差仅为 $\PJattentionMaxDiff{}$（该数值仅验证编码器的排列不变性，而非衡量驾驶性能）。
+\paragraph{适用边界说明。}需注意动作掩码仅依据局部观测剔除显式危险动作，并不构成零碰撞保证；同样，多步决策中逐帧按 $\mathrm{CVaR}_\alpha$ 贪心决策也不等价于求解时间一致的静态 CVaR 最优解。下表中“--”表示该项配置未安排实验或无对应指标。

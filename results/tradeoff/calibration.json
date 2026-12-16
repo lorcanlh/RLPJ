@@ -1,0 +1,49 @@
+{
+  "target_alpha": 0.25,
+  "tolerance_ms": 0.5,
+  "calibration_ids": [
+    40000,
+    40099
+  ],
+  "fits": {
+    "0": {
+      "target_ms": 20.672583337210213,
+      "candidates_ms": {
+        "brake_17.5": 18.26943040556166,
+        "brake_22.5": 21.93811814023067,
+        "brake_27.5": 22.761989962612617,
+        "unmodified": 23.655846163904194
+      },
+      "low": "brake_17.5",
+      "high": "brake_22.5",
+      "weight_high": 0.6550442843469111,
+      "in_range": true
+    },
+    "1": {
+      "target_ms": 21.22382490570583,
+      "candidates_ms": {
+        "brake_17.5": 18.29726298407686,
+        "brake_22.5": 22.24677211522177,
+        "brake_27.5": 23.256908923243437,
+        "unmodified": 23.515494303226383
+      },
+      "low": "brake_17.5",
+      "high": "brake_22.5",
+      "weight_high": 0.7409938360569376,
+      "in_range": true
+    },
+    "2": {
+      "target_ms": 20.681450392118027,
+      "candidates_ms": {
+        "brake_17.5": 19.350079466147363,
+        "brake_22.5": 22.383207015334207,
+        "brake_27.5": 22.799340153098505,
+        "unmodified": 22.807482091462205
+      },
+      "low": "brake_17.5",
+      "high": "brake_22.5",
+      "weight_high": 0.4389432703967866,
+      "in_range": true
+    }
+  }
+}

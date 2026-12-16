@@ -1,0 +1,303 @@
+{
+  "seed": 20261202,
+  "n_bootstrap": 10000,
+  "n_train_seeds": 3,
+  "n_paired_episode_seeds": 100,
+  "per_seed_crash_rate_pct": {
+    "IQN α=1 (Nominal)": {
+      "seeds": [
+        37.0,
+        30.0,
+        30.0
+      ],
+      "spread": 7.0
+    },
+    "IQN α=0.25 (Nominal)": {
+      "seeds": [
+        0.0,
+        7.0,
+        0.0
+      ],
+      "spread": 7.0
+    },
+    "DDQN (Nominal)": {
+      "seeds": [
+        88.0,
+        97.0,
+        98.0
+      ],
+      "spread": 10.0
+    },
+    "No shield (Dense)": {
+      "seeds": [
+        78.0,
+        79.0,
+        60.0
+      ],
+      "spread": 19.0
+    },
+    "Test-only (Dense)": {
+      "seeds": [
+        60.0,
+        37.0,
+        31.0
+      ],
+      "spread": 29.0
+    },
+    "Train+Test (Dense)": {
+      "seeds": [
+        99.0,
+        100.0,
+        100.0
+      ],
+      "spread": 1.0
+    }
+  },
+  "bootstrap": [
+    {
+      "comparison": "E2_Nominal_alpha0p25_minus_alpha1",
+      "label": "α=0.25 − α=1",
+      "conditional_ci": [
+        -36.33,
+        -24.0
+      ],
+      "two_level_ci": [
+        -40.33,
+        -20.67
+      ],
+      "p_two_level": 0.0002,
+      "holm_p": 0.0016,
+      "holm_reject_005": true
+    },
+    {
+      "comparison": "E2_Nominal_IQN_minus_DDQN",
+      "label": "IQN − DDQN",
+      "conditional_ci": [
+        -69.0,
+        -55.0
+      ],
+      "two_level_ci": [
+        -73.0,
+        -49.67
+      ],
+      "p_two_level": 0.0002,
+      "holm_p": 0.0016,
+      "holm_reject_005": true
+    },
+    {
+      "comparison": "E2_Stoch_alpha0p25_minus_alpha1",
+      "label": "急刹流 α=0.25 − α=1",
+      "conditional_ci": [
+        -57.67,
+        -42.33
+      ],
+      "two_level_ci": [
+        -64.33,
+        -36.67
+      ],
+      "p_two_level": 0.0002,
+      "holm_p": 0.0016,
+      "holm_reject_005": true
+    },
+    {
+      "comparison": "E2_Align_minus_ZeroRetrain",
+      "label": "风险对齐 − 零重训",
+      "conditional_ci": [
+        13.67,
+        22.33
+      ],
+      "two_level_ci": [
+        4.0,
+        37.0
+      ],
+      "p_two_level": 0.0006,
+      "holm_p": 0.0018,
+      "holm_reject_005": true
+    },
+    {
+      "comparison": "E4_Dense_TestOnly_minus_No",
+      "label": "Test-Only − 无护栏",
+      "conditional_ci": [
+        -36.33,
+        -23.33
+      ],
+      "two_level_ci": [
+        -43.0,
+        -16.0
+      ],
+      "p_two_level": 0.0002,
+      "holm_p": 0.0016,
+      "holm_reject_005": true
+    },
+    {
+      "comparison": "E4_Dense_TrainTest_minus_TestOnly",
+      "label": "Train+Test − Test-Only",
+      "conditional_ci": [
+        50.67,
+        63.33
+      ],
+      "two_level_ci": [
+        39.0,
+        72.0
+      ],
+      "p_two_level": 0.0002,
+      "holm_p": 0.0016,
+      "holm_reject_005": true
+    },
+    {
+      "comparison": "E3_UltraDense_DR_minus_NominalTrain",
+      "label": "DR − Nominal 训练",
+      "conditional_ci": [
+        -19.0,
+        -9.0
+      ],
+      "two_level_ci": [
+        -29.67,
+        5.0
+      ],
+      "p_two_level": 0.133787,
+      "holm_p": 0.133787,
+      "holm_reject_005": false
+    },
+    {
+      "comparison": "E5_Dense_Attention_minus_MLP",
+      "label": "Attention − MLP",
+      "conditional_ci": [
+        -39.67,
+        -25.0
+      ],
+      "two_level_ci": [
+        -60.0,
+        -0.33
+      ],
+      "p_two_level": 0.050195,
+      "holm_p": 0.10039,
+      "holm_reject_005": false
+    }
+  ],
+  "holm_reject_count": 6,
+  "shield_exploratory": [
+    {
+      "metric": "crash",
+      "No shield (Dense)": 72.33,
+      "Test-only (Dense)": 42.67,
+      "Train+Test (Dense)": 99.67
+    },
+    {
+      "metric": "speed",
+      "No shield (Dense)": 22.23,
+      "Test-only (Dense)": 21.43,
+      "Train+Test (Dense)": 27.16
+    },
+    {
+      "metric": "trigger",
+      "No shield (Dense)": 0.0,
+      "Test-only (Dense)": 46.77,
+      "Train+Test (Dense)": 47.37
+    },
+    {
+      "metric": "danger_ttc",
+      "No shield (Dense)": 13.83,
+      "Test-only (Dense)": 10.98,
+      "Train+Test (Dense)": 30.76
+    },
+    {
+      "metric": "min_gap",
+      "No shield (Dense)": 4.99,
+      "Test-only (Dense)": 5.71,
+      "Train+Test (Dense)": 3.89
+    },
+    {
+      "metric": "survival",
+      "No shield (Dense)": 27.67,
+      "Test-only (Dense)": 57.33,
+      "Train+Test (Dense)": 0.33
+    },
+    {
+      "metric": "length",
+      "No shield (Dense)": 21.4,
+      "Test-only (Dense)": 28.71,
+      "Train+Test (Dense)": 10.3
+    }
+  ],
+  "shared_index_sensitivity": {
+    "scheme": "shared train/test resampling indices across all comparisons",
+    "seed": 20261203,
+    "rows": [
+      {
+        "comparison": "E2_Nominal_alpha0p25_minus_alpha1",
+        "shared_ci": [
+          -40.0,
+          -20.33
+        ],
+        "shared_p": 0.0002
+      },
+      {
+        "comparison": "E2_Nominal_IQN_minus_DDQN",
+        "shared_ci": [
+          -73.0,
+          -49.0
+        ],
+        "shared_p": 0.0002
+      },
+      {
+        "comparison": "E2_Stoch_alpha0p25_minus_alpha1",
+        "shared_ci": [
+          -65.0,
+          -37.0
+        ],
+        "shared_p": 0.0002
+      },
+      {
+        "comparison": "E2_Align_minus_ZeroRetrain",
+        "shared_ci": [
+          4.0,
+          38.0
+        ],
+        "shared_p": 0.001
+      },
+      {
+        "comparison": "E4_Dense_TestOnly_minus_No",
+        "shared_ci": [
+          -43.33,
+          -16.0
+        ],
+        "shared_p": 0.0004
+      },
+      {
+        "comparison": "E4_Dense_TrainTest_minus_TestOnly",
+        "shared_ci": [
+          39.67,
+          71.67
+        ],
+        "shared_p": 0.0002
+      },
+      {
+        "comparison": "E3_UltraDense_DR_minus_NominalTrain",
+        "shared_ci": [
+          -30.0,
+          4.0
+        ],
+        "shared_p": 0.123988
+      },
+      {
+        "comparison": "E5_Dense_Attention_minus_MLP",
+        "shared_ci": [
+          -60.0,
+          0.0
+        ],
+        "shared_p": 0.051595
+      }
+    ],
+    "max_endpoint_shift_pp": 1.0
+  },
+  "notes": [
+    "条件置信区间固定已训练的模型，仅对测试种子重采样。双向重采样区间同时考虑训练种子和测试种子的变化。",
+    "以训练种子为行、测试种子为列，在每个单元格内计算两种设置的配对差值。分别有放回地抽取行和列，同一次抽样中的三个模型共用同一组测试种子。",
+    "取重采样所得平均差值的第 2.5 和第 97.5 百分位数作为 95% 置信区间的下限和上限。",
+    "双侧 p 值按重采样分布在零点两侧的尾部频率估计，并作加一校正。重采样 B 次时，可报告的最小双侧 p 值为 2/(B+1)。",
+    "每组仅有 3 次独立训练，训练种子的变异可能估计不足，置信区间可能偏窄。结果限于本实验的训练步数和交通场景。",
+    "主实验的 13 组配对比较中，8 组比较碰撞率，5 组比较平均车速。Holm 校正仅用于这 8 组碰撞率比较。",
+    "不同动作掩码设置下的平均车速、危险步占比和回合长度均受策略行为影响。仅凭这些指标的差异无法确定碰撞率变化的原因。"
+  ]
+}

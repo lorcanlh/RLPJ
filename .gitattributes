@@ -1,0 +1,10 @@
+# Keep generated slide payloads and third-party sources out of language counts.
+slides/standalone.html linguist-generated=true
+slides/speaker_notes.html linguist-generated=true
+slides/hud_data.js linguist-generated=true
+slides/iqn_weights.js linguist-generated=true
+slides/risk_mask.js linguist-generated=true
+slides/risk_retest.js linguist-generated=true
+slides/vendor/** linguist-vendored=true
+report/tables/** linguist-generated=true
+archive/** linguist-generated=true

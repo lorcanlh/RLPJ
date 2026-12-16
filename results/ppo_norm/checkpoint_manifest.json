@@ -1,0 +1,350 @@
+[
+  {
+    "status": "ok",
+    "algorithm": "ppo",
+    "group_id": "PPO-norm",
+    "seed": 0,
+    "train_env": "Nominal",
+    "val_env": "Nominal",
+    "train_shield": false,
+    "environment": {
+      "observation": {
+        "type": "Kinematics",
+        "vehicles_count": 8,
+        "features": [
+          "presence",
+          "x",
+          "y",
+          "vx",
+          "vy"
+        ],
+        "absolute": false,
+        "normalize": true,
+        "clip": true,
+        "order": "sorted",
+        "see_behind": true
+      },
+      "action": {
+        "type": "DiscreteMetaAction",
+        "target_speeds": [
+          15,
+          20,
+          25,
+          30
+        ]
+      },
+      "lanes_count": 4,
+      "duration": 40,
+      "simulation_frequency": 15,
+      "policy_frequency": 1,
+      "vehicles_count": 50,
+      "vehicles_density": 1.0,
+      "reward_speed_range": [
+        15,
+        30
+      ],
+      "normalize_reward": true,
+      "collision_reward": -3.0,
+      "offroad_terminal": false
+    },
+    "env_kwargs": {
+      "k": 8,
+      "crash_penalty": 3.0,
+      "lc_penalty": 0.05,
+      "reward_mode": "source",
+      "normalize_reward": true,
+      "collision_reward": -3.0,
+      "p_brake_override": null
+    },
+    "initial_reset_seeds": [
+      1000001,
+      1000002,
+      1000003,
+      1000004,
+      1000005
+    ],
+    "num_envs": 5,
+    "rollout_length": 100,
+    "total_timesteps": 30000,
+    "gradient_updates": 3000,
+    "config": {
+      "k": 8,
+      "actions": 5,
+      "width": 64,
+      "gamma": 0.9,
+      "gae_lambda": 0.95,
+      "clip": 0.2,
+      "lr": 0.0003,
+      "adam_eps": 1e-05,
+      "entropy_coef": 0.01,
+      "value_coef": 0.5,
+      "grad_norm": 0.5,
+      "epochs": 10,
+      "minibatch": 100
+    },
+    "checkpoint_every": 3000,
+    "validation_seeds": [
+      10000,
+      10001,
+      10002,
+      10003,
+      10004,
+      10005,
+      10006,
+      10007,
+      10008,
+      10009,
+      10010,
+      10011,
+      10012,
+      10013,
+      10014,
+      10015,
+      10016,
+      10017,
+      10018,
+      10019
+    ],
+    "parameter_count": 13958,
+    "best_step": 27000,
+    "best_validation_return": 37.13317124666268,
+    "best_checkpoint": "results/ppo_norm/checkpoints/ppo_seed0.pt",
+    "sha256": "a11032b6d9fca6fa789475a2282de6e213317729e71aada2195ee4aea1b7f5dd",
+    "training_log": "results/ppo_norm/training_seed0.jsonl",
+    "validation_log": "results/ppo_norm/validation.csv",
+    "python_version": "3.11.6",
+    "torch_version": "2.15.0+cpu"
+  },
+  {
+    "status": "ok",
+    "algorithm": "ppo",
+    "group_id": "PPO-norm",
+    "seed": 1,
+    "train_env": "Nominal",
+    "val_env": "Nominal",
+    "train_shield": false,
+    "environment": {
+      "observation": {
+        "type": "Kinematics",
+        "vehicles_count": 8,
+        "features": [
+          "presence",
+          "x",
+          "y",
+          "vx",
+          "vy"
+        ],
+        "absolute": false,
+        "normalize": true,
+        "clip": true,
+        "order": "sorted",
+        "see_behind": true
+      },
+      "action": {
+        "type": "DiscreteMetaAction",
+        "target_speeds": [
+          15,
+          20,
+          25,
+          30
+        ]
+      },
+      "lanes_count": 4,
+      "duration": 40,
+      "simulation_frequency": 15,
+      "policy_frequency": 1,
+      "vehicles_count": 50,
+      "vehicles_density": 1.0,
+      "reward_speed_range": [
+        15,
+        30
+      ],
+      "normalize_reward": true,
+      "collision_reward": -3.0,
+      "offroad_terminal": false
+    },
+    "env_kwargs": {
+      "k": 8,
+      "crash_penalty": 3.0,
+      "lc_penalty": 0.05,
+      "reward_mode": "source",
+      "normalize_reward": true,
+      "collision_reward": -3.0,
+      "p_brake_override": null
+    },
+    "initial_reset_seeds": [
+      1010001,
+      1010002,
+      1010003,
+      1010004,
+      1010005
+    ],
+    "num_envs": 5,
+    "rollout_length": 100,
+    "total_timesteps": 30000,
+    "gradient_updates": 3000,
+    "config": {
+      "k": 8,
+      "actions": 5,
+      "width": 64,
+      "gamma": 0.9,
+      "gae_lambda": 0.95,
+      "clip": 0.2,
+      "lr": 0.0003,
+      "adam_eps": 1e-05,
+      "entropy_coef": 0.01,
+      "value_coef": 0.5,
+      "grad_norm": 0.5,
+      "epochs": 10,
+      "minibatch": 100
+    },
+    "checkpoint_every": 3000,
+    "validation_seeds": [
+      10000,
+      10001,
+      10002,
+      10003,
+      10004,
+      10005,
+      10006,
+      10007,
+      10008,
+      10009,
+      10010,
+      10011,
+      10012,
+      10013,
+      10014,
+      10015,
+      10016,
+      10017,
+      10018,
+      10019
+    ],
+    "parameter_count": 13958,
+    "best_step": 30000,
+    "best_validation_return": 37.08665663492194,
+    "best_checkpoint": "results/ppo_norm/checkpoints/ppo_seed1.pt",
+    "sha256": "8573f22470bb231d1a112b3bef51cbb2cb375e8e905f1f660b418febd0460cbb",
+    "training_log": "results/ppo_norm/training_seed1.jsonl",
+    "validation_log": "results/ppo_norm/validation.csv",
+    "python_version": "3.11.6",
+    "torch_version": "2.15.0+cpu"
+  },
+  {
+    "status": "ok",
+    "algorithm": "ppo",
+    "group_id": "PPO-norm",
+    "seed": 2,
+    "train_env": "Nominal",
+    "val_env": "Nominal",
+    "train_shield": false,
+    "environment": {
+      "observation": {
+        "type": "Kinematics",
+        "vehicles_count": 8,
+        "features": [
+          "presence",
+          "x",
+          "y",
+          "vx",
+          "vy"
+        ],
+        "absolute": false,
+        "normalize": true,
+        "clip": true,
+        "order": "sorted",
+        "see_behind": true
+      },
+      "action": {
+        "type": "DiscreteMetaAction",
+        "target_speeds": [
+          15,
+          20,
+          25,
+          30
+        ]
+      },
+      "lanes_count": 4,
+      "duration": 40,
+      "simulation_frequency": 15,
+      "policy_frequency": 1,
+      "vehicles_count": 50,
+      "vehicles_density": 1.0,
+      "reward_speed_range": [
+        15,
+        30
+      ],
+      "normalize_reward": true,
+      "collision_reward": -3.0,
+      "offroad_terminal": false
+    },
+    "env_kwargs": {
+      "k": 8,
+      "crash_penalty": 3.0,
+      "lc_penalty": 0.05,
+      "reward_mode": "source",
+      "normalize_reward": true,
+      "collision_reward": -3.0,
+      "p_brake_override": null
+    },
+    "initial_reset_seeds": [
+      1020001,
+      1020002,
+      1020003,
+      1020004,
+      1020005
+    ],
+    "num_envs": 5,
+    "rollout_length": 100,
+    "total_timesteps": 30000,
+    "gradient_updates": 3000,
+    "config": {
+      "k": 8,
+      "actions": 5,
+      "width": 64,
+      "gamma": 0.9,
+      "gae_lambda": 0.95,
+      "clip": 0.2,
+      "lr": 0.0003,
+      "adam_eps": 1e-05,
+      "entropy_coef": 0.01,
+      "value_coef": 0.5,
+      "grad_norm": 0.5,
+      "epochs": 10,
+      "minibatch": 100
+    },
+    "checkpoint_every": 3000,
+    "validation_seeds": [
+      10000,
+      10001,
+      10002,
+      10003,
+      10004,
+      10005,
+      10006,
+      10007,
+      10008,
+      10009,
+      10010,
+      10011,
+      10012,
+      10013,
+      10014,
+      10015,
+      10016,
+      10017,
+      10018,
+      10019
+    ],
+    "parameter_count": 13958,
+    "best_step": 24000,
+    "best_validation_return": 36.95674333555779,
+    "best_checkpoint": "results/ppo_norm/checkpoints/ppo_seed2.pt",
+    "sha256": "bc6497c2b78412c19d3fad5960031058601e5acea1e77d894d59dfa1a528e08d",
+    "training_log": "results/ppo_norm/training_seed2.jsonl",
+    "validation_log": "results/ppo_norm/validation.csv",
+    "python_version": "3.11.6",
+    "torch_version": "2.15.0+cpu"
+  }
+]

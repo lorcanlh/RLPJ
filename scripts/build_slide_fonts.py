@@ -1,7 +1,6 @@
 """生成 slides/fonts/ 下的中文子集字体（思源黑体 400/500/700 + 思源宋体 Bold）。
 
-子集只保留幻灯片实际用到的字：slides/index.html、slides/hud_data.js 与
-scripts/plot_slide_figures.py 的全部字符，加全量 ASCII 与常用符号。
+子集包含幻灯片正文、回放数据、交互实验和制图脚本中的文字，以及 ASCII 和常用符号。
 
 源字体不在仓库里（体积大），需要时从 notofonts/noto-cjk 下载：
   Sans  可变字体  https://github.com/notofonts/noto-cjk/raw/main/Sans/Variable/TTF/Subset/NotoSansSC-VF.ttf
@@ -25,6 +24,7 @@ OUT = ROOT / "slides" / "fonts"
 SOURCES = [
     ROOT / "slides" / "index.html",
     ROOT / "slides" / "hud_data.js",
+    ROOT / "slides" / "tradeoff_view.js",
     ROOT / "scripts" / "plot_slide_figures.py",
 ]
 EXTRA = ("−–—·×÷±≈≤≥→←↑↓∞√∑∏∫αβγδεζηθκλμπρστφψωΔΛΣΩ′″“”‘’…"

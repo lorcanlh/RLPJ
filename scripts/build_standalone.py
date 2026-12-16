@@ -27,8 +27,24 @@ def data_uri(path: Path, mime: str) -> str:
     return "data:" + mime + ";base64," + base64.b64encode(path.read_bytes()).decode("ascii")
 
 
-def main() -> None:
+def render() -> tuple[str, dict]:
+    """Render in memory so a clean checkout can check for a stale offline copy."""
     html = (SLIDES / "index.html").read_text(encoding="utf-8")
+
+    # Keep the notices with the embedded fonts and scripts even if someone
+    # copies just standalone.html onto the classroom computer.
+    licenses = {
+        "KaTeX": SLIDES / "vendor/katex/LICENSE",
+        "Noto Sans SC": ROOT / "report/fonts/OFL.txt",
+        "Noto Serif SC": SLIDES / "fonts/OFL-Serif.txt",
+    }
+    notices = "\n\n".join(name + "\n" + path.read_text(encoding="utf-8").strip()
+                           for name, path in licenses.items())
+    notices = "\n".join(line.rstrip() for line in notices.splitlines())
+    if "</script" in notices.lower():
+        raise ValueError("Invalid closing tag in font or script notices")
+    html = html.replace("</head>", '<script id="third-party-notices" type="text/plain">\n'
+                        + notices + "\n</script>\n</head>", 1)
 
     # KaTeX CSS：去掉 woff/ttf 回退（项目只带 woff2），把 woff2 全部内嵌
     css = (SLIDES / "vendor/katex/katex.min.css").read_text(encoding="utf-8")
@@ -92,6 +108,12 @@ def main() -> None:
         "<script>\n" + hud_js + "\n</script>", 1,
     )
 
+    # Inference uses exported parameters and observations, never a lookup table of scores.
+    for filename in ("risk_retest.js", "risk_mask.js", "tradeoff.js", "iqn_repeat.js", "ppo_reward.js", "ppo_example.js", "tradeoff_view.js", "iqn_weights.js", "iqn.js"):
+        code = (SLIDES / filename).read_text(encoding="utf-8")
+        html = html.replace(f'<script src="{filename}"></script>',
+                            "<script>\n" + code + "\n</script>", 1)
+
     def mp4(m: re.Match[str]) -> str:
         name = m.group(1).split("/")[-1]
         return 'href="' + data_uri(ROOT / "results/videos" / name, "video/mp4") + '" download="' + name + '"'
@@ -103,18 +125,24 @@ def main() -> None:
     external += re.findall(r"url\((?!data:|#)([^)\"]+)", html)
     # KaTeX 内部有动态拼接的 img 模板字符串，不是静态外部资源
     external = [x for x in external if "'+" not in x]
-    out = SLIDES / "standalone.html"
-    out.write_text(html, encoding="utf-8")
-    print(json.dumps({
-        "output": str(out),
-        "bytes": out.stat().st_size,
+    return html, {
         "katex_fonts": n_fonts,
         "png": n_png,
         "mp4": n_mp4,
         "inline_replays": n_replays,
         "frame_sequences": {k: len(v) for k, v in frames.items()},
         "external_refs": external,
-    }, ensure_ascii=False))
+    }
+
+
+def main() -> None:
+    html, info = render()
+    if info["external_refs"]:
+        raise SystemExit(f"离线放映存在未打包引用 {info['external_refs']}")
+    out = SLIDES / "standalone.html"
+    out.write_text(html, encoding="utf-8")
+    print(json.dumps({"output": str(out), "bytes": out.stat().st_size, **info},
+                     ensure_ascii=False))
 
 
 if __name__ == "__main__":

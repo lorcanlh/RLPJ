@@ -1,0 +1,186 @@
+{
+  "stratified": [
+    {
+      "mode": "Test-Only",
+      "speed_bin": "<20",
+      "n": 110,
+      "crash_pct": 15.45,
+      "length": 37.15,
+      "danger_pct": 5.27,
+      "trigger_pct": 52.19,
+      "danger_frames_abs": 1.96
+    },
+    {
+      "mode": "Test-Only",
+      "speed_bin": "20-24",
+      "n": 134,
+      "crash_pct": 41.04,
+      "length": 30.67,
+      "danger_pct": 9.09,
+      "trigger_pct": 46.36,
+      "danger_frames_abs": 2.79
+    },
+    {
+      "mode": "Test-Only",
+      "speed_bin": "24-28",
+      "n": 48,
+      "crash_pct": 100.0,
+      "length": 7.56,
+      "danger_pct": 27.71,
+      "trigger_pct": 40.6,
+      "danger_frames_abs": 2.1
+    },
+    {
+      "mode": "Test-Only",
+      "speed_bin": ">=28",
+      "n": 8,
+      "crash_pct": 100.0,
+      "length": 6.62,
+      "danger_pct": 20.71,
+      "trigger_pct": 16.39,
+      "danger_frames_abs": 1.37
+    },
+    {
+      "mode": "Train+Test",
+      "speed_bin": "20-24",
+      "n": 23,
+      "crash_pct": 100.0,
+      "length": 8.48,
+      "danger_pct": 47.82,
+      "trigger_pct": 70.44,
+      "danger_frames_abs": 4.05
+    },
+    {
+      "mode": "Train+Test",
+      "speed_bin": "24-28",
+      "n": 165,
+      "crash_pct": 99.39,
+      "length": 8.82,
+      "danger_pct": 33.11,
+      "trigger_pct": 49.7,
+      "danger_frames_abs": 2.92
+    },
+    {
+      "mode": "Train+Test",
+      "speed_bin": ">=28",
+      "n": 112,
+      "crash_pct": 100.0,
+      "length": 12.87,
+      "danger_pct": 23.8,
+      "trigger_pct": 39.21,
+      "danger_frames_abs": 3.06
+    },
+    {
+      "mode": "无护栏",
+      "speed_bin": "<20",
+      "n": 63,
+      "crash_pct": 50.79,
+      "length": 30.19,
+      "danger_pct": 9.37,
+      "trigger_pct": 0.0,
+      "danger_frames_abs": 2.83
+    },
+    {
+      "mode": "无护栏",
+      "speed_bin": "20-24",
+      "n": 166,
+      "crash_pct": 68.67,
+      "length": 23.63,
+      "danger_pct": 12.43,
+      "trigger_pct": 0.0,
+      "danger_frames_abs": 2.94
+    },
+    {
+      "mode": "无护栏",
+      "speed_bin": "24-28",
+      "n": 57,
+      "crash_pct": 100.0,
+      "length": 8.84,
+      "danger_pct": 21.66,
+      "trigger_pct": 0.0,
+      "danger_frames_abs": 1.92
+    },
+    {
+      "mode": "无护栏",
+      "speed_bin": ">=28",
+      "n": 14,
+      "crash_pct": 100.0,
+      "length": 6.5,
+      "danger_pct": 18.52,
+      "trigger_pct": 0.0,
+      "danger_frames_abs": 1.2
+    }
+  ],
+  "rule_experiment": [
+    {
+      "density": "Dense",
+      "rule": "fixed",
+      "crash_pct": 20.0,
+      "speed_ms": 22.41,
+      "danger_pct": 9.19,
+      "length": 33.1
+    },
+    {
+      "density": "Dense",
+      "rule": "speed_aware",
+      "crash_pct": 20.0,
+      "speed_ms": 22.28,
+      "danger_pct": 8.94,
+      "length": 33.1
+    },
+    {
+      "density": "Nominal",
+      "rule": "fixed",
+      "crash_pct": 0.0,
+      "speed_ms": 25.66,
+      "danger_pct": 0.83,
+      "length": 40.0
+    },
+    {
+      "density": "Nominal",
+      "rule": "speed_aware",
+      "crash_pct": 0.0,
+      "speed_ms": 25.66,
+      "danger_pct": 0.83,
+      "length": 40.0
+    },
+    {
+      "density": "Sparse",
+      "rule": "fixed",
+      "crash_pct": 0.0,
+      "speed_ms": 29.28,
+      "danger_pct": 0.0,
+      "length": 40.0
+    },
+    {
+      "density": "Sparse",
+      "rule": "speed_aware",
+      "crash_pct": 0.0,
+      "speed_ms": 29.28,
+      "danger_pct": 0.0,
+      "length": 40.0
+    },
+    {
+      "density": "Ultra-Dense",
+      "rule": "fixed",
+      "crash_pct": 26.67,
+      "speed_ms": 20.91,
+      "danger_pct": 12.62,
+      "length": 30.77
+    },
+    {
+      "density": "Ultra-Dense",
+      "rule": "speed_aware",
+      "crash_pct": 26.67,
+      "speed_ms": 20.7,
+      "danger_pct": 13.12,
+      "length": 30.7
+    }
+  ],
+  "caveats": [
+    "回合平均车速受策略选择和回合时长影响。按平均车速分组的结果只能说明相关性，无法据此推断车速变化对碰撞率的因果效应。",
+    "危险步占比以每个回合实际经历的决策步数为分母。表中每回合危险步数由组内平均危险步占比乘以平均回合长度估算，与直接计算每回合危险步数再求平均可能有差异。",
+    "车距阈值实验使用规则策略。对固定 IQN 模型更换阈值的比较见 shield_inference_threshold.md。",
+    "固定阈值要求换道时目标车道的前车净距大于 12 米，预计碰撞时间大于 2 秒。可变阈值还根据本车车速和接近前车的速度调整所需净距和预计碰撞时间下限。"
+  ]
+}

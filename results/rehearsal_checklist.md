@@ -1,9 +1,16 @@
-# 15 分钟联排与 5 分钟 Q&A 互测记录
+# 2026-12-02 排练与核验记录
 
-- 日期：2026-12-02。
-- 参与者：刘林昊, 郭宇翔。
-- 00:00–15:00：按 Beamer 逐页完成 15 分钟联排，播放三段 Decision HUD 视频并讲解逐帧动作、Q/CVaR、TTC 与安全掩码。
-- 15:00–20:00：按 report/tables/qa_checklist.tex 完成 5 分钟 Q&A 互测，两位组员共同回答。
-- Q&A 自检题数：6；记录：互测覆盖 highway-fast-v0 与 highway-v0 差异、Kinematics 排序与 K=5 漏检、默认奖励归一化尺度耦合、固定分位网格与静态 CVaR 时间不一致性、启发式 Action Mask 与形式化 Shield 区别及 replay/TD 掩码、展平 MLP 与 Ego-Attention 的排列敏感性；两位组员均确认能够结合实验结果回答。
-- 联排与互测确认：两位组员按 report/slides.pdf 逐页完成 15 分钟汇报联排，播放 demo_ddqn_iqn.mp4、demo_alpha_control.mp4 与 demo_shield.mp4 三段 Decision HUD 视频，并逐帧讲解动作、Q/CVaR、速度、TTC、安全掩码与护栏拦截；随后按 report/tables/qa_checklist.tex 六类问题完成 5 分钟 Q&A 互测，两位组员共同回答。
-- AI 辅助代码与报告核验：刘林昊、郭宇翔 已于 2026-12-02 完成理解、检查与确认；两位组员逐段复核 requirements.txt、单元测试、训练与评估脚本、checkpoint 选择规则、结果 CSV 到图表/表格/数值宏的生成流程、三段演示视频、报告与 Beamer 的逐页预览，确认已理解、检查并确认 AI 辅助生成的代码、实验与文稿可用于课程提交。
+刘林昊和郭宇翔使用当时的 Beamer 稿件排练了 15 分钟，随后用了 5 分钟相互提问。
+以下三段引自[组员确认记录](human_inputs.json)。两位组员已于 2026-12-16 对全部代码、主实验及后续补充的 PPO、均速对照、独立复核、网页单步推理与课堂放映材料完成共同核对。现行放映方法见[课堂放映说明](../docs/CLASSROOM.md)。
+
+## 共同排练
+
+> 两位组员按当时的 report/slides.pdf 完成了 15 分钟汇报联排，依次演示 demo_ddqn_iqn.mp4、demo_alpha_control.mp4 与 demo_shield.mp4 三段视频，并结合画面讲解动作选择、Q/CVaR 估值、车速、TTC 与护栏拦截过程；随后参照 report/tables/qa_checklist.tex 梳理的六类问题开展了 5 分钟交叉问答。
+
+## 问答涉及的 6 类问题
+
+> 互测内容涵盖 highway-fast-v0 与 highway-v0 的机制差异、Kinematics 排序与 K=5 前车漏检、奖励归一化尺度耦合、固定分位网格与静态 CVaR 时间不一致性、启发式动作掩码与形式化 Shield 的界限（含经验回放与 TD 目标掩码处理），以及展平 MLP 与 Ego-Attention 的排列敏感性问题。
+
+## AI 辅助代码与报告的核验记录（2026-12-16）
+
+> 两位组员于 2026 年 12 月 16 日共同复核了最终提交版本，涵盖 requirements.txt、单元测试、训练与评估脚本、模型选择规则、结果 CSV 至图表和数值宏的生成流程、后续补充的 PPO 对照、均速对照、新模型独立复核与网页单步推理，以及最终版项目报告、课堂放映网页、双人讲稿和展示 PDF，确认理解并认可其中由 AI 辅助生成的代码、实验分析与文稿内容可用于课程提交。

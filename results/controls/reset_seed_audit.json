@@ -1,0 +1,44 @@
+[
+  {
+    "train_seed": 0,
+    "start": 1,
+    "end": 8,
+    "validation_overlap": [],
+    "test_overlap": [],
+    "holdout_overlap": []
+  },
+  {
+    "train_seed": 1,
+    "start": 10001,
+    "end": 10008,
+    "validation_overlap": [
+      10001,
+      10002,
+      10003,
+      10004,
+      10005,
+      10006,
+      10007,
+      10008
+    ],
+    "test_overlap": [],
+    "holdout_overlap": []
+  },
+  {
+    "train_seed": 2,
+    "start": 20001,
+    "end": 20008,
+    "validation_overlap": [],
+    "test_overlap": [
+      20001,
+      20002,
+      20003,
+      20004,
+      20005,
+      20006,
+      20007,
+      20008
+    ],
+    "holdout_overlap": []
+  }
+]

@@ -60,47 +60,42 @@ def validate(data):
 
 
 def replace_marker(text, begin, end, block):
-    pattern = re.escape(begin) + r".*?" + re.escape(end)
+    pattern = r"(?m)^[ \t]*" + re.escape(begin) + r".*?" + re.escape(end)
     if not re.search(pattern, text, flags=re.DOTALL):
         raise ValueError(f"marker pair not found: {begin}")
     return re.sub(pattern, lambda _: block, text, count=1, flags=re.DOTALL)
 
 
 def write_human_compliance(data, a, b):
-    division = data["division"]
     rehearsal = data["rehearsal"]
     qa = data["qa_self_test"]
     verification = data["code_and_report_verification"]
     lines = [
-        r"\begingroup\footnotesize\setlength{\tabcolsep}{2pt}", r"\begin{table}[htbp]", r"\centering",
-        r"\caption{两名组员的实际姓名、明确分工与课程合规确认。}",
-        r"\begin{tabular}{@{}p{0.15\textwidth}p{0.39\textwidth}p{0.39\textwidth}@{}}", r"\toprule",
-        r"角色 & 成员 A & 成员 B \\", r"\midrule",
-        " & ".join(["姓名", tex_escape(a), tex_escape(b)]) + r" \\",
-        " & ".join(["工作分工", tex_escape(division["member_a"]), tex_escape(division["member_b"])]) + r" \\",
-        r"\bottomrule", r"\end{tabular}", r"\end{table}", r"\endgroup",
-        r"\paragraph{个人分析与反思。}",
-        f"成员 A（{tex_escape(a)}）：{tex_escape(data['member_a_reflection'])}",
-        f"成员 B（{tex_escape(b)}）：{tex_escape(data['member_b_reflection'])}",
-        r"\paragraph{15 分钟联排与 5 分钟 Q\&A 互测。}",
-        f"两位组员于 {tex_escape(rehearsal['date'])} 完成 15 分钟汇报联排与 5 分钟问答互测；参与者为 {tex_escape(', '.join(rehearsal['participants']))}。{tex_escape(rehearsal['notes'])}",
-        f"Q\&A 自检覆盖 {int(qa['questions_reviewed'])} 类问题，互测记录：{tex_escape(qa['notes'])}",
-        r"\paragraph{AI 辅助代码与报告核验。}",
-        f"两位组员于 {tex_escape(verification['confirmed_date'])} 已逐段理解、检查并确认 AI 辅助生成的代码、实验与报告。{tex_escape(verification['notes'])}",
+        rf"\paragraph{{{tex_escape(a)}的个人反思。}}",
+        tex_escape(data["member_a_reflection"]),
+        rf"\paragraph{{{tex_escape(b)}的个人反思。}}",
+        tex_escape(data["member_b_reflection"]),
+        rf"\paragraph{{排练与问答记录（{tex_escape(rehearsal['date'])}）。}}",
+        tex_escape(rehearsal["notes"]),
+        rf"\paragraph{{问答涉及的 {int(qa['questions_reviewed'])} 类问题。}}",
+        tex_escape(qa["notes"]),
+        rf"\paragraph{{AI 辅助代码与报告的核验记录（{tex_escape(verification['confirmed_date'])}）。}}",
+        tex_escape(verification["notes"]),
     ]
     (TABLES / "human_compliance.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def write_division_table(data, a, b):
     division = data["division"]
+    confirmed = tex_escape(data["code_and_report_verification"]["confirmed_date"])
     lines = [
-        r"\begingroup\footnotesize\setlength{\tabcolsep}{2pt}", r"\begin{table}[htbp]", r"\centering",
-        r"\caption{两名组员的实际姓名与工作分工。}",
-        r"\begin{tabular}{@{}p{0.15\textwidth}p{0.39\textwidth}p{0.39\textwidth}@{}}", r"\toprule",
+        r"\begingroup\footnotesize\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.16}", r"\begin{table}[htbp]", r"\centering",
+        rf"\caption{{两名组员的分工与核验记录（确认日期：{confirmed}）。}}",
+        r"\begin{tabular}{@{}p{0.14\textwidth}*{2}{>{\raggedright\arraybackslash}p{0.40\textwidth}}@{}}", r"\toprule",
         f"角色 & 成员 A：{tex_escape(a)} & 成员 B：{tex_escape(b)} \\\\", r"\midrule",
         r"主要工作 & " + tex_escape(division["member_a"]) + r" & " + tex_escape(division["member_b"]) + r" \\",
-        r"报告与展示 & 实验章节、失败复盘、演示讲解 & 方法章节、Q\&A、代码打包 \\",
-        r"核验 & 已理解、检查并确认 AI 辅助代码与报告 & 已理解、检查并确认 AI 辅助代码与报告 \\",
+        r"报告与展示 & 实验与误差分析、课堂演示 & 方法说明、问答准备、代码整理 \\",
+        r"核验 & 已理解、检查并确认 \mbox{AI 辅助代码与报告} & 已理解、检查并确认 \mbox{AI 辅助代码与报告} \\",
         r"\bottomrule", r"\end{tabular}", r"\end{table}", r"\endgroup",
     ]
     (TABLES / "division_table.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -109,16 +104,26 @@ def write_division_table(data, a, b):
 def write_rehearsal_record(data, a, b):
     rehearsal = data["rehearsal"]
     qa = data["qa_self_test"]
+    verification = data["code_and_report_verification"]
     lines = [
-        "# 15 分钟联排与 5 分钟 Q&A 互测记录",
+        f"# {rehearsal['date']} 排练与核验记录",
         "",
-        f"- 日期：{rehearsal['date']}。",
-        f"- 参与者：{', '.join(rehearsal['participants'])}。",
-        "- 00:00–15:00：按 Beamer 逐页完成 15 分钟联排，播放三段 Decision HUD 视频并讲解逐帧动作、Q/CVaR、TTC 与安全掩码。",
-        "- 15:00–20:00：按 report/tables/qa_checklist.tex 完成 5 分钟 Q&A 互测，两位组员共同回答。",
-        f"- Q&A 自检题数：{int(qa['questions_reviewed'])}；记录：{qa['notes']}",
-        f"- 联排与互测确认：{rehearsal['notes']}",
-        f"- AI 辅助代码与报告核验：{a}、{b} 已于 {data['code_and_report_verification']['confirmed_date']} 完成理解、检查与确认；{data['code_and_report_verification']['notes']}",
+        f"{a}和{b}使用当时的 Beamer 稿件排练了 {int(rehearsal['duration_minutes'])} 分钟，随后用了 {int(rehearsal['qa_minutes'])} 分钟相互提问。",
+        "以下三段引自[组员确认记录](human_inputs.json)。两位组员已于 "
+        f"{verification['confirmed_date']} 对全部代码、主实验及后续补充的 PPO、均速对照、独立复核、网页单步推理与课堂放映材料完成共同核对。"
+        "现行放映方法见[课堂放映说明](../docs/CLASSROOM.md)。",
+        "",
+        "## 共同排练",
+        "",
+        f"> {rehearsal['notes']}",
+        "",
+        f"## 问答涉及的 {int(qa['questions_reviewed'])} 类问题",
+        "",
+        f"> {qa['notes']}",
+        "",
+        f"## AI 辅助代码与报告的核验记录（{verification['confirmed_date']}）",
+        "",
+        f"> {verification['notes']}",
     ]
     (RESULTS / "rehearsal_checklist.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -144,33 +149,18 @@ def main():
     main_text = patch_author(main_path.read_text(encoding="utf-8"), a, b)
     main_block = "\n".join([
         "% HUMAN_COMPLIANCE_BEGIN",
-        r"\section{AI 使用、分工与提交前人工核验}",
-        f"本项目代码与文稿由 AI 辅助生成。成员 A（{tex_escape(a)}）与成员 B（{tex_escape(b)}）已按课程要求逐段理解、检查并确认代码、实验与报告，并补充真实姓名、个人反思、真人联排与 Q\\&A 互测记录；确认信息如下。",
+        r"\section{成员分工、个人反思与 AI 使用说明}",
+        "本项目在代码编写、实验分析与文稿整理阶段使用了 AI 辅助工具。两位成员于 2026 年 12 月 2 日完成首轮联排，并于 "
+        f"{data['code_and_report_verification']['confirmed_date']} 对如下分工、个人反思以及全部主实验、后续补充的 PPO、均速对照、独立复核、网页单步推理、项目报告与课堂展示材料完成了共同核对与确认。",
         r"\input{report/tables/division_table.tex}",
-        r"\input{report/tables/human_compliance.tex}",
-        r"\input{report/tables/qa_checklist.tex}",
+        r"\FloatBarrier\begingroup\interlinepenalty=10000\relax\input{report/tables/human_compliance.tex}\par\endgroup",
+        r"\begingroup\raggedright\paragraph{课堂展示材料。}",
+        r"现场双屏放映采用离线网页 \texttt{slides/standalone.html}，提交归档的展示文稿为 \texttt{slides/classroom\_slides.pdf}（配套双人讲稿与 12 组答疑预案见 \texttt{slides/speaker\_notes.html}）。其中第 17 页呈现相同初始路况下的配对回合对照，第 22 页对比风险参数与动作掩码的四种组合，第 25 页支持交互调节 $\alpha$ 并实时重算五个动作的估计得分。\par\endgroup",
         "% HUMAN_COMPLIANCE_END",
     ])
     main_text = replace_marker(main_text, "% HUMAN_COMPLIANCE_BEGIN", "% HUMAN_COMPLIANCE_END", main_block)
     main_path.write_text(main_text, encoding="utf-8")
 
-    slides_path = REPORT / "slides.tex"
-    slides_text = patch_author(slides_path.read_text(encoding="utf-8"), a, b)
-    slide_block = "\n".join([
-        "  % HUMAN_COMPLIANCE_SLIDE_BEGIN",
-        f"  \\item 成员 A：{tex_escape(a)}；成员 B：{tex_escape(b)}，分工与本人核验见报告。",
-        r"  \item 已完成 15 分钟联排、5 分钟 Q\&A 互测及 AI 辅助代码/报告确认。",
-        r"  \item 互测题卡见 \texttt{report/tables/qa\_checklist.tex}。",
-        "  % HUMAN_COMPLIANCE_SLIDE_END",
-    ])
-    slides_text = replace_marker(slides_text, "% HUMAN_COMPLIANCE_SLIDE_BEGIN", "% HUMAN_COMPLIANCE_SLIDE_END", slide_block)
-    slides_path.write_text(slides_text, encoding="utf-8")
-
-    readme_path = ROOT / "README.md"
-    readme = readme_path.read_text(encoding="utf-8")
-    old = "课程说明要求两人组队、报告体现真实探索与失败分析、明确分工，且 AI 辅助代码须由本人理解、检查并确认。本仓库已生成真实调优记录 results/tuning_notes.md、联排与 Q&A 材料、角色分工表；实际组员姓名、个人反思、真人联排与最终代码复核须由两位组员在提交前补齐，自动化执行不代替本人核验。"
-    new = f"课程说明要求两人组队、报告体现真实探索与失败分析、明确分工，且 AI 辅助代码须由本人理解、检查并确认。本仓库由成员 A（{a}）与成员 B（{b}）完成真实姓名、个人反思、15 分钟联排、5 分钟 Q&A 互测及 AI 辅助代码/报告核验；详见 report/tables/human_compliance.tex 与 results/rehearsal_checklist.md。"
-    readme_path.write_text(readme.replace(old, new), encoding="utf-8")
     print(json.dumps({"applied": True, "member_a": a, "member_b": b}, ensure_ascii=False))
 
 

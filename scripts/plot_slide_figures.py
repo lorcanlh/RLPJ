@@ -1,11 +1,9 @@
 """为课堂幻灯片重绘图表，输出到 slides/figs/，不改动 report/figs/ 与 notebook。
 
-数据全部来自 results/ 下已生成的 CSV/JSON，数值一字不改；只换视觉：
-与版式同一套字体（思源黑体子集）、白底、细线、单一强调色、图内不写标题
-（标题由幻灯片版式承担）。
+数据取自 results/ 下的 CSV 和 JSON 文件。图表沿用幻灯片的字体和配色，
+图题置于幻灯片正文中。
 
-尺寸按幻灯片里图表框的实际像素 1:1 设计（1600×900 设计稿坐标），再以 2 倍
-分辨率存盘，这样字在投影上不会被缩小到看不清。
+按 1600 × 900 幻灯片中的图表尺寸排版，以两倍分辨率保存。
 
 运行：.venv/bin/python scripts/plot_slide_figures.py
 """
@@ -214,7 +212,7 @@ def fig_e0_occlusion():
                         / np.sqrt(int(row.audited_episodes.iloc[0])))
         x = np.arange(len(DENSITIES)) + (j - 1) * width
         ax.bar(x, vals, width * 0.84, yerr=errs, capsize=0,
-               color=ACCENT if k == 8 else MUTED, label=f"看 {k - 1} 辆邻车",
+               color=ACCENT if k == 8 else MUTED, label=f"观测 {k - 1} 辆邻车",
                error_kw=dict(ecolor=INK3, lw=px(1)))
         for xi, v in zip(x, vals):
             # 全部标注：K=8 接近 0 的柱子必须让读图人看见数值
@@ -236,21 +234,20 @@ def fig_e1a_reward_scaling():
     df = pd.read_csv(RESULTS / "e1a_reward_scaling.csv")
     fig, ax = canvas(660, 455)
     ax.plot(df.collision_reward, df.speed_plus_lane_dynamic_range, "o-",
-            label="默认计分", zorder=3, **marker_kwargs(ACCENT))
-    ax.axhline(float(df.decoupled_dynamic_range.iloc[0]), color=INK3, lw=px(1.4),
-               label="四项分别计分", zorder=2)
-    ax.annotate("1.00", (df.collision_reward.iloc[0], 1.0), xytext=(-4, -22),
-                textcoords="offset points", ha="center", fontsize=px(15), color=INK)
-    ax.annotate("0.27", (df.collision_reward.iloc[-1], df.speed_plus_lane_dynamic_range.iloc[-1]),
-                xytext=(4, -22), textcoords="offset points", ha="center", fontsize=px(15), color=INK)
+            label="归一化奖励", zorder=3, **marker_kwargs(ACCENT))
+    ax.plot(df.collision_reward, df.decoupled_relative_range, "--", color=INK2, lw=px(2),
+            label="分项奖励", zorder=2)
+    for penalty, fraction in zip(df.collision_reward, df.speed_plus_lane_dynamic_range):
+        ax.annotate(f"{fraction:.2f}", (penalty, fraction), xytext=(0, -22),
+                    textcoords="offset points", ha="center", fontsize=px(18), color=INK)
     ax.set_xticks([-1, -3, -5])
     ax.set_xticklabels(["−1", "−3", "−5"])
     ax.set_xlim(-0.4, -5.6)  # 反转：越往右碰撞惩罚越大，曲线随之下降
-    ax.set_ylim(0, 1.3)
-    ax.set_yticks([0, 0.4, 0.8, 1.2])
-    ax.set_xlabel("碰撞惩罚（越往右惩罚越大）")
-    ax.set_ylabel("速度和靠右奖励的变化范围")
-    legend_above(ax)
+    ax.set_ylim(0, 1.12)
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1])
+    ax.set_xlabel("碰撞项系数")
+    ax.set_ylabel("相对分差（系数为 −1 时取 1）")
+    legend_above(ax, ncol=2)
     style(ax)
     save(fig, "fig_e1a_reward_scaling")
 
@@ -259,7 +256,7 @@ def fig_e1a_reward_scaling():
 def fig_e2_alpha():
     t = evaluation_table()
     series = [("T3-iqn", "Nominal", "标准车流", ACCENT, "o"),
-              ("T3-stoch-iqn", "Nominal-Stoch", "随机急刹车流", NEG, "s")]
+              ("T3-stoch-iqn", "Nominal-Stoch", "随机减速车流", NEG, "s")]
     fig, axes = canvas(765, 480, ncols=2)
     for group, env, label, color, mk in series:
         part = t[(t.group_id == group) & (t.eval_env == env) & (t.shield_mode == "no")] \
@@ -273,10 +270,10 @@ def fig_e2_alpha():
         ax.set_xticks([0.1, 0.25, 0.5, 1.0])
         ax.set_xticklabels(["0.1", "0.25", "0.5", "1"])
         ax.minorticks_off()
-        ax.set_xlabel("评估期 CVaR α（权重不变）")
+        ax.set_xlabel("测试时的风险参数 α")
         ax.set_xlim(0.085, 1.18)
     axes[0].set_ylabel("碰撞率（%）")
-    axes[1].set_ylabel("平均速度（m/s）")
+    axes[1].set_ylabel("平均车速（m/s）")
     axes[0].set_ylim(-2, 58)
     axes[1].set_ylim(18.6, 24.6)
     panel_title(axes[0], "安全性")
@@ -306,9 +303,9 @@ def fig_e3_density():
         ax.set_xticklabels([DENSITY_ZH[d] for d in DENSITIES])
         ax.set_xlim(-0.3, 3.3)
         ax.axvspan(2.55, 3.3, color="#F4F1EB", lw=0, zorder=0)
-    axes[0].text(2.92, 4, "训练未见", ha="center", va="bottom", fontsize=px(13), color=INK3)
+    axes[0].text(2.92, 4, "训练未采用", ha="center", va="bottom", fontsize=px(13), color=INK3)
     axes[0].set_ylabel("碰撞率（%）")
-    axes[1].set_ylabel("平均速度（m/s）")
+    axes[1].set_ylabel("平均车速（m/s）")
     axes[0].set_ylim(-3, 96)
     axes[1].set_ylim(18.5, 27.5)
     panel_title(axes[0], "安全性")
@@ -322,9 +319,9 @@ def fig_e3_density():
 # ------------------------------------------------------------------ E4 护栏模式
 def fig_e4_shield():
     t = evaluation_table()
-    keys = [("无护栏", "T3-iqn", "no"),
-            ("仅测试期", "T3-iqn", "test_only"),
-            ("训练和测试", "T6-shield", "train_test")]
+    keys = [("无掩码", "T3-iqn", "no"),
+            ("仅测试时", "T3-iqn", "test_only"),
+            ("训练与测试", "T6-shield", "train_test")]
     labels, crash, speed, trigger = [], [], [], []
     for label, group, mode in keys:
         row = pick(t, group, "Dense", 1.0, mode)
@@ -336,7 +333,7 @@ def fig_e4_shield():
     x = np.arange(len(labels))
     for ax, vals, ylabel, color, top, fmt in (
             (axes[0], crash, "碰撞率（%）", ACCENT, 122, "{:.2f}"),
-            (axes[1], speed, "平均速度（m/s）", MUTED, 34, "{:.2f}")):
+            (axes[1], speed, "平均车速（m/s）", MUTED, 34, "{:.2f}")):
         bars = ax.bar(x, vals, 0.44, color=color)
         bar_labels(ax, bars, vals, fmt)
         ax.set_xticks(x)
@@ -344,7 +341,9 @@ def fig_e4_shield():
         ax.set_ylabel(ylabel)
         ax.set_ylim(0, top)
         style(ax)
-    panel_note(axes[0], "护栏触发率 " + " · ".join(
+    # Leave headroom for the annotations without showing a 120% crash rate.
+    axes[0].set_yticks(range(0, 101, 20))
+    panel_note(axes[0], "掩码改变动作的比例 " + " · ".join(
         f"{lab} {tr:.1f}%" for lab, tr in zip(labels, trigger) if tr > 0))
     panel_title_below_note(axes[0], "安全性")
     panel_title(axes[1], "效率")
@@ -360,8 +359,8 @@ def fig_e5_attention():
     ax.set_xticks(np.arange(w.shape[1]))
     ax.set_xticklabels(["本车"] + [str(i) for i in range(1, w.shape[1])])
     ax.set_yticks(np.arange(w.shape[0]))
-    ax.set_yticklabels([f"头 {i + 1}" for i in range(w.shape[0])])
-    ax.set_xlabel("观测行（本车 + 按距离排序的周车）")
+    ax.set_yticklabels([f"注意力头 {i + 1}" for i in range(w.shape[0])])
+    ax.set_xlabel("观测矩阵的行（邻车按距离排序）")
     for i in range(w.shape[0]):
         for j in range(w.shape[1]):
             v = w[i, j]
@@ -379,16 +378,16 @@ def fig_e5_attention():
 # ------------------------------------------------------------- 13 组配对比较
 def fig_paired_ci():
     df = pd.read_csv(RESULTS / "paired_bootstrap.csv")
-    boot = {b["comparison"]: b for b in read_json("statistical_rigor.json")["bootstrap"]}
+    boot = {b["comparison"]: b for b in read_json("analysis/statistical_rigor.json")["bootstrap"]}
     zh = {
-        "E2_Nominal_alpha0p25_minus_alpha1": "α=0.25 − α=1 · 标准",
+        "E2_Nominal_alpha0p25_minus_alpha1": "α = 0.25 − α = 1 · 标准",
         "E2_Nominal_IQN_minus_DDQN": "IQN − DDQN · 标准",
-        "E2_Stoch_alpha0p25_minus_alpha1": "α=0.25 − α=1 · 急刹",
-        "E2_Align_minus_ZeroRetrain": "训练也看低回报 − 只在测试看",
-        "E4_Dense_TestOnly_minus_No": "仅测试护栏 − 无 · 拥挤",
-        "E4_Dense_TrainTest_minus_TestOnly": "训练和测试 − 仅测试 · 拥挤",
-        "E3_UltraDense_DR_minus_NominalTrain": "混合车流训练 − 标准训练",
-        "E5_Dense_Attention_minus_MLP": "邻车注意力 − 原模型 · 拥挤",
+        "E2_Stoch_alpha0p25_minus_alpha1": "α = 0.25 − α = 1 · 随机减速",
+        "E2_Align_minus_ZeroRetrain": "训练与测试均用 CVaR − 仅测试时用",
+        "E4_Dense_TestOnly_minus_No": "仅测试时用掩码 − 无掩码 · 拥挤",
+        "E4_Dense_TrainTest_minus_TestOnly": "全程用掩码 − 仅测试时用 · 拥挤",
+        "E3_UltraDense_DR_minus_NominalTrain": "混合训练 − 标准训练 · 超密",
+        "E5_Dense_Attention_minus_MLP": "注意力网络 − 多层感知机 · 拥挤",
     }
     crash = df[df.metric == "crash_rate_pct"].reset_index(drop=True)
     speed = df[df.metric == "mean_speed_ms"].reset_index(drop=True)
@@ -417,8 +416,8 @@ def fig_paired_ci():
     ax.set_xlim(-82, 72)
     ax.set_xticks([-60, -30, 0, 30, 60])
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:+.0f}"))
-    ax.set_xlabel("碰撞率差值（百分点，左 − 右）")
-    panel_title(ax, "碰撞率：8 组对比")
+    ax.set_xlabel("碰撞率之差（百分点，前者减后者）")
+    panel_title(ax, "碰撞率的 8 组比较")
     style(ax, xgrid=True, ygrid=False, baseline=False)
 
     ax = axes[1]
@@ -439,16 +438,16 @@ def fig_paired_ci():
     ax.set_xlim(-7.2, 7.2)
     ax.set_xticks([-6, -3, 0, 3, 6])
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:+.0f}"))
-    ax.set_xlabel("平均速度差值（m/s，左 − 右）")
-    panel_title(ax, "平均速度：5 组对比")
+    ax.set_xlabel("平均车速之差（m/s，前者减后者）")
+    panel_title(ax, "平均车速的 5 组比较")
     style(ax, xgrid=True, ygrid=False, baseline=False)
     save(fig, "fig_paired_ci")
 
 
 # ------------------------------------------------------------- RQ1 奖励切换
 def fig_rq1_reward():
-    rq1 = read_json("rq1_reward_comparison.json")
-    lc = read_json("invalid_lc_analysis.json")
+    rq1 = read_json("analysis/rq1_reward_comparison.json")
+    lc = read_json("analysis/invalid_lc_analysis.json")
     fig, axes = canvas(765, 480, ncols=2)
 
     ax = axes[0]
@@ -457,27 +456,27 @@ def fig_rq1_reward():
                s=px(10) ** 2, color=ACCENT_L, ec=SURFACE, lw=px(1.2),
                label="四种惩罚组合", zorder=2)
     ax.scatter([t1["speed"]], [t1["crash"]], s=px(15) ** 2, color=MUTED, ec=SURFACE,
-               lw=px(1.6), label="默认计分", zorder=3)
+               lw=px(1.6), label="归一化奖励", zorder=3)
     ax.scatter([t2["speed"]], [t2["crash"]], s=px(15) ** 2, color=ACCENT, ec=SURFACE,
-               lw=px(1.6), label="四项分别计分", zorder=4)
+               lw=px(1.6), label="分项奖励", zorder=4)
     ax.annotate(f"{t1['crash']:.2f}%", (t1["speed"], t1["crash"]), xytext=(12, -2),
                 textcoords="offset points", fontsize=px(14), color=INK2, va="center")
     ax.annotate(f"{t2['crash']:.2f}%", (t2["speed"], t2["crash"]), xytext=(-12, 4),
                 textcoords="offset points", fontsize=px(14), color=INK2, ha="right", va="center")
-    ax.set_xlabel("平均速度（m/s）")
+    ax.set_xlabel("平均车速（m/s）")
     ax.set_ylabel("碰撞率（%）")
     ax.set_xlim(19.0, 29.8)
     ax.set_ylim(-8, 112)
     ax.set_yticks([0, 25, 50, 75, 100])
-    panel_title(ax, "同一算法，换计分方式")
+    panel_title(ax, "两种奖励函数下的 Double DQN")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=1, handlelength=1.2,
               handletextpad=0.5, borderaxespad=0, fontsize=px(13))
     style(ax, xgrid=True)
 
     ax = axes[1]
     rows = lc["rows"]
-    short = ["无护栏 · IQN 标准", "无护栏 · IQN 拥挤", "混合车流训练",
-             "邻车注意力", "仅测试期 · IQN 拥挤", "训练和测试都拦截"]
+    short = ["无掩码 · 标准车流", "无掩码 · 拥挤车流", "混合车流训练",
+             "邻车注意力", "仅测试时用掩码", "训练与测试均用掩码"]
     vals = [r["invalid_lc"] for r in rows]
     colors = [MUTED if r["mode"] == "no" else ACCENT for r in rows]
     # 横向条形：标签在左侧，6 行不会互相挤压
@@ -500,7 +499,7 @@ def fig_rq1_reward():
 
 # ------------------------------------------------------------- 规则基线对照
 def fig_rule_baseline():
-    base = read_json("review_round3.json")["rule_baseline"]
+    base = read_json("analysis/review_round3.json")["rule_baseline"]
     fig, axes = canvas(765, 455, ncols=2)
     x = np.arange(len(base))
     w = 0.34
@@ -509,9 +508,9 @@ def fig_rule_baseline():
     rule_v = [r["rule_speed_ms"] for r in base]
     learn_v = [r["learned_speed_ms"] for r in base]
     for ax, a, b, ylabel, top in ((axes[0], rule_c, learn_c, "碰撞率（%）", 112),
-                                  (axes[1], rule_v, learn_v, "平均速度（m/s）", 36)):
-        b1 = ax.bar(x - w / 2 - 0.02, a, w, color=MUTED, label="TTC 规则（不学习）")
-        b2 = ax.bar(x + w / 2 + 0.02, b, w, color=ACCENT, label="IQN α=1")
+                                  (axes[1], rule_v, learn_v, "平均车速（m/s）", 36)):
+        b1 = ax.bar(x - w / 2 - 0.02, a, w, color=MUTED, label="规则策略 K = 10")
+        b2 = ax.bar(x + w / 2 + 0.02, b, w, color=ACCENT, label="IQN（α = 1）K = 8")
         if ax is axes[0]:
             bar_labels(ax, b1, a, "{:.0f}", size=13)
             bar_labels(ax, b2, b, "{:.0f}", size=13)
@@ -535,17 +534,17 @@ def fig_speedaware_retrain_full():
     w = 0.3
     fixed = [r["fixed_crash_pct"] for r in per]
     aware = [r["speed_aware_crash_pct"] for r in per]
-    b1 = ax.bar(x - w / 2 - 0.02, fixed, w, color=MUTED, label="固定安全距离")
-    b2 = ax.bar(x + w / 2 + 0.02, aware, w, color=ACCENT, label="安全距离随速度变化")
+    b1 = ax.bar(x - w / 2 - 0.02, fixed, w, color=MUTED, label="固定车距阈值")
+    b2 = ax.bar(x + w / 2 + 0.02, aware, w, color=ACCENT, label="车距阈值随车速变化")
     bar_labels(ax, b1, fixed, "{:.0f}")
     bar_labels(ax, b2, aware, "{:.0f}")
     ax.axhline(42.67, color=NEG, lw=px(1.4), zorder=1)
     # 参考线说明放在图右侧空白处（柱子都在左侧），不压柱子；右侧留足空间避免被裁
     ax.set_xlim(-0.55, len(per) - 0.02)
-    ax.text(len(per) - 0.44, 42.67, "仅测试期\n护栏\n42.67%", ha="left", va="center",
+    ax.text(len(per) - 0.44, 42.67, "仅测试时\n用掩码\n42.67%", ha="left", va="center",
             fontsize=px(12.5), color=NEG, linespacing=1.4)
     ax.set_xticks(x)
-    ax.set_xticklabels([f"第 {r['train_seed'] + 1} 次训练" for r in per])
+    ax.set_xticklabels([f"训练种子 {r['train_seed']}" for r in per])
     ax.set_ylabel("碰撞率（%）")
     ax.set_ylim(0, 118)
     ax.set_yticks([0, 25, 50, 75, 100])

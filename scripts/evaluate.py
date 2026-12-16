@@ -23,6 +23,7 @@ torch.set_num_threads(1)
 from agents.iqn_agent import build_agent
 from configs.exp_registry import SEEDS_TEST, TRAIN_GROUPS, TRAIN_HYPERPARAMS
 from envs.make_env import make_env
+from scripts.manifest_paths import artifact_path
 from scripts.policy_utils import rollout_episode
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -113,7 +114,7 @@ def build_tasks(specs, manifest, episode_seeds):
             tasks.append({
                 **spec,
                 "train_seed": int(seed),
-                "checkpoint_path": entry["best_checkpoint"],
+                "checkpoint_path": str(artifact_path(entry["best_checkpoint"])),
                 "checkpoint_step": int(entry["best_step"]),
                 "algorithm": cfg["algorithm"],
                 "encoder": cfg["encoder"],
@@ -132,7 +133,8 @@ def build_tasks(specs, manifest, episode_seeds):
     return tasks
 
 
-def run_eval_task(task: dict):
+def load_eval_policy(task: dict):
+    """Build the selected model and the exact evaluation environment."""
     torch.set_num_threads(1)
     torch.manual_seed(int(task["train_seed"]))
     agent = build_agent(
@@ -149,6 +151,11 @@ def run_eval_task(task: dict):
         collision_reward=task["collision_reward"], p_brake_override=task["p_brake_override"],
         record_metrics=True, record_occlusion=True,
     )
+    return agent, env
+
+
+def run_eval_task(task: dict):
+    agent, env = load_eval_policy(task)
     rows = []
     for episode_seed in task["episode_seeds"]:
         result = rollout_episode(

@@ -1,8 +1,4 @@
-"""RQ1 的缺失对照（T1-norm vs T2-base）与无效换道行为病理。
-
-全部数字从 results/eval_summary.csv / eval_episodes.csv 计算，不手写。
-输出报告表格、图与 Markdown 供正文/幻灯片/notebook 引用。
-"""
+"""比较 Double DQN 的两种奖励函数，并汇总各组 IQN 的无效换道指令占比。"""
 from __future__ import annotations
 
 import json
@@ -15,6 +11,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+
+if __package__:
+    from .report_plot_style import ACCENT, GOLD, MUTED, save_report_figure, use_report_fonts
+else:
+    from report_plot_style import ACCENT, GOLD, MUTED, save_report_figure, use_report_fonts
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
@@ -30,12 +31,12 @@ SWEEP = [
     ("T2_sweep_clc0__Nominal__alpha1p0__no", "c_crash=3, c_lc=0"),
 ]
 INVALID_IDS = [
-    ("无护栏 · IQN Nominal", "T3_iqn__Nominal__alpha1p0__no", "no"),
-    ("无护栏 · IQN Dense", "T3_iqn__Dense__alpha1p0__no", "no"),
-    ("无护栏 · DR Dense", "T5_dr__Dense__alpha1p0__no", "no"),
-    ("无护栏 · Attention Dense", "T7_attn__Dense__alpha1p0__no", "no"),
-    ("Test-Only · IQN Dense", "T3_iqn__Dense__alpha1p0__test_only", "test_only"),
-    ("Train+Test · Shield Dense", "T6_shield__Dense__alpha1p0__train_test", "train_test"),
+    ("无掩码 · IQN，标准车流", "T3_iqn__Nominal__alpha1p0__no", "no"),
+    ("无掩码 · IQN，拥挤车流", "T3_iqn__Dense__alpha1p0__no", "no"),
+    ("无掩码 · 混合密度训练，拥挤车流", "T5_dr__Dense__alpha1p0__no", "no"),
+    ("无掩码 · 注意力编码，拥挤车流", "T7_attn__Dense__alpha1p0__no", "no"),
+    ("仅测试时使用掩码 · IQN，拥挤车流", "T3_iqn__Dense__alpha1p0__test_only", "test_only"),
+    ("训练和测试均使用掩码 · IQN，拥挤车流", "T6_shield__Dense__alpha1p0__train_test", "train_test"),
 ]
 
 
@@ -60,40 +61,48 @@ def main():
 
     t1, t2 = row(T1), row(T2)
     sweep = [{"label": label, **row(eid)} for eid, label in SWEEP]
+    # 两个百分比分别取整后再相减，末位可能相差 0.01 个百分点。
+    first, second = (ep.loc[ep.eval_id == key] for key in (T1, T2))
+    crash_gap = 100 * (second.crashed.mean() - first.crashed.mean())
+    speed_gap = second.mean_speed_ms.mean() - first.mean_speed_ms.mean()
     rq1 = {
         "t1_norm": t1, "t2_base": t2, "sweep": sweep,
-        "crash_gap_pp": round(t2["crash"] - t1["crash"], 2),
-        "speed_gap_ms": round(t2["speed"] - t1["speed"], 2),
+        "crash_gap_pp": round(float(crash_gap), 2),
+        "speed_gap_ms": round(float(speed_gap), 2),
         "sweep_crash_range": [min(x["crash"] for x in sweep), max(x["crash"] for x in sweep)],
         "notes": [
-            "T1-norm 使用源码归一化奖励（normalize_reward=True, collision_reward=-3）；T2-base 使用解耦四项显式奖励（normalize_reward=False, c_crash=3.0, c_lc=0.05）。",
-            "两组均为 Double DQN、30,000 环境步、训练种子 0/1/2、同一批 100 个固定测试回合；差异是奖励模式与尺度的组合，不是单一变量的因果分解。",
-            "解耦奖励的价值在于尺度可控与可复现，不在于自动降低碰撞率。",
+            "T1-norm 采用环境自带的奖励归一化，碰撞奖励为 −3。T2-base 将车速、目标车道、碰撞和换道分别计入奖励，碰撞惩罚为 3.0，换道代价为 0.05。",
+            "两组均使用 Double DQN，训练种子为 0、1 和 2。每次训练与环境交互 30,000 步，随后用相同的 100 个测试种子进行评估。",
+            "两组同时改变了奖励的组成与取值范围，无法将碰撞率的差异单独归因于归一化。表中的累计奖励未作折扣，数值不宜跨组直接比较。",
         ],
     }
-    (RESULTS / "rq1_reward_comparison.json").write_text(
+    (RESULTS / "analysis/rq1_reward_comparison.json").write_text(
         json.dumps(rq1, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    lines = ["# RQ1：解耦奖励到底改变了什么", "",
-             f"- T1-norm（源码归一化）碰撞率 {t1['crash']}%、速度 {t1['speed']} m/s、无碰撞完成 {t1['survival']}%、回合长度 {t1['length']} 步。",
-             f"- T2-base（解耦奖励）碰撞率 {t2['crash']}%、速度 {t2['speed']} m/s、无碰撞完成 {t2['survival']}%、回合长度 {t2['length']} 步。",
-             f"- 同一 DDQN / 同一预算下，碰撞率相差 {rq1['crash_gap_pp']} 个百分点、速度相差 {rq1['speed_gap_ms']} m/s。",
-             "", "| 配置 | 碰撞率 % | 速度 m/s | 无碰撞完成 % | 回合长度 | 累计回报 |",
+    lines = ["# 两种奖励函数下 Double DQN 的测试结果（RQ1）", "",
+             f"在标准车流中，与默认归一化奖励组相比，分项奖励组的平均车速高 {rq1['speed_gap_ms']} m/s，"
+             f"碰撞率高 {rq1['crash_gap_pp']} 个百分点。"
+             f"归一化奖励组和分项奖励组的碰撞回合数分别为 {int(first.crashed.sum())}/{len(first)} 和 "
+             f"{int(second.crashed.sum())}/{len(second)}。两项差值均按逐回合记录计算，结果保留两位小数。", "",
+             "| 训练组 | 碰撞率（%） | 平均车速（m/s） | 无碰撞完成率（%） | 平均回合长度（步） | 平均累计奖励 |",
              "| --- | --- | --- | --- | --- | --- |"]
-    for label, data in [("T1-norm 源码归一化", t1), ("T2-base 解耦奖励", t2)]:
+    for label, data in [("T1-norm（默认归一化）", t1), ("T2-base（分项奖励）", t2)]:
         lines.append(f"| {label} | {data['crash']} | {data['speed']} | {data['survival']} | {data['length']} | {data['return']} |")
-    lines += ["", "## 惩罚系数扫描（同为解耦奖励）", "",
-              "| 配置 | 碰撞率 % | 速度 m/s | 无效换道 % |", "| --- | --- | --- | --- |"]
+    lines += ["", "## 分项奖励中碰撞惩罚与换道代价的取值", "",
+              "表中 c_crash 表示碰撞惩罚，c_lc 表示改变目标车道的代价。前三组的换道代价均为 0.05。"
+              "无效换道指令是指发出后未改变目标车道编号的换道指令。", "",
+              "| 参数设置 | 碰撞率（%） | 平均车速（m/s） | 无效换道指令占比（%） |", "| --- | --- | --- | --- |"]
     for x in sweep:
         lines.append(f"| {x['label']} | {x['crash']} | {x['speed']} | {x['invalid_lc']} |")
-    lines += ["", "## 边界", ""] + ["- " + n for n in rq1["notes"]]
-    (RESULTS / "rq1_reward_comparison.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lines += ["", "## 实验设置与结果解释", ""] + ["- " + n for n in rq1["notes"]]
+    (RESULTS / "analysis/rq1_reward_comparison.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     tex = ["% 由 scripts/analyze_rq1_behavior.py 生成，勿手工编辑。",
-           r"\begin{table}[htbp]\centering\footnotesize",
-           r"\caption{RQ1：源码归一化奖励与解耦奖励在相同 Double DQN 预算下的对照。}",
+           r"\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}",
+           r"\caption{Double DQN 在相同训练步数和不同奖励函数下的测试结果。"
+           r"回合累计奖励未作折扣。两种奖励函数的取值范围不同，累计奖励不宜直接比较。}",
            r"\begin{tabular}{lccccc}\toprule",
-           r"配置 & 碰撞率 \% & 速度 m/s & 无碰撞完成 \% & 回合长度 & 累计回报 \\\midrule"]
-    for label, d in [("T1-norm (source normalized)", t1), ("T2-base (decoupled)", t2)]:
+           r"训练组 & 碰撞率 (\%) & 平均车速 (m/s) & 完成率 (\%) & 回合长度（步） & 累计奖励 \\\midrule"]
+    for label, d in [("T1-norm（默认归一化）", t1), ("T2-base（分项奖励）", t2)]:
         tex.append(f"{label} & {d['crash']} & {d['speed']} & {d['survival']} & {d['length']} & {d['return']} " + r"\\")
     tex += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     (TABLES / "rq1_reward_table.tex").write_text("\n".join(tex) + "\n", encoding="utf-8")
@@ -113,56 +122,95 @@ def main():
         "no_shield_range": no_shield,
         "shield_range": with_shield,
         "notes": [
-            "highway-env 的换道指令只在越界或目标车道 is_reachable_from 失败时被丢弃；换道代价只对实际改变目标车道收取，重复发无效指令不产生代价。",
-            "可用性修复方向：用 action_type.get_available_actions() 在动作选择阶段屏蔽越界动作，使无效指令不再免费。",
-            "护栏开启后无效换道指令显著减少，但这既可能是行为病理被修正，也可能只是掩码直接屏蔽了换道动作，不能单独归因 Shield 收益。",
+            "若换道指令没有改变目标车道编号，就将其记为无效指令。分项奖励仅在目标车道发生变化时计入换道代价。",
+            "先在每个回合中计算无效指令数占全部换道指令数的比例，再对各回合求平均。若某回合没有发出换道指令，该回合的比例记为零。",
+            "动作掩码会直接排除越界指令。因此，仅凭无效换道指令占比下降，无法判断模型选择换道时机的能力是否有所改善。",
         ],
     }
-    (RESULTS / "invalid_lc_analysis.json").write_text(
+    (RESULTS / "analysis/invalid_lc_analysis.json").write_text(
         json.dumps(lc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    ilines = ["# 无效换道指令：行为病理", "",
-              f"- 无护栏组无效换道占比 {lc['no_shield_range'][0]}–{lc['no_shield_range'][1]}%；开启护栏后 {lc['shield_range'][0]}–{lc['shield_range'][1]}%。",
-              "", "| 配置 | 无效换道 % | 碰撞率 % | 速度 m/s | 回合长度 |",
+    masked_range = (f"{with_shield[0]}%" if with_shield[0] == with_shield[1]
+                    else f"{with_shield[0]}% 至 {with_shield[1]}%")
+    ilines = ["# 动作掩码与无效换道指令占比", "",
+              f"主实验中，未使用动作掩码的各组无效换道指令占比为 {no_shield[0]}% 至 {no_shield[1]}%，"
+              f"使用动作掩码的各组为 {masked_range}。下表列出其中六组 IQN 的测试结果。", "",
+              "| 测试车流与策略 | 无效换道指令占比（%） | 碰撞率（%） | 平均车速（m/s） | 平均回合长度（步） |",
               "| --- | --- | --- | --- | --- |"]
-    for x in invalid:
-        ilines.append(f"| {x['label']} | {x['invalid_lc']} | {x['crash']} | {x['speed']} | {x['length']} |")
-    ilines += ["", "## 口径与边界", ""] + ["- " + n for n in lc["notes"]]
-    (RESULTS / "invalid_lc_analysis.md").write_text("\n".join(ilines) + "\n", encoding="utf-8")
 
     ltex = ["% 由 scripts/analyze_rq1_behavior.py 生成，勿手工编辑。",
             r"\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}",
-            r"\caption{无效换道指令占比与护栏模式。}",
+            r"\caption{各测试组的无效换道指令占比。目标车道编号未改变的换道指令记为无效指令。}",
             r"\begin{tabular}{lcccc}\toprule",
-            r"配置 & 无效换道 \% & 碰撞率 \% & 速度 m/s & 回合长度 \\\midrule"]
-    for x in invalid:
-        ltex.append(f"{tex_escape(x['label'])} & {x['invalid_lc']} & {x['crash']} & {x['speed']} & {x['length']} " + r"\\")
+            r"测试车流与策略 & 无效指令占比 (\%) & 碰撞率 (\%) & 平均车速 (m/s) & 回合长度（步） \\\midrule"]
+    labels = {
+        "T3_iqn__Nominal__alpha1p0__no": "标准，IQN 无掩码",
+        "T3_iqn__Dense__alpha1p0__no": "拥挤，IQN 无掩码",
+        "T5_dr__Dense__alpha1p0__no": "拥挤，混合密度训练，无掩码",
+        "T7_attn__Dense__alpha1p0__no": "拥挤，注意力编码，无掩码",
+        "T3_iqn__Dense__alpha1p0__test_only": "拥挤，仅测试时使用掩码",
+        "T6_shield__Dense__alpha1p0__train_test": "拥挤，训练和测试均使用掩码",
+    }
+    for x, (_, eval_id, _) in zip(invalid, INVALID_IDS, strict=True):
+        ilines.append(f"| {labels[eval_id]} | {x['invalid_lc']} | {x['crash']} | {x['speed']} | {x['length']} |")
+        ltex.append(f"{tex_escape(labels[eval_id])} & {x['invalid_lc']} & {x['crash']} & {x['speed']} & {x['length']} " + r"\\")
+    ilines += ["", "## 指标定义与结果解释", ""] + ["- " + n for n in lc["notes"]]
+    (RESULTS / "analysis/invalid_lc_analysis.md").write_text("\n".join(ilines) + "\n", encoding="utf-8")
     ltex += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     (TABLES / "invalid_lc_table.tex").write_text("\n".join(ltex) + "\n", encoding="utf-8")
 
-    # 图：效率-安全散点 + 无效换道条形
-    fig, axes = plt.subplots(1, 2, figsize=(9.4, 3.5))
-    axes[0].scatter([t1["speed"]], [t1["crash"]], s=120, color="#526579", label="T1-norm (source)")
-    axes[0].scatter([t2["speed"]], [t2["crash"]], s=120, color="#d35a50", label="T2-base (decoupled)")
-    for x in sweep:
-        axes[0].scatter([x["speed"]], [x["crash"]], s=45, color="#f2a94b", alpha=.8)
-    axes[0].annotate("T1-norm", (t1["speed"], t1["crash"]), xytext=(6, 8), textcoords="offset points", fontsize=9)
-    axes[0].annotate("T2-base", (t2["speed"], t2["crash"]), xytext=(-52, 8), textcoords="offset points", fontsize=9)
-    axes[0].set_xlabel("mean speed (m/s)", fontsize=10)
-    axes[0].set_ylabel("crash rate (%)", fontsize=10)
-    axes[0].set_title("RQ1: same DDQN, different reward", fontsize=11)
-    axes[0].legend(frameon=False, fontsize=8)
+    # RQ1 的两个对照组在左图中直接标注，右图每列对应一组 IQN。
+    use_report_fonts()
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 3.55), width_ratios=(1, 1.35),
+                             layout="constrained")
+    ax = axes[0]
+    ax.grid(axis="y")
+    ax.set_title("Double DQN 的奖励函数与测试结果")
+    ax.set_xlabel("平均车速（m/s）")
+    ax.set_ylabel("碰撞率（%）")
+    ax.set(xlim=(19, 30), ylim=(0, 106), xticks=[20, 22, 24, 26, 28, 30])
+    # T2-base 同时是参数对照中的一组，只画一次。
+    other = [item for item, (eid, _) in zip(sweep, SWEEP, strict=True) if eid != T2]
+    ax.scatter([item["speed"] for item in other], [item["crash"] for item in other],
+               s=40, facecolors="none", edgecolors=GOLD, linewidths=1.4,
+               label="分项奖励的其他参数设置")
+    for row, title, offset, color in (
+        (t1, "T1-norm（归一化奖励）", (10, 12), MUTED),
+        (t2, "T2-base（分项奖励）", (-129, -43), ACCENT),
+    ):
+        xy = (row["speed"], row["crash"])
+        ax.scatter(*xy, s=60, color=color, edgecolors="white", linewidths=0.8, zorder=3)
+        ax.annotate(f"{title}\n{row['speed']:.2f} m/s，{row['crash']:.2f}%", xy,
+                    xytext=offset, textcoords="offset points", fontsize=9.5,
+                    color=color, linespacing=1.5,
+                    bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.9},
+                    arrowprops={"arrowstyle": "-", "lw": 0.9, "color": color,
+                                "shrinkA": 2, "shrinkB": 5})
+    ax.legend(loc="upper left", handletextpad=0.1, borderaxespad=0.2)
+
+    # 分项奖励各组的平均车速相差不到 1 m/s，局部放大以区分相邻点。
+    zoom = ax.inset_axes([0.60, 0.14, 0.35, 0.32])
+    zoom.set_title("分项奖励（局部放大）", fontsize=9, fontweight="normal", pad=4)
+    zoom.scatter([item["speed"] for item in other], [item["crash"] for item in other],
+                 s=32, facecolors="none", edgecolors=GOLD, linewidths=1.3)
+    zoom.scatter(t2["speed"], t2["crash"], s=38, color=ACCENT)
+    zoom.set(xlim=(27.8, 28.8), ylim=(93, 97), xticks=[28, 28.3, 28.6], yticks=[94, 96])
+    zoom.tick_params(labelsize=8, pad=2)
+
+    ax = axes[1]
+    ax.set_title("IQN 各测试组的无效换道指令占比")
+    ax.set_ylabel("无效换道指令占比（%）")
+    ax.grid(axis="y")
+    ax.set_ylim(0, 100)
     xpos = np.arange(len(invalid))
-    colors = ["#526579" if x["mode"] == "no" else "#178f85" for x in invalid]
-    axes[1].bar(xpos, [x["invalid_lc"] for x in invalid], .58, color=colors)
-    axes[1].set_xticks(xpos)
-    axes[1].set_xticklabels([str(i + 1) for i in xpos], fontsize=9)
-    axes[1].set_ylabel("invalid lane-change (%)", fontsize=10)
-    axes[1].set_title("Invalid lane-change commands", fontsize=11)
-    for ax in axes:
-        ax.tick_params(labelsize=9)
-    fig.tight_layout()
-    fig.savefig(FIGS / "fig_rq1_reward.png", dpi=200, bbox_inches="tight")
-    fig.savefig(FIGS / "fig_rq1_reward.pdf", bbox_inches="tight")
+    colors = [MUTED if item["mode"] == "no" else ACCENT for item in invalid]
+    bars = ax.bar(xpos, [item["invalid_lc"] for item in invalid], 0.6, color=colors)
+    for label, color in zip(ax.bar_label(bars, fmt="%g", padding=3), colors, strict=True):
+        label.set_color(color)
+    ax.set_xticks(xpos, ["标准\nIQN", "拥挤\nIQN", "拥挤\n混合训练", "拥挤\n注意力编码",
+                        "拥挤\n仅测试时", "拥挤\n训练和测试"])
+    ax.legend([bars[0], bars[-1]], ["不使用动作掩码", "使用动作掩码"],
+              loc="upper center", ncols=2, handlelength=1.3, borderaxespad=0.2)
+    save_report_figure(fig, "fig_rq1_reward", FIGS)
     plt.close(fig)
     print(json.dumps({"crash_gap_pp": rq1["crash_gap_pp"],
                       "speed_gap_ms": rq1["speed_gap_ms"],

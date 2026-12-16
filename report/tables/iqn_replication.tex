@@ -1,0 +1,12 @@
+\begin{table}[htbp]\centering\small
+\caption{新训练的三个 IQN 各测试 100 组初始车流。$p$ 为选择均速较高的候选策略的概率。最后一列为均速对照的加权估计。}\label{tab:independent-iqn}
+\setlength{\tabcolsep}{5pt}\begin{tabular}{crrrrrrr}\toprule
+训练种子 & $p$ & \multicolumn{3}{c}{平均车速（m/s）} & \multicolumn{3}{c}{碰撞率（\%）} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+ & & $\alpha=1$ & $\alpha=0.25$ & 均速对照 & $\alpha=1$ & $\alpha=0.25$ & 均速对照 \\
+\midrule
+3 & 0.5081 & 23.00 & 19.77 & 20.20 & 23.00 & 1.00 & 5.08 \\
+4 & 0.5179 & 23.11 & 20.54 & 20.63 & 30.00 & 5.00 & 11.80 \\
+5 & 0.6555 & 24.28 & 21.06 & 21.24 & 50.00 & 3.00 & 18.45 \\
+\bottomrule\end{tabular}
+\end{table}

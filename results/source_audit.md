@@ -1,11 +1,13 @@
-# 安装版本源码审计与课程要求核验
+# 课程要求与仿真环境的源码核对
 
-- 锁定版本：Python 3.11.6、gymnasium 1.4.0、highway-env 1.12.2、torch 2.15.0+cpu、numpy 2.4.6。
-- 正式环境统一为 highway-v0；highway-fast-v0 仅作链路烟雾测试。
+本次核对使用 Python 3.11.6、Gymnasium 1.4.0、highway-env 1.12.2、PyTorch 2.15.0+cpu 和 NumPy 2.4.6。
+正式实验采用 `highway-v0`。`highway-fast-v0` 仅用于检查程序能否正常运行。
 
-## 课程 PDF 核验
+## 课程要求
 
-课程说明共 4 页。已核验：两人组队；报告须体现问题理解、实验过程、未成功尝试、个人分析与明确分工；提交代码及运行说明与展示材料；15 分钟汇报必须包含具体运行与决策过程演示；报告后 5 分钟问答；AI 辅助代码须由本人理解、检查并确认。
+课程说明共 4 页。每组两人，每人均须提交项目报告、代码及运行说明和展示材料。报告应说明成员分工、研究问题、实验过程、未成功的尝试和个人分析。两人共同完成 15 分钟的课堂汇报，演示项目的运行与决策过程，随后共同答疑 5 分钟。提交前，每位成员须理解并核验 AI 辅助编写的代码。
+
+以下摘录自课程说明第一页。
 
 ~~~text
 强化学习与智能决策（2026 秋）
@@ -51,29 +53,35 @@ Course Project：课程大作业
 1
 ~~~
 
-## 本地源码事实
+## 仿真环境与观测
 
-1. HighwayEnv.default_config()：4 车道、M=50、40 秒、15 Hz 仿真、1 Hz 策略、normalize_reward=True、collision_reward=-1。_reward() 使用 lmap 把原始奖励从 [collision_reward, high_speed_reward + right_lane_reward] 线性映射到 [0,1]。
-2. _rewards() 仅返回 collision_reward / right_lane_reward / high_speed_reward / on_road_reward；配置中的 lane_change_reward 不参与求和。速度项使用 speed * cos(heading)，即纵向速度分量，不应再次乘余弦。
-3. MDPVehicle.DEFAULT_TARGET_SPEEDS = [20.0, 25.0, 30.0]；方案写作 ControlledVehicle.DEFAULT_TARGET_SPEEDS，本地源码实际位于 MDPVehicle。本项目显式配置 [15,20,25,30]。
-4. KinematicObservation.__init__ 默认 vehicles_count=5、order=sorted、see_behind=False；features_range 是首次观测时构造的实例属性，四车道实测 x∈[-200,200], y∈[-16,16], vx,vy∈[-80,80]。
-5. Road.close_objects_to() 的 see_behind=False 过滤条件为 -2 * LENGTH < lane_distance_to(v)；sorted 模式按 abs(lane_distance_to(o)) 升序，且 observe() 取前 K-1 辆。因此增大 K 只扩展排序前缀，可用 K=10 观测一次性统计 K=5/8/10 的前车漏检率。
-6. HighwayEnvFast 默认 3 车道、20 辆周车、30 秒、5 Hz；docstring 说明只检查受控车辆碰撞，本地实现在 _create_vehicles() 中把非受控车辆 check_collisions 置为 False，而非方案文字中的配置键 other_vehicles_check_collisions=False。
-7. Gymnasium 1.4.0 的 AsyncVectorEnv 默认自动重置为 AutoresetMode.NEXT_STEP；项目显式传 gymnasium.vector.AutoresetMode.SAME_STEP。终止步 next_obs 为重置状态，真实终态来自 info['final_obs']，终态动作掩码来自 info['final_info']['safe_mask']。
-8. NEXT_STEP 模式会在下一调用返回 reward=0 的跨回合伪转移；VectorTransitionProcessor 对该转移标记 valid=False 并跳过写回放池。
+1. `HighwayEnv.default_config()` 默认设置 4 条车道和 50 辆背景车。每个回合最长 40 秒，仿真频率为 15 Hz，决策频率为 1 Hz。默认奖励使用归一化，碰撞项系数为 −1。
+2. `_rewards()` 返回 `collision_reward`、`right_lane_reward`、`high_speed_reward` 和 `on_road_reward`。环境的默认奖励不含配置中的 `lane_change_reward`。速度项使用纵向速度 `speed * cos(heading)`。
+3. `MDPVehicle.DEFAULT_TARGET_SPEEDS` 的默认值为 `[20.0, 25.0, 30.0]`。正式实验将目标速度设为 15、20、25 和 30 m/s 四档。
+4. `KinematicObservation` 的默认参数为 `vehicles_count=5`、`order=sorted` 和 `see_behind=False`。首次观测时生成的 `features_range` 给出归一化前的范围。四车道下，纵向和横向位置范围分别为 [−200, 200] m 和 [−16, 16] m，两个方向的速度范围均为 [−80, 80] m/s。
+5. 当 `see_behind=False` 时，`Road.close_objects_to()` 要求车辆满足 `lane_distance_to(v) > -2 * LENGTH`。排序模式按纵向距离的绝对值从小到大选取前 K−1 辆邻车。因此，可从同一份 K = 10 的观测中分别取前 5、8、10 行，在相同的车流下计算三种观测容量的前车漏检率。
+6. `HighwayEnvFast` 的默认设置为 3 条车道、20 辆背景车、30 秒和 5 Hz。在 `_create_vehicles()` 中，背景车的 `check_collisions` 被设为 `False`，仿真器因此省略了背景车之间的碰撞检查。
 
-## 归一化尺度耦合解析值
+## 回合结束与自动重置
 
-下表由 scripts/audit_sources.py 从 high_speed_reward=0.4 与 right_lane_reward=0.1 计算并写入 results/e1a_reward_scaling.csv，报告图表只读取该表。
+Gymnasium 1.4.0 的 `AsyncVectorEnv` 默认采用 `AutoresetMode.NEXT_STEP`。本项目显式选择 `AutoresetMode.SAME_STEP`。回合结束时，`next_obs` 已经是下一回合的初始观测。当前回合的末次观测与对应的动作掩码分别保存在 `info['final_obs']` 和 `info['final_info']['safe_mask']` 中。
 
-|   collision_reward |   positive_max |   normalized_zero_speed_baseline |   normalized_full_speed_baseline |   speed_plus_lane_dynamic_range |   compression_vs_crash_minus1 |   decoupled_dynamic_range |
-|-------------------:|---------------:|---------------------------------:|---------------------------------:|--------------------------------:|------------------------------:|--------------------------:|
-|                 -1 |            0.5 |                         0.666667 |                          1.66667 |                        1        |                      0.333333 |                       1.1 |
-|                 -3 |            0.5 |                         0.857143 |                          1.28571 |                        0.428571 |                      0.777778 |                       1.1 |
-|                 -5 |            0.5 |                         0.909091 |                          1.18182 |                        0.272727 |                      1.22222  |                       1.1 |
+采用 `NEXT_STEP` 时，回合结束后的下一次调用仅重置环境，返回的奖励为零。`VectorTransitionProcessor` 将这条记录标记为 `valid=False`，不写入经验回放池。
 
-## 与方案措辞的差异
+## 碰撞系数对奖励范围的影响
 
-- 审计脚本不能使用 import gym：当前环境只有 gymnasium。
-- fitz 为弃用别名，PDF 提取使用 pymupdf。
-- 离散速度常量与 fast 环境碰撞开关的源码位置按 1.12.2 修正；结论与方案的安全性判断一致。
+设车辆在路面上行驶，未发生碰撞，也未换道。车辆在最左车道且速度奖励为零时，原始奖励为 0。车辆在最右车道且速度奖励达到上限时，原始奖励为 0.4 + 0.1 = 0.5。若碰撞系数为 c，`HighwayEnv._reward()` 将区间 [c, 0.5] 线性映射到 [0, 1]。前述两种状态的归一化奖励分别为 −c/(0.5−c) 和 1。
+
+- 归一化后的分差 `normalized_absolute_range` 为 0.5/(0.5−c)。按本项目的分项奖励计算，两种状态的分差 `decoupled_dynamic_range` 为 1.1。
+- 对每种奖励函数，分别将 c = −1 时的分差作为基准。取 c = −5 时，默认归一化奖励的相对分差 `speed_plus_lane_dynamic_range` 约为 0.273。其倒数记录在 `compression_vs_crash_minus1` 中。分项奖励的相对分差 `decoupled_relative_range` 恒为 1。
+- 计算程序为 `scripts/audit_sources.py`，结果保存在 `results/e1a_reward_scaling.csv`。
+
+|   collision_reward |   positive_max |   normalized_zero_speed_baseline |   normalized_full_speed_baseline |   normalized_absolute_range |   speed_plus_lane_dynamic_range |   compression_vs_crash_minus1 |   decoupled_dynamic_range |   decoupled_relative_range |
+|-------------------:|---------------:|---------------------------------:|---------------------------------:|----------------------------:|--------------------------------:|------------------------------:|--------------------------:|---------------------------:|
+|                 -1 |            0.5 |                         0.666667 |                                1 |                   0.333333  |                        1        |                       1       |                       1.1 |                          1 |
+|                 -3 |            0.5 |                         0.857143 |                                1 |                   0.142857  |                        0.428571 |                       2.33333 |                       1.1 |                          1 |
+|                 -5 |            0.5 |                         0.909091 |                                1 |                   0.0909091 |                        0.272727 |                       3.66667 |                       1.1 |                          1 |
+
+## 运行环境说明
+
+本脚本使用 `gymnasium` 读取环境参数，使用 `pymupdf` 提取课程说明。离散速度常量和快速环境的碰撞判定方式均按本地安装的源代码核对。

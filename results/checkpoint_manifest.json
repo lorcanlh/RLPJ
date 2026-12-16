@@ -16,10 +16,10 @@
     "parameter_count": 93061,
     "best_step": 9000,
     "best_validation_return": 35.84792424375145,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T1-norm_seed0/ckpt_009000.pt",
+    "best_checkpoint": "results/checkpoints/T1-norm_seed0/ckpt_009000.pt",
     "final_step": 30000,
     "final_validation_return": 26.29411160561411,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T1-norm_seed0/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T1-norm_seed0/final_030000.pt",
     "wall_seconds": 2127.8497964870185
   },
   {
@@ -39,10 +39,10 @@
     "parameter_count": 93061,
     "best_step": 6000,
     "best_validation_return": 35.02800623988792,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T1-norm_seed1/ckpt_006000.pt",
+    "best_checkpoint": "results/checkpoints/T1-norm_seed1/ckpt_006000.pt",
     "final_step": 30000,
     "final_validation_return": 28.575052862740364,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T1-norm_seed1/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T1-norm_seed1/final_030000.pt",
     "wall_seconds": 2282.5119482222944
   },
   {
@@ -62,10 +62,10 @@
     "parameter_count": 93061,
     "best_step": 6000,
     "best_validation_return": 35.71429238962824,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T1-norm_seed2/ckpt_006000.pt",
+    "best_checkpoint": "results/checkpoints/T1-norm_seed2/ckpt_006000.pt",
     "final_step": 30000,
     "final_validation_return": 31.84055996967358,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T1-norm_seed2/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T1-norm_seed2/final_030000.pt",
     "wall_seconds": 2293.4862982183695
   },
   {
@@ -85,10 +85,10 @@
     "parameter_count": 93061,
     "best_step": 30000,
     "best_validation_return": 15.788310810463603,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-base_seed0/ckpt_030000.pt",
+    "best_checkpoint": "results/checkpoints/T2-base_seed0/ckpt_030000.pt",
     "final_step": 30000,
     "final_validation_return": 15.788310810463603,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-base_seed0/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T2-base_seed0/final_030000.pt",
     "wall_seconds": 2105.4285622164607
   },
   {
@@ -108,10 +108,10 @@
     "parameter_count": 93061,
     "best_step": 27000,
     "best_validation_return": 16.082464525257766,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-base_seed1/ckpt_027000.pt",
+    "best_checkpoint": "results/checkpoints/T2-base_seed1/ckpt_027000.pt",
     "final_step": 30000,
     "final_validation_return": 10.494282379305812,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-base_seed1/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T2-base_seed1/final_030000.pt",
     "wall_seconds": 2068.942215880379
   },
   {
@@ -131,10 +131,10 @@
     "parameter_count": 93061,
     "best_step": 30000,
     "best_validation_return": 12.870766886994733,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-base_seed2/ckpt_030000.pt",
+    "best_checkpoint": "results/checkpoints/T2-base_seed2/ckpt_030000.pt",
     "final_step": 30000,
     "final_validation_return": 12.870766886994733,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-base_seed2/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T2-base_seed2/final_030000.pt",
     "wall_seconds": 1990.6971576809883
   },
   {
@@ -154,10 +154,10 @@
     "parameter_count": 93061,
     "best_step": 30000,
     "best_validation_return": 11.93138151229719,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-clc0_seed0/ckpt_030000.pt",
+    "best_checkpoint": "results/checkpoints/T2-sweep-clc0_seed0/ckpt_030000.pt",
     "final_step": 30000,
     "final_validation_return": 11.93138151229719,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-clc0_seed0/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T2-sweep-clc0_seed0/final_030000.pt",
     "wall_seconds": 2495.9581859968603
   },
   {
@@ -177,10 +177,10 @@
     "parameter_count": 93061,
     "best_step": 30000,
     "best_validation_return": 13.05059288925257,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-clc0_seed1/ckpt_030000.pt",
+    "best_checkpoint": "results/checkpoints/T2-sweep-clc0_seed1/ckpt_030000.pt",
     "final_step": 30000,
     "final_validation_return": 13.05059288925257,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-clc0_seed1/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T2-sweep-clc0_seed1/final_030000.pt",
     "wall_seconds": 2522.402326967567
   },
   {
@@ -200,10 +200,10 @@
     "parameter_count": 93061,
     "best_step": 27000,
     "best_validation_return": 15.035717284740826,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-clc0_seed2/ckpt_027000.pt",
+    "best_checkpoint": "results/checkpoints/T2-sweep-clc0_seed2/ckpt_027000.pt",
     "final_step": 30000,
     "final_validation_return": 13.409653894351354,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-clc0_seed2/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T2-sweep-clc0_seed2/final_030000.pt",
     "wall_seconds": 2607.221245875582
   },
   {
@@ -223,10 +223,10 @@
     "parameter_count": 93061,
     "best_step": 24000,
     "best_validation_return": 14.434211929947248,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-crash1_seed0/ckpt_024000.pt",
+    "best_checkpoint": "results/checkpoints/T2-sweep-crash1_seed0/ckpt_024000.pt",
     "final_step": 30000,
     "final_validation_return": 13.877131435542378,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-crash1_seed0/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T2-sweep-crash1_seed0/final_030000.pt",
     "wall_seconds": 2545.914317788556
   },
   {
@@ -246,10 +246,10 @@
     "parameter_count": 93061,
     "best_step": 30000,
     "best_validation_return": 15.250761363232206,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-crash1_seed1/ckpt_030000.pt",
+    "best_checkpoint": "results/checkpoints/T2-sweep-crash1_seed1/ckpt_030000.pt",
     "final_step": 30000,
     "final_validation_return": 15.250761363232206,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-crash1_seed1/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T2-sweep-crash1_seed1/final_030000.pt",
     "wall_seconds": 2541.2230953816324
   },
   {
@@ -269,10 +269,10 @@
     "parameter_count": 93061,
     "best_step": 27000,
     "best_validation_return": 13.503918081311193,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-crash1_seed2/ckpt_027000.pt",
+    "best_checkpoint": "results/checkpoints/T2-sweep-crash1_seed2/ckpt_027000.pt",
     "final_step": 30000,
     "final_validation_return": 12.081253484239777,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-crash1_seed2/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T2-sweep-crash1_seed2/final_030000.pt",
     "wall_seconds": 2538.7413345836103
   },
   {
@@ -292,10 +292,10 @@
     "parameter_count": 93061,
     "best_step": 30000,
     "best_validation_return": 15.231402082007651,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-crash5_seed0/ckpt_030000.pt",
+    "best_checkpoint": "results/checkpoints/T2-sweep-crash5_seed0/ckpt_030000.pt",
     "final_step": 30000,
     "final_validation_return": 15.231402082007651,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-crash5_seed0/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T2-sweep-crash5_seed0/final_030000.pt",
     "wall_seconds": 2621.38371636346
   },
   {
@@ -315,10 +315,10 @@
     "parameter_count": 93061,
     "best_step": 27000,
     "best_validation_return": 13.201653306080127,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-crash5_seed1/ckpt_027000.pt",
+    "best_checkpoint": "results/checkpoints/T2-sweep-crash5_seed1/ckpt_027000.pt",
     "final_step": 30000,
     "final_validation_return": 12.611316176478187,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-crash5_seed1/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T2-sweep-crash5_seed1/final_030000.pt",
     "wall_seconds": 2600.928827472031
   },
   {
@@ -338,10 +338,10 @@
     "parameter_count": 93061,
     "best_step": 27000,
     "best_validation_return": 9.151650766056525,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-crash5_seed2/ckpt_027000.pt",
+    "best_checkpoint": "results/checkpoints/T2-sweep-crash5_seed2/ckpt_027000.pt",
     "final_step": 30000,
     "final_validation_return": 6.146246029377296,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T2-sweep-crash5_seed2/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T2-sweep-crash5_seed2/final_030000.pt",
     "wall_seconds": 2508.1338287889957
   },
   {
@@ -361,10 +361,10 @@
     "parameter_count": 99221,
     "best_step": 27000,
     "best_validation_return": 20.36562287097989,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-iqn_seed0/ckpt_027000.pt",
+    "best_checkpoint": "results/checkpoints/T3-iqn_seed0/ckpt_027000.pt",
     "final_step": 30000,
     "final_validation_return": 17.780609285447827,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-iqn_seed0/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T3-iqn_seed0/final_030000.pt",
     "wall_seconds": 2689.7641544118524
   },
   {
@@ -384,10 +384,10 @@
     "parameter_count": 99221,
     "best_step": 27000,
     "best_validation_return": 21.857783774779218,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-iqn_seed1/ckpt_027000.pt",
+    "best_checkpoint": "results/checkpoints/T3-iqn_seed1/ckpt_027000.pt",
     "final_step": 30000,
     "final_validation_return": 17.459546420283097,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-iqn_seed1/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T3-iqn_seed1/final_030000.pt",
     "wall_seconds": 2769.1790831647813
   },
   {
@@ -407,10 +407,10 @@
     "parameter_count": 99221,
     "best_step": 30000,
     "best_validation_return": 18.816046382595776,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-iqn_seed2/ckpt_030000.pt",
+    "best_checkpoint": "results/checkpoints/T3-iqn_seed2/ckpt_030000.pt",
     "final_step": 30000,
     "final_validation_return": 18.816046382595776,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-iqn_seed2/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T3-iqn_seed2/final_030000.pt",
     "wall_seconds": 2874.4511203113943
   },
   {
@@ -430,10 +430,10 @@
     "parameter_count": 93061,
     "best_step": 30000,
     "best_validation_return": 17.208354028243143,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-stoch-ddqn_seed0/ckpt_030000.pt",
+    "best_checkpoint": "results/checkpoints/T3-stoch-ddqn_seed0/ckpt_030000.pt",
     "final_step": 30000,
     "final_validation_return": 17.208354028243143,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-stoch-ddqn_seed0/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T3-stoch-ddqn_seed0/final_030000.pt",
     "wall_seconds": 2637.8370808977634
   },
   {
@@ -453,10 +453,10 @@
     "parameter_count": 93061,
     "best_step": 30000,
     "best_validation_return": 15.24941547679192,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-stoch-ddqn_seed1/ckpt_030000.pt",
+    "best_checkpoint": "results/checkpoints/T3-stoch-ddqn_seed1/ckpt_030000.pt",
     "final_step": 30000,
     "final_validation_return": 15.24941547679192,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-stoch-ddqn_seed1/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T3-stoch-ddqn_seed1/final_030000.pt",
     "wall_seconds": 1338.5815464034677
   },
   {
@@ -476,10 +476,10 @@
     "parameter_count": 93061,
     "best_step": 27000,
     "best_validation_return": 12.378884452409318,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-stoch-ddqn_seed2/ckpt_027000.pt",
+    "best_checkpoint": "results/checkpoints/T3-stoch-ddqn_seed2/ckpt_027000.pt",
     "final_step": 30000,
     "final_validation_return": 12.30680561872899,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-stoch-ddqn_seed2/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T3-stoch-ddqn_seed2/final_030000.pt",
     "wall_seconds": 1295.2114581186324
   },
   {
@@ -499,10 +499,10 @@
     "parameter_count": 99221,
     "best_step": 21000,
     "best_validation_return": 18.070375293836015,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-stoch-iqn_seed0/ckpt_021000.pt",
+    "best_checkpoint": "results/checkpoints/T3-stoch-iqn_seed0/ckpt_021000.pt",
     "final_step": 30000,
     "final_validation_return": 15.384881886083189,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-stoch-iqn_seed0/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T3-stoch-iqn_seed0/final_030000.pt",
     "wall_seconds": 1868.770752010867
   },
   {
@@ -522,10 +522,10 @@
     "parameter_count": 99221,
     "best_step": 27000,
     "best_validation_return": 17.797586631098515,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-stoch-iqn_seed1/ckpt_027000.pt",
+    "best_checkpoint": "results/checkpoints/T3-stoch-iqn_seed1/ckpt_027000.pt",
     "final_step": 30000,
     "final_validation_return": 16.303205184991015,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-stoch-iqn_seed1/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T3-stoch-iqn_seed1/final_030000.pt",
     "wall_seconds": 1892.8959345724434
   },
   {
@@ -545,10 +545,10 @@
     "parameter_count": 99221,
     "best_step": 24000,
     "best_validation_return": 18.649235878349195,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-stoch-iqn_seed2/ckpt_024000.pt",
+    "best_checkpoint": "results/checkpoints/T3-stoch-iqn_seed2/ckpt_024000.pt",
     "final_step": 30000,
     "final_validation_return": 13.531636394001978,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T3-stoch-iqn_seed2/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T3-stoch-iqn_seed2/final_030000.pt",
     "wall_seconds": 1842.844103520736
   },
   {
@@ -568,10 +568,10 @@
     "parameter_count": 99221,
     "best_step": 27000,
     "best_validation_return": 12.011656914119346,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T4-align_seed0/ckpt_027000.pt",
+    "best_checkpoint": "results/checkpoints/T4-align_seed0/ckpt_027000.pt",
     "final_step": 30000,
     "final_validation_return": 11.309545667489816,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T4-align_seed0/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T4-align_seed0/final_030000.pt",
     "wall_seconds": 2317.2292677015066
   },
   {
@@ -591,10 +591,10 @@
     "parameter_count": 99221,
     "best_step": 30000,
     "best_validation_return": 9.368356594031281,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T4-align_seed1/ckpt_030000.pt",
+    "best_checkpoint": "results/checkpoints/T4-align_seed1/ckpt_030000.pt",
     "final_step": 30000,
     "final_validation_return": 9.368356594031281,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T4-align_seed1/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T4-align_seed1/final_030000.pt",
     "wall_seconds": 2227.6710215993226
   },
   {
@@ -614,10 +614,10 @@
     "parameter_count": 99221,
     "best_step": 6000,
     "best_validation_return": 17.038212351404677,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T4-align_seed2/ckpt_006000.pt",
+    "best_checkpoint": "results/checkpoints/T4-align_seed2/ckpt_006000.pt",
     "final_step": 30000,
     "final_validation_return": 8.831247032736838,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T4-align_seed2/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T4-align_seed2/final_030000.pt",
     "wall_seconds": 2521.0813665557653
   },
   {
@@ -637,10 +637,10 @@
     "parameter_count": 99221,
     "best_step": 30000,
     "best_validation_return": 19.943302507309955,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T5-dr_seed0/ckpt_030000.pt",
+    "best_checkpoint": "results/checkpoints/T5-dr_seed0/ckpt_030000.pt",
     "final_step": 30000,
     "final_validation_return": 19.943302507309955,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T5-dr_seed0/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T5-dr_seed0/final_030000.pt",
     "wall_seconds": 2911.033910544589
   },
   {
@@ -660,10 +660,10 @@
     "parameter_count": 99221,
     "best_step": 21000,
     "best_validation_return": 19.728506262519275,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T5-dr_seed1/ckpt_021000.pt",
+    "best_checkpoint": "results/checkpoints/T5-dr_seed1/ckpt_021000.pt",
     "final_step": 30000,
     "final_validation_return": 17.998131978726192,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T5-dr_seed1/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T5-dr_seed1/final_030000.pt",
     "wall_seconds": 2839.7879166100174
   },
   {
@@ -683,10 +683,10 @@
     "parameter_count": 99221,
     "best_step": 30000,
     "best_validation_return": 17.570508382471083,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T5-dr_seed2/ckpt_030000.pt",
+    "best_checkpoint": "results/checkpoints/T5-dr_seed2/ckpt_030000.pt",
     "final_step": 30000,
     "final_validation_return": 17.570508382471083,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T5-dr_seed2/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T5-dr_seed2/final_030000.pt",
     "wall_seconds": 2761.9203563760966
   },
   {
@@ -706,10 +706,10 @@
     "parameter_count": 99221,
     "best_step": 21000,
     "best_validation_return": 26.754409744367074,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T6-shield_seed0/ckpt_021000.pt",
+    "best_checkpoint": "results/checkpoints/T6-shield_seed0/ckpt_021000.pt",
     "final_step": 30000,
     "final_validation_return": 25.237939970339266,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T6-shield_seed0/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T6-shield_seed0/final_030000.pt",
     "wall_seconds": 2791.2868885807693
   },
   {
@@ -729,10 +729,10 @@
     "parameter_count": 99221,
     "best_step": 24000,
     "best_validation_return": 28.092646074445632,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T6-shield_seed1/ckpt_024000.pt",
+    "best_checkpoint": "results/checkpoints/T6-shield_seed1/ckpt_024000.pt",
     "final_step": 30000,
     "final_validation_return": 25.45998917222046,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T6-shield_seed1/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T6-shield_seed1/final_030000.pt",
     "wall_seconds": 1871.01612008363
   },
   {
@@ -752,10 +752,10 @@
     "parameter_count": 99221,
     "best_step": 24000,
     "best_validation_return": 25.86896967341979,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T6-shield_seed2/ckpt_024000.pt",
+    "best_checkpoint": "results/checkpoints/T6-shield_seed2/ckpt_024000.pt",
     "final_step": 30000,
     "final_validation_return": 25.820893133783557,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T6-shield_seed2/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T6-shield_seed2/final_030000.pt",
     "wall_seconds": 1803.6594041772187
   },
   {
@@ -775,10 +775,10 @@
     "parameter_count": 89701,
     "best_step": 30000,
     "best_validation_return": 23.26277257730643,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T7-attn_seed0/ckpt_030000.pt",
+    "best_checkpoint": "results/checkpoints/T7-attn_seed0/ckpt_030000.pt",
     "final_step": 30000,
     "final_validation_return": 23.26277257730643,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T7-attn_seed0/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T7-attn_seed0/final_030000.pt",
     "wall_seconds": 2450.690290078521
   },
   {
@@ -798,10 +798,10 @@
     "parameter_count": 89701,
     "best_step": 18000,
     "best_validation_return": 30.408938336022707,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T7-attn_seed1/ckpt_018000.pt",
+    "best_checkpoint": "results/checkpoints/T7-attn_seed1/ckpt_018000.pt",
     "final_step": 30000,
     "final_validation_return": 23.387911824119154,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T7-attn_seed1/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T7-attn_seed1/final_030000.pt",
     "wall_seconds": 2453.067007644102
   },
   {
@@ -821,10 +821,10 @@
     "parameter_count": 89701,
     "best_step": 27000,
     "best_validation_return": 25.298254350722836,
-    "best_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T7-attn_seed2/ckpt_027000.pt",
+    "best_checkpoint": "results/checkpoints/T7-attn_seed2/ckpt_027000.pt",
     "final_step": 30000,
     "final_validation_return": 18.5117385064715,
-    "final_checkpoint": "/data/home/linnhaooliu/RLPJ/pj/results/checkpoints/T7-attn_seed2/final_030000.pt",
+    "final_checkpoint": "results/checkpoints/T7-attn_seed2/final_030000.pt",
     "wall_seconds": 2416.478671334684
   }
 ]

@@ -1,12 +1,7 @@
-"""隔离的「速度相关阈值重训 Train+Test Shield」实验 + 两层 Bootstrap。
+"""比较固定车距阈值与随车速变化的阈值在训练和测试中的效果。
 
-与正式 36 run 完全隔离：通过 PJ_SPEED_AWARE_MASK=1 打开 envs/kinematics.py
-里的速度相关掩码（默认关闭），独立 checkpoint 目录与独立 manifest，
-不写 results/checkpoint_manifest.json。
-
-流程：3 个训练种子重训 T6-shield 配置 -> Dense 上 100 个固定测试回合 ->
-与正式 T6_shield__Dense__alpha1p0__train_test 的 3x100 结果配对 ->
-两层 Bootstrap（训练种子 + 测试种子同时重采样，B=10,000）。
+补充实验使用独立的权重目录和模型清单。三个训练种子各对应一个 IQN 模型，
+每个模型在拥挤车流中使用同一组测试种子，与主实验的固定阈值组配对。
 """
 from __future__ import annotations
 
@@ -28,11 +23,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from configs.exp_registry import SEEDS_TEST, SEEDS_VAL
+from configs.exp_registry import SEEDS_TEST, SEEDS_VAL, TRAIN_HYPERPARAMS
 from envs.make_env import make_env
 from scripts.policy_utils import rollout_episode
 from scripts.render_demo import make_agent
 from scripts.train import run_one
+
+if __package__:
+    from .report_plot_style import ACCENT, INK, MUTED, save_report_figure, use_report_fonts
+else:
+    from report_plot_style import ACCENT, INK, MUTED, save_report_figure, use_report_fonts
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
@@ -51,12 +51,13 @@ BOOT_SEED = 20261204
 BASELINE_ID = "T6_shield__Dense__alpha1p0__train_test"
 
 
-def train_all():
+def train_all(legacy_reset_seeds=False):
     CKPT.mkdir(parents=True, exist_ok=True)
     LOGS.mkdir(parents=True, exist_ok=True)
     tasks = [{
         "group_id": GROUP,
         "seed": int(seed),
+        "legacy_reset_seeds": legacy_reset_seeds,
         "num_envs": NUM_ENVS,
         "total_timesteps": TOTAL_TIMESTEPS,
         "checkpoint_every": CHECKPOINT_EVERY,
@@ -113,12 +114,101 @@ def two_level_bootstrap(delta: np.ndarray):
     return float(lo), float(hi), float(p), draws
 
 
+def training_note(steps: int) -> str:
+    hp = TRAIN_HYPERPARAMS
+    baseline = hp["total_timesteps"]
+    decay = hp["epsilon_decay_steps"]
+    updates = int(baseline * hp["utd"])
+    if steps == baseline:
+        return (f"两组每次训练均与环境交互 {baseline:,} 步，更新参数 {updates:,} 次。"
+                f"探索概率 ε 在前 {decay:,} 步内由 {hp['epsilon_start']} 线性降至 {hp['epsilon_end']}，此后保持不变。")
+    note = (f"固定阈值组每次训练 {baseline:,} 步，更新参数 {updates:,} 次。"
+            f"可变阈值组每次训练 {steps:,} 步。")
+    if steps < decay:
+        progress = "一半" if 2 * steps == decay else f" {steps / decay:.1%}"
+        note += (f"按训练设置，探索概率 ε 在前 {decay:,} 步内由 {hp['epsilon_start']} 线性降至 {hp['epsilon_end']}。"
+                 f"可变阈值组结束训练时，这一衰减过程仅完成了{progress}。")
+    return note + "两组训练步数不同，结果仅供探索性比较，无法将差异单独归因于车距阈值。"
+
+
+def write_summary(summary: dict) -> None:
+    """Write the two readable summaries from the saved paired results."""
+    steps = summary["total_timesteps_per_run"]
+    trains = summary["n_train_seeds"]
+    tests = summary["n_paired_episode_seeds"]
+    summary["caveats"] = [
+        "可变阈值组根据本车车速和接近前车的速度调整所需净距。训练和测试时均按此规则选择动作，经验回放也保存了下一状态对应的动作掩码。",
+        training_note(steps),
+        "每次训练均选取验证集平均累计奖励最高的模型。训练步数指每次训练的总步数，选定的模型可能来自更早的训练阶段。",
+        f"对训练种子和测试种子均相同的回合进行配对，再分别对 {trains} 个训练种子和 {tests} 个测试种子有放回地抽样。"
+        f"双向重采样共进行 {summary['n_bootstrap']:,} 次，随机种子为 {summary['bootstrap_seed']}。双侧 p 值采用加一校正。",
+        f"每组仅有 {trains} 次独立训练，置信区间可能偏窄。主实验针对 8 组碰撞率比较进行的 Holm 校正未包括本项比较。结果限于上述训练条件和拥挤车流。",
+    ]
+    stem = "speedaware_retrain" + SUFFIX
+    (RESULTS / (stem + ".json")).write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    lo, hi = summary["ci95"]
+    lines = [
+        f"# 随车速调整车距阈值的 IQN 训练实验（{steps:,} 步）", "",
+        "两组 IQN 均在标准车流中训练，在拥挤车流中测试。训练和测试时均使用动作掩码。"
+        f"固定阈值组采用主实验配置 `{summary['baseline_id']}`，可变阈值组使用随车速变化的阈值重新训练。", "",
+        f"每组使用 {trains} 个训练种子。各模型使用相同的 {tests} 个测试种子，因此每组共测试 {trains * tests} 个回合。"
+        f"两组碰撞率之差（可变阈值组减去固定阈值组）为 {summary['point_estimate_pp']} 个百分点，"
+        f"95% 置信区间为 [{lo:.2f}, {hi:.2f}] 个百分点，双侧 p 值为 {summary['p_two_sided']}。", "",
+        "| 训练种子 | 固定阈值组碰撞率（%） | 可变阈值组碰撞率（%） | 固定阈值组平均车速（m/s） | 可变阈值组平均车速（m/s） |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for r in summary["per_seed"]:
+        lines.append(f"| {r['train_seed']} | {r['fixed_crash_pct']} | {r['speed_aware_crash_pct']} | "
+                     f"{r['fixed_speed_ms']} | {r['speed_aware_speed_ms']} |")
+    lines += ["", "## 训练设置与结果解释", ""] + ["- " + c for c in summary["caveats"]]
+    (RESULTS / (stem + ".md")).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def plot_retraining(summary: dict, draws: np.ndarray, point: float) -> None:
+    """比较各训练种子的碰撞率，并绘制配对差值的双向重采样分布。"""
+    use_report_fonts()
+    fig, (rates, hist) = plt.subplots(1, 2, figsize=(9.4, 3.6), layout="constrained")
+    rows = summary["per_seed"]
+    x = np.arange(len(rows))
+    for offset, field, name, steps, color in (
+        (-0.18, "fixed_crash_pct", "固定阈值", TRAIN_HYPERPARAMS["total_timesteps"], MUTED),
+        (0.18, "speed_aware_crash_pct", "可变阈值", summary["total_timesteps_per_run"], ACCENT),
+    ):
+        bars = rates.bar(x + offset, [r[field] for r in rows], 0.32, color=color,
+                         label=f"{name}（{steps:,} 步）")
+        rates.bar_label(bars, fmt="%g%%", padding=3, fontsize=10, color=INK,
+                        bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.3})
+    rates.set_xticks(x, [f"训练种子 {r['train_seed']}" for r in rows])
+    rates.set_ylabel("碰撞率（%）")
+    rates.set_ylim(0, 115)
+    rates.set_yticks([0, 25, 50, 75, 100])
+    rates.set_title("拥挤车流中各训练种子的碰撞率", pad=26)
+
+    lo, hi = summary["ci95"]
+    hist.hist(draws, bins=55, color="#94BEBB", edgecolor="none")
+    hist.axvline(point, color=ACCENT, lw=2, label=f"点估计 {point:.2f}".replace("-", "−"))
+    hist.axvspan(lo, hi, color=ACCENT, alpha=0.12, zorder=0,
+                 label=f"95% 置信区间 [{lo:.2f}, {hi:.2f}]".replace("-", "−"))
+    hist.axvline(0, color=MUTED, lw=1.2, ls="--")
+    hist.set_xlabel("碰撞率之差（可变阈值组 − 固定阈值组，百分点）")
+    hist.set_ylabel("重采样次数")
+    hist.set_title("碰撞率之差的双向重采样分布", pad=26)
+    for ax in (rates, hist):
+        ax.grid(axis="y")
+        ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1), ncol=2,
+                  handlelength=1.3, handletextpad=0.5, columnspacing=1.3, borderaxespad=0)
+    save_report_figure(fig, "fig_speedaware_retrain" + SUFFIX, FIGS)
+    plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--eval-only", action="store_true")
+    parser.add_argument("--legacy-reset-seeds", action="store_true",
+                        help="Reproduce the original vector reset seeds, including the documented overlap.")
     args = parser.parse_args()
     if not args.eval_only:
-        train_all()
+        train_all(args.legacy_reset_seeds)
 
     context = multiprocessing.get_context("fork")
     with ProcessPoolExecutor(max_workers=3, mp_context=context) as pool:
@@ -156,66 +246,24 @@ def main():
         "total_timesteps_per_run": TOTAL_TIMESTEPS,
         "baseline_id": BASELINE_ID,
         "per_seed": per_seed,
-        "caveats": [
-            "这是真正重新训练的实验：训练探索、回放 TD 目标与评估掩码全部使用速度相关阈值（PJ_SPEED_AWARE_MASK=1），3 个独立训练种子。",
-            f"重训预算为 {TOTAL_TIMESTEPS:,} 环境步（正式组为 30,000 步 / 15,000 updates）；"
-            + ("短预算下 epsilon 衰减未完成、探索率偏高，只作方向性对照。"
-               if TOTAL_TIMESTEPS < 30000 else "与正式组同预算，可直接比较绝对性能。"),
-            "两层 Bootstrap 同时重采样 3 个训练种子与 100 个配对测试回合，B=10,000，固定种子 20261204；p 值加一校正。",
-            "只有 3 个独立训练重复，训练层重采样信息有限；区间仍偏乐观，结论限定在该训练预算与 Dense 设定。",
-            "单组单对比，未做多重比较校正；这不是对全部 8 组碰撞率结论的重新检验。",
-        ],
     }
-    (RESULTS / ("speedaware_retrain" + SUFFIX + ".json")).write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-    lines = ["# 速度相关阈值重训 Train+Test Shield（两层 Bootstrap）", "",
-             f"- 3 个训练种子 × {TOTAL_TIMESTEPS:,} 步重训；Dense 上 3 × 100 个固定测试回合；对照组 {BASELINE_ID}。",
-             f"- 碰撞率差（重训 − 固定阈值训练）= {summary['point_estimate_pp']} 个百分点，"
-             f"两层 95% CI [{lo:.2f}, {hi:.2f}]，双侧 p = {p:.4f}。",
-             "", "| 训练种子 | 固定阈值碰撞率 % | 速度相关重训碰撞率 % | 固定阈值速度 | 重训速度 |",
-             "| --- | --- | --- | --- | --- |"]
-    for r in per_seed:
-        lines.append(f"| {r['train_seed']} | {r['fixed_crash_pct']} | {r['speed_aware_crash_pct']} | "
-                     f"{r['fixed_speed_ms']} | {r['speed_aware_speed_ms']} |")
-    lines += ["", "## 口径与边界", ""] + ["- " + c for c in summary["caveats"]]
-    (RESULTS / ("speedaware_retrain" + SUFFIX + ".md")).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_summary(summary)
 
     tex = ["% 由 scripts/train_speedaware_shield.py 生成，勿手工编辑。",
-           r"\begin{table}[htbp]\centering\footnotesize",
-           r"\caption{速度相关阈值重训 Train+Test Shield 与固定阈值组的逐训练种子对照。}",
-           r"\begin{tabular}{ccccc}\toprule",
-           r"种子 & 固定阈值碰撞率 \% & 重训碰撞率 \% & 固定阈值速度 & 重训速度 \\\midrule"]
+           r"\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{5pt}",
+           r"\caption{拥挤车流下各训练种子的测试结果。固定阈值组训练 30,000 步，"
+           rf"阈值随速度变化的组训练 {TOTAL_TIMESTEPS:,} 步。}}",
+           r"\begin{tabular}{crrrr}\toprule",
+           r"训练种子 & \multicolumn{2}{c}{碰撞率 (\%)} & \multicolumn{2}{c}{平均车速 (m/s)} \\",
+           r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
+           r" & 固定阈值 & 阈值随速度变化 & 固定阈值 & 阈值随速度变化 \\\midrule"]
     for r in per_seed:
         tex.append(f"{r['train_seed']} & {r['fixed_crash_pct']} & {r['speed_aware_crash_pct']} & "
                    f"{r['fixed_speed_ms']} & {r['speed_aware_speed_ms']} " + r"\\")
     tex += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     (TABLES / ("speedaware_retrain" + SUFFIX + "_table.tex")).write_text("\n".join(tex) + "\n", encoding="utf-8")
 
-    fig, axes = plt.subplots(1, 2, figsize=(9.4, 3.4))
-    x = np.arange(3)
-    w = 0.36
-    axes[0].bar(x - w / 2, [r["fixed_crash_pct"] for r in per_seed], w,
-                label="fixed-threshold training", color="#526579")
-    axes[0].bar(x + w / 2, [r["speed_aware_crash_pct"] for r in per_seed], w,
-                label="speed-aware retraining", color="#178f85")
-    axes[0].set_xticks(x)
-    axes[0].set_xticklabels(["seed 0", "seed 1", "seed 2"], fontsize=9)
-    axes[0].set_ylabel("crash rate (%)", fontsize=11)
-    axes[0].set_title("Per-training-seed crash rate (Dense)", fontsize=11)
-    axes[0].legend(frameon=False, fontsize=8)
-    axes[1].hist(draws, bins=55, color="#9fb8cb", edgecolor="none")
-    axes[1].axvline(float(delta.mean()), color="#178f85", lw=2, label="point estimate")
-    axes[1].axvline(0, color="#13263d", lw=1.2, ls="--")
-    axes[1].set_xlabel("crash-rate difference (pp), two-level bootstrap", fontsize=10)
-    axes[1].set_title(f"95% CI [{lo:.2f}, {hi:.2f}]", fontsize=11)
-    axes[1].legend(frameon=False, fontsize=8)
-    for ax in axes:
-        ax.tick_params(labelsize=9)
-    fig.tight_layout()
-    fig.savefig(FIGS / ("fig_speedaware_retrain" + SUFFIX + ".png"), dpi=200, bbox_inches="tight")
-    fig.savefig(FIGS / ("fig_speedaware_retrain" + SUFFIX + ".pdf"), bbox_inches="tight")
-    plt.close(fig)
+    plot_retraining(summary, draws, float(delta.mean()))
 
     print(json.dumps({"point_estimate_pp": summary["point_estimate_pp"],
                       "ci95": summary["ci95"], "p": summary["p_two_sided"],

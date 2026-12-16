@@ -1,10 +1,4 @@
-"""第三轮 P2：Shield 反常结果的机制分析与速度相关阈值实验。
-
-两部分数据都是真实计算：
-1) 从 results/eval_episodes.csv 按速度分层，检查暴露量与危险 TTC 分母偏差；
-2) 不重训，在同一批固定测试种子上比较固定 12 m 阈值与速度/接近速度相关阈值的
-   TTC 规则基线（4 密度 x 2 规则 x 100 回合）。
-"""
+"""按回合平均车速汇总 IQN 的测试结果，并比较规则策略的两种车距阈值。"""
 from __future__ import annotations
 
 import json
@@ -21,6 +15,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+if __package__:
+    from .report_plot_style import ACCENT, MUTED, NEG, save_report_figure, use_report_fonts
+else:
+    from report_plot_style import ACCENT, MUTED, NEG, save_report_figure, use_report_fonts
+
 from agents.rule_baseline import RuleBaseline
 from configs.exp_registry import K_E0, SEEDS_TEST
 from envs.kinematics import feature_ranges_from_env, parse_observation
@@ -36,7 +35,11 @@ KEY_IDS = {
     "Test-Only": "T3_iqn__Dense__alpha1p0__test_only",
     "Train+Test": "T6_shield__Dense__alpha1p0__train_test",
 }
-LABEL_EN = {"无护栏": "no shield", "Test-Only": "test-only", "Train+Test": "train+test"}
+MASK_LABELS = {"无护栏": "未使用", "Test-Only": "仅测试时使用", "Train+Test": "训练和测试均使用"}
+DENSITY_LABELS = {"Sparse": "稀疏", "Nominal": "标准", "Dense": "拥挤", "Ultra-Dense": "超密"}
+RULE_LABELS = {"fixed": "固定", "speed_aware": "随车速变化"}
+# Keep the stored category keys. pd.cut uses intervals closed on the right.
+SPEED_BINS = {"<20": "(0, 20]", "20-24": "(20, 24]", "24-28": "(24, 28]", ">=28": "(28, 100]"}
 
 
 def compute_mask(obs, ranges, speed_aware: bool) -> np.ndarray:
@@ -113,7 +116,7 @@ def main() -> None:
     sub = ep[ep.eval_id.isin(KEY_IDS.values())].copy()
     sub["mode"] = sub.eval_id.map({v: k for k, v in KEY_IDS.items()})
     sub["speed_bin"] = pd.cut(sub.mean_speed_ms, [0, 20, 24, 28, 100],
-                              labels=["<20", "20-24", "24-28", ">=28"])
+                              labels=list(SPEED_BINS))
     strat = (sub.groupby(["mode", "speed_bin"], observed=True)
              .agg(n=("episode_seed", "size"), crash_pct=("crash_rate_pct", "mean"),
                   length=("episode_length", "mean"), danger_pct=("danger_ttc_pct", "mean"),
@@ -122,7 +125,7 @@ def main() -> None:
     strat["danger_frames_abs"] = strat.danger_pct / 100.0 * strat.length
     strat = strat.round(2)
 
-    experiment_csv = RESULTS / "shield_threshold_experiment.csv"
+    experiment_csv = RESULTS / "analysis/shield_threshold_experiment.csv"
     if experiment_csv.exists():
         # 已跑过的探索性仿真直接复用，重跑脚本只重建表格与图
         both = pd.read_csv(experiment_csv)
@@ -143,68 +146,84 @@ def main() -> None:
         "stratified": strat.to_dict("records"),
         "rule_experiment": rule_summary.to_dict("records"),
         "caveats": [
-            "速度分层使用回合级 mean_speed_ms，是策略结果而非外生处理，不能作因果解释。",
-            "危险 TTC 帧占比的分母是实际存活帧数；以 danger_pct/100 x episode_length 估算绝对危险帧数，仅用于观察分母偏差。",
-            "速度相关阈值实验不重训任何策略，只检验启发式阈值本身的能力边界；不能据此判定 Train+Test Shield 的反常是否消失。",
-            "固定阈值为 12 m / TTC 2 s；速度相关版本按接近速度与自车速度增大所需净距。",
+            "回合平均车速受策略选择和回合时长影响。按平均车速分组的结果只能说明相关性，无法据此推断车速变化对碰撞率的因果效应。",
+            "危险步占比以每个回合实际经历的决策步数为分母。表中每回合危险步数由组内平均危险步占比乘以平均回合长度估算，与直接计算每回合危险步数再求平均可能有差异。",
+            "车距阈值实验使用规则策略。对固定 IQN 模型更换阈值的比较见 shield_inference_threshold.md。",
+            "固定阈值要求换道时目标车道的前车净距大于 12 米，预计碰撞时间大于 2 秒。可变阈值还根据本车车速和接近前车的速度调整所需净距和预计碰撞时间下限。",
         ],
     }
-    (RESULTS / "shield_mechanism.json").write_text(
+    (RESULTS / "analysis/shield_mechanism.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    lines = ["# Shield 失效机制：分层分析与阈值实验", "",
-             "## 按速度分层的回合级结果（Dense）", "",
-             "| 模式 | 速度箱 m/s | 回合数 | 碰撞率 % | 回合长度 | 危险 TTC % | 绝对危险帧 | 护栏触发 % |",
+    lines = ["# 动作掩码、平均车速与碰撞率", "",
+             "## 拥挤车流中 IQN 按回合平均车速分组的结果", "",
+             "每种动作掩码设置均测试了 300 个回合。车速区间不含左端点，包含右端点。"
+             "训练和测试均使用掩码时，所有回合的平均车速都超过了 20 m/s，因此第一个区间没有碰撞率估计值。", "",
+             "| 动作掩码 | 平均车速区间（m/s） | 回合数 | 碰撞率（%） | 平均回合长度（步） | 危险步占比（%） | 每回合危险步数估计值 | 掩码触发率（%） |",
              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in strat.to_dict("records"):
-        lines.append(f"| {r['mode']} | {r['speed_bin']} | {r['n']} | {r['crash_pct']} | "
+        lines.append(f"| {MASK_LABELS[r['mode']]} | {SPEED_BINS[r['speed_bin']]} | {r['n']} | {r['crash_pct']} | "
                      f"{r['length']} | {r['danger_pct']} | {r['danger_frames_abs']} | {r['trigger_pct']} |")
-    lines += ["", f"## 固定阈值 vs 速度相关阈值（TTC 规则基线，每规则每密度 {N_EPISODES} 回合，探索性）", "",
-              "| 密度 | 规则 | 碰撞率 % | 平均速度 m/s | 危险 TTC % | 回合长度 |",
+    lines += ["", "## 规则策略在两种车距阈值下的表现", "",
+              f"在每种车流中，两种阈值均使用相同的 {N_EPISODES} 个测试种子。"
+              "在四种车流中，两种阈值下的碰撞率均相同。", "",
+              "| 测试车流 | 车距阈值 | 碰撞率（%） | 平均车速（m/s） | 危险步占比（%） | 平均回合长度（步） |",
               "| --- | --- | --- | --- | --- | --- |"]
-    for r in rule_summary.to_dict("records"):
-        lines.append(f"| {r['density']} | {r['rule']} | {r['crash_pct']} | "
+    ordered_rules = rule_summary.set_index(["density", "rule"]).loc[
+        pd.MultiIndex.from_product([DENSITIES, list(RULE_LABELS)])].reset_index()
+    for r in ordered_rules.to_dict("records"):
+        lines.append(f"| {DENSITY_LABELS[r['density']]} | {RULE_LABELS[r['rule']]} | {r['crash_pct']} | "
                      f"{r['speed_ms']} | {r['danger_pct']} | {r['length']} |")
-    lines += ["", "## 口径与边界", ""] + ["- " + c for c in out["caveats"]]
-    (RESULTS / "shield_mechanism.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lines += ["", "## 指标定义与适用范围", ""] + ["- " + c for c in out["caveats"]]
+    (RESULTS / "analysis/shield_mechanism.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     tex = ["% 由 scripts/analyze_shield_mechanism.py 生成，勿手工编辑。",
            r"\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}",
-           r"\caption{固定阈值与速度相关阈值的 TTC 规则基线对照（各密度每规则 30 回合，探索性）。}",
+           r"\caption{两种车距阈值下规则策略的测试结果。每种车流中，每套规则各测试 30 个回合。}",
            r"\begin{tabular}{lccccc}\toprule",
-           r"密度 & 规则 & 碰撞率 \% & 速度 m/s & 危险 TTC \% & 回合长度 \\\midrule"]
+           r"车流 & 车距阈值 & 碰撞率 (\%) & 平均车速 (m/s) & 危险步占比 (\%) & 回合长度（步） \\\midrule"]
+    densities = {"Sparse": "稀疏", "Nominal": "标准", "Dense": "拥挤", "Ultra-Dense": "超密"}
     for r in rule_summary.to_dict("records"):
-        rule_label = "speed-aware" if r["rule"] == "speed_aware" else r["rule"]
-        tex.append(f"{r['density'].replace('-', '--')} & {rule_label} & {r['crash_pct']} & "
+        rule_label = {"speed_aware": "随速度变化", "fixed": "固定"}[r["rule"]]
+        tex.append(f"{densities[r['density']]} & {rule_label} & {r['crash_pct']} & "
                    f"{r['speed_ms']} & {r['danger_pct']} & {r['length']} " + r"\\")
     tex += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     (TABLES / "shield_mechanism_table.tex").write_text("\n".join(tex) + "\n", encoding="utf-8")
 
-    fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.6))
-    for mode, part in strat.groupby("mode"):
-        axes[0].plot(np.arange(len(part)), part.crash_pct, "o-",
-                     label=LABEL_EN.get(mode, mode), linewidth=2)
-    axes[0].set_xticks(np.arange(4))
-    axes[0].set_xticklabels(["<20", "20-24", "24-28", ">=28"], fontsize=10)
-    axes[0].set_ylabel("crash rate (%)", fontsize=11)
-    axes[0].set_xlabel("episode mean speed (m/s)", fontsize=11)
-    axes[0].set_title("Dense: crash rate by speed bin", fontsize=12)
-    axes[0].legend(frameon=False, fontsize=9)
+    use_report_fonts()
+    fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.8), layout="constrained")
+    ax = axes[0]
+    ax.set_title("不同动作掩码设置下 IQN 的碰撞率")
+    speeds = np.arange(len(SPEED_BINS))
+    # 分组前固定区间的顺序。没有样本的区间保留空位，不记为零碰撞率。
+    for offset, mode, color in ((-0.26, "无护栏", MUTED), (0, "Test-Only", ACCENT),
+                                (0.26, "Train+Test", NEG)):
+        rates = strat[strat["mode"] == mode].set_index("speed_bin").crash_pct.reindex(SPEED_BINS)
+        ax.bar(speeds + offset, rates, 0.235, color=color, label=MASK_LABELS[mode])
+        for x in speeds[rates.isna()]:
+            ax.text(x + offset, 4, "无样本", rotation=90, ha="center", va="bottom",
+                    color=color, fontsize=9)
+    ax.set_xticks(speeds, list(SPEED_BINS.values()))
+    ax.set_ylim(0, 106)
+    ax.set_xlabel("拥挤车流中的回合平均车速区间（m/s）")
+    ax.legend(ncols=3, loc="upper center", bbox_to_anchor=(0.5, -0.23),
+              handlelength=1.1, handletextpad=0.5, columnspacing=1)
+
+    ax = axes[1]
+    ax.set_title("不同车距阈值下规则策略的碰撞率")
     x = np.arange(len(DENSITIES))
-    w = 0.36
-    for offset, rule, color in ((-w / 2, "fixed", "#526579"), (w / 2, "speed_aware", "#178f85")):
-        part = rule_summary[rule_summary.rule == rule]
-        axes[1].bar(x + offset, part.crash_pct, w, label=rule, color=color)
-    axes[1].set_xticks(x)
-    axes[1].set_xticklabels(DENSITIES, fontsize=9)
-    axes[1].set_ylabel("crash rate (%)", fontsize=11)
-    axes[1].set_title("Fixed vs speed-aware threshold", fontsize=12)
-    axes[1].legend(frameon=False, fontsize=9)
+    for offset, rule, color in ((-0.205, "fixed", MUTED), (0.205, "speed_aware", ACCENT)):
+        rates = ordered_rules[ordered_rules.rule == rule].crash_pct
+        bars = ax.bar(x + offset, rates, 0.38, label=RULE_LABELS[rule], color=color)
+        ax.bar_label(bars, fmt="%g", padding=3, fontsize=9)
+    ax.set_ylim(0, 31)
+    ax.set_xticks(x, [DENSITY_LABELS[d] for d in DENSITIES])
+    ax.set_xlabel("测试车流")
+    ax.legend(ncols=2, loc="upper center", bbox_to_anchor=(0.5, -0.23), handlelength=1.3)
     for ax in axes:
-        ax.tick_params(labelsize=10)
-    fig.tight_layout()
-    fig.savefig(FIGS / "fig_shield_mechanism.png", dpi=200, bbox_inches="tight")
-    fig.savefig(FIGS / "fig_shield_mechanism.pdf", bbox_inches="tight")
+        ax.set_ylabel("碰撞率（%）")
+        ax.grid(axis="y")
+    save_report_figure(fig, "fig_shield_mechanism", FIGS)
     plt.close(fig)
 
     print("wrote shield_mechanism.json/md, shield_threshold_experiment.csv, "

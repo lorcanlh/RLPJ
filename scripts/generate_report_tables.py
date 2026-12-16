@@ -155,12 +155,29 @@ def write_macros(summary, paired, e0, e1a, versions, benchmark, checkpoints, dem
     return significant, stoch_significant
 
 
+TRAFFIC_LABELS = {
+    "Sparse": "稀疏", "Nominal": "标准", "Dense": "拥挤", "Ultra-Dense": "超密",
+    "Nominal-Stoch": "随机减速",
+}
+MASK_LABELS = {"no": "不使用", "test_only": "仅测试", "train_test": "训练与测试"}
+PAIRED_LABELS = {
+    "E2_Nominal_alpha0p25_minus_alpha1": r"标准车流，$\alpha=0.25$ 与 $1$",
+    "E2_Nominal_IQN_minus_DDQN": "标准车流，IQN 与 Double DQN",
+    "E2_Stoch_alpha0p25_minus_alpha1": r"随机减速，$\alpha=0.25$ 与 $1$",
+    "E2_Align_minus_ZeroRetrain": r"标准车流，$\alpha_{\rm train}=0.25$ 与 $1$",
+    "E4_Dense_TestOnly_minus_No": "拥挤车流，掩码（仅测试）与无掩码",
+    "E4_Dense_TrainTest_minus_TestOnly": "拥挤车流，掩码（训练和测试）与掩码（仅测试）",
+    "E3_UltraDense_DR_minus_NominalTrain": "超密车流，混合密度训练与标准车流训练",
+    "E5_Dense_Attention_minus_MLP": "拥挤车流，注意力编码器与 MLP",
+}
+
+
 def write_e0_table(e0):
     lines = [
         r"\begin{table}[htbp]", r"\centering",
-        r"\caption{E0：四档密度下本车道 60 m 内最近前车在前缀 $K$ 槽位的漏检率（单位：\%）。}",
+        r"\caption{不同观测行数下的前车漏检率（\%）。只统计同车道前方 60 m 内有车的时刻。}",
         r"\begin{tabular}{lccc}", r"\toprule",
-        r"密度 & $K=5$ & $K=8$ & $K=10$ \\", r"\midrule",
+        r"车流密度 & $K=5$ & $K=8$ & $K=10$ \\", r"\midrule",
     ]
     if e0 is None:
         lines.append(r"暂无数据 & -- & -- & -- \\")
@@ -170,7 +187,7 @@ def write_e0_table(e0):
             for k in (5, 8, 10):
                 row = e0[(e0["density"] == density) & (e0["prefix_k"] == k)]
                 cells.append(fmt(row["mean_front_occlusion_pct"].iloc[0]) if len(row) else "--")
-            lines.append(f"{tex_escape(density)} & {cells[0]} & {cells[1]} & {cells[2]} \\\\")
+            lines.append(f"{TRAFFIC_LABELS[density]} & {cells[0]} & {cells[1]} & {cells[2]} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     (TABLES / "e0_occlusion_table.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -178,15 +195,23 @@ def write_e0_table(e0):
 def write_e1a_table(e1a):
     lines = [
         r"\begin{table}[htbp]", r"\centering",
-        r"\caption{E1a：默认奖励归一化下碰撞惩罚与速度/车道奖励动态范围的尺度耦合。}",
-        r"\begin{tabular}{cccc}", r"\toprule",
-        r"collision\_reward & 零速基线 & 满速基线 & 速度/车道动态范围 \\", r"\midrule",
+        r"\caption{车辆在道路上且未碰撞时，默认归一化奖励的取值范围。"
+        r"最小值对应最左车道和最低速度奖励，最大值对应最右车道和最高速度奖励。"
+        r"相对分差以碰撞系数为 $-1$ 时的绝对分差为基准。}",
+        r"\begin{tabular}{ccccc}", r"\toprule",
+        r"碰撞系数 & 最小值 & 最大值 & 绝对分差 & 相对分差 \\", r"\midrule",
     ]
     if e1a is None:
-        lines.append(r"-- & -- & -- & -- \\")
+        lines.append(r"-- & -- & -- & -- & -- \\")
     else:
         for _, row in e1a.iterrows():
-            lines.append(f"{fmt(row['collision_reward'], 1)} & {fmt(row['normalized_zero_speed_baseline'], 3)} & {fmt(row['normalized_full_speed_baseline'], 3)} & {fmt(row['speed_plus_lane_dynamic_range'], 3)} \\\\")
+            lines.append(" & ".join([
+                fmt(row["collision_reward"], 1),
+                fmt(row["normalized_zero_speed_baseline"], 3),
+                fmt(row["normalized_full_speed_baseline"], 3),
+                fmt(row["normalized_absolute_range"], 3),
+                fmt(row["speed_plus_lane_dynamic_range"], 3),
+            ]) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     (TABLES / "e1a_scaling_table.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -212,14 +237,14 @@ def write_eval_summary_table(summary):
     ]
     lines = [
         r"\begingroup\footnotesize\setlength{\tabcolsep}{2pt}",
-        r"\begin{longtable}{@{}llllcccrc@{}}",
-        r"\caption{固定测试集关键配置汇总（均值；碰撞率、危险 TTC 占比与护栏触发率单位为 \%）。}\\",
+        r"\begin{longtable}{@{}llclrrrr@{}}",
+        r"\caption{原测试集上各组的平均表现。碰撞率和危险步占比以百分数表示，车速单位为 m/s，换道频率为每分钟目标车道改变的次数。}\\",
         r"\toprule",
-        r"训练组 & 测试环境 & $\alpha_{\rm eval}$ & 护栏 & 碰撞率 & 速度 & 危险 TTC & 换道/min \\",
+        r"训练组 & 测试车流 & $\alpha_{\rm eval}$ & 掩码使用阶段 & 碰撞率 & 平均车速 & 危险步占比 & 换道频率 \\",
         r"\midrule", r"\endfirsthead",
         r"\multicolumn{8}{c}{续表}\\", r"\toprule",
-        r"训练组 & 测试环境 & $\alpha_{\rm eval}$ & 护栏 & 碰撞率 & 速度 & 危险 TTC & 换道/min \\",
-        r"\midrule", r"\endhead", r"\bottomrule", r"\endfoot", r"\endlastfoot",
+        r"训练组 & 测试车流 & $\alpha_{\rm eval}$ & 掩码使用阶段 & 碰撞率 & 平均车速 & 危险步占比 & 换道频率 \\",
+        r"\midrule", r"\endhead", r"\bottomrule", r"\endfoot",
     ]
     if summary is None:
         lines.append(r"-- & -- & -- & -- & -- & -- & -- & -- \\")
@@ -230,7 +255,7 @@ def write_eval_summary_table(summary):
                 continue
             r = rows.iloc[0]
             lines.append(" & ".join([
-                tex_escape(group), tex_escape(env), fmt(alpha, 2), tex_escape(shield),
+                tex_escape(group), TRAFFIC_LABELS[env], fmt(alpha, 2), MASK_LABELS[shield],
                 fmt(r["crash_rate_pct_mean"]), fmt(r["mean_speed_ms_mean"]),
                 fmt(r["danger_ttc_pct_mean"]), fmt(r["actual_lc_per_min_mean"]),
             ]) + r" \\")
@@ -242,21 +267,23 @@ def write_eval_summary_table(summary):
 def write_paired_table(paired):
     lines = [
         r"\begingroup\footnotesize\setlength{\tabcolsep}{2pt}",
-        r"\begin{longtable}{@{}p{4.6cm}p{3.0cm}rrrc@{}}",
-        r"\caption{按相同测试回合种子、跨训练种子平均后的配对 Bootstrap 95\% 置信区间。}\\",
+        r"\begin{longtable}{@{}lcrrrc@{}}",
+        r"\caption{原测试集上的配对差值及其条件 95\% 置信区间。差值为前者减后者。碰撞率差的单位为百分点，平均车速差的单位为 m/s。}\\",
         r"\toprule",
-        r"对比 & 指标 & 左减右均值 & CI 下界 & CI 上界 & CI 是否排除 0 \\",
+        r"比较对象 & 指标 & 平均差值 & 下限 & 上限 & 排除零 \\",
         r"\midrule", r"\endfirsthead",
         r"\multicolumn{6}{c}{续表}\\", r"\toprule",
-        r"对比 & 指标 & 左减右均值 & CI 下界 & CI 上界 & CI 是否排除 0 \\",
-        r"\midrule", r"\endhead", r"\bottomrule", r"\endfoot", r"\endlastfoot",
+        r"比较对象 & 指标 & 平均差值 & 下限 & 上限 & 排除零 \\",
+        r"\midrule", r"\endhead", r"\bottomrule", r"\endfoot",
     ]
     if paired is None or paired.empty:
         lines.append(r"-- & -- & -- & -- & -- & -- \\")
     else:
         for _, r in paired.iterrows():
             lines.append(" & ".join([
-                breakable_identifier(r["comparison"]), breakable_identifier(r["metric"]),
+                PAIRED_LABELS.get(r["comparison"], breakable_identifier(r["comparison"])),
+                {"crash_rate_pct": "碰撞率", "mean_speed_ms": "平均车速"}.get(
+                    r["metric"], breakable_identifier(r["metric"])),
                 fmt(r["mean_diff_left_minus_right"]), fmt(r["ci95_low"]), fmt(r["ci95_high"]),
                 "是" if bool(r["ci_excludes_zero"]) else "否",
             ]) + r" \\")
@@ -265,23 +292,49 @@ def write_paired_table(paired):
     (TABLES / "paired_ci_table.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def supplemental_models():
+    """Keep the original 36 training runs separate from the added controls."""
+    for name, label in (
+        ("speedaware_checkpoint_manifest", "可变阈值，6,000 步"),
+        ("speedaware_checkpoint_manifest_full", "可变阈值，30,000 步"),
+        ("ppo/checkpoint_manifest", "PPO，分项奖励"),
+        ("ppo_norm/checkpoint_manifest", "PPO，归一化奖励"),
+        ("replication/checkpoint_manifest", "IQN，新模型复核"),
+    ):
+        entries = read_json(name + ".json")
+        expected = [3, 4, 5] if name.startswith("replication/") else [0, 1, 2]
+        if not isinstance(entries, list) or sorted(r["seed"] for r in entries) != expected:
+            raise ValueError(f"{name} 缺少完整的验证选模记录")
+        for row in sorted(entries, key=lambda r: r["seed"]):
+            if name.startswith("ppo"):
+                path = RESULTS / Path(name).parent / f"training_seed{row['seed']}.jsonl"
+                last = json.loads(path.read_text(encoding="utf-8").splitlines()[-1])
+                if last["train_seed"] != row["seed"] or last["step"] != row["total_timesteps"]:
+                    raise ValueError(f"{path} 的最后一次验证与训练清单不符")
+                row = dict(row, final_validation_return=last["validation_mean_return"])
+            yield dict(row, group_id=label)
+
+
 def write_checkpoint_table(checkpoints):
     lines = [
         r"\begin{longtable}{lcrrr}",
-        r"\caption{验证集平均累计回报最高 checkpoint 的选择结果。}\\",
-        r"\toprule", r"训练组 & 种子 & 最优步数 & 最优验证回报 & 最终验证回报 \\", r"\midrule",
+        r"\caption{主实验和补充实验的模型选择结果。验证值为每回合累计奖励的平均值。除标明 6,000 步的一组外，末次验证均在第 30,000 步进行。}\\",
+        r"\toprule", r"训练组 & 训练种子 & 所选步数 & 最高验证值 & 末次验证值 \\", r"\midrule",
         r"\endfirsthead", r"\multicolumn{5}{c}{续表}\\", r"\toprule",
-        r"训练组 & 种子 & 最优步数 & 最优验证回报 & 最终验证回报 \\", r"\midrule",
-        r"\endhead", r"\bottomrule", r"\endfoot", r"\endlastfoot",
+        r"训练组 & 训练种子 & 所选步数 & 最高验证值 & 末次验证值 \\", r"\midrule",
+        r"\endhead", r"\bottomrule", r"\endfoot",
     ]
     if not checkpoints:
         lines.append(r"-- & -- & -- & -- & -- \\")
     else:
-        for e in sorted(checkpoints, key=lambda x: (x["group_id"], int(x["seed"]))):
-            lines.append(" & ".join([
-                tex_escape(e["group_id"]), fmt(int(e["seed"]), 0), fmt(e["best_step"], 0),
-                fmt(e["best_validation_return"]), fmt(e.get("final_validation_return")),
-            ]) + r" \\")
+        main_rows = sorted(checkpoints, key=lambda x: (x["group_id"], int(x["seed"])))
+        for section, data in [("主实验", main_rows), ("补充实验", supplemental_models())]:
+            lines.append(r"\multicolumn{5}{l}{\textbf{" + section + r"}} \\*")
+            for e in data:
+                lines.append(" & ".join([
+                    tex_escape(e["group_id"]), fmt(int(e["seed"]), 0), fmt(e["best_step"], 0),
+                    fmt(e["best_validation_return"]), fmt(e.get("final_validation_return")),
+                ]) + r" \\")
     lines.append(r"\end{longtable}")
     (TABLES / "checkpoint_table.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -289,44 +342,50 @@ def write_checkpoint_table(checkpoints):
 def write_reproducibility_table(versions, benchmark, checkpoints, episodes, demo, figures):
     lines = [
         r"\begin{table}[htbp]", r"\centering",
-        r"\caption{复现实验的锁定环境与产出规模。}",
+        r"\caption{实验所用软件的版本、仿真速度及主实验规模。}",
         r"\begin{tabular}{ll}", r"\toprule", r"项目 & 数值 \\", r"\midrule",
         f"Python / Gymnasium / highway-env / torch & {tex_escape(versions.get('python','--'))} / {tex_escape(versions.get('gymnasium','--'))} / {tex_escape(versions.get('highway_env','--'))} / {tex_escape(versions.get('torch','--'))} \\\\",
-        f"并行环境数 / 实测吞吐（steps/s） & {fmt(benchmark.get('parallel_envs'),0)} / {fmt(benchmark.get('chosen_grid_steps_per_second'),1)} \\\\",
-        f"正式训练 run 数 / 测试逐回合记录数 & {fmt(len(checkpoints),0)} / {fmt(episodes,0)} \\\\",
-        f"演示视频数 / 图表对数 & {fmt(demo.get('video_count'),0)} / {fmt(figures.get('count'),0)} \\\\",
+        f"速度测试的并行环境数 / 每秒仿真步数 & {fmt(benchmark.get('parallel_envs'),0)} / {fmt(benchmark.get('chosen_grid_steps_per_second'),1)} \\\\",
+        f"主实验训练次数 / 测试回合数 & {fmt(len(checkpoints),0)} / {fmt(episodes,0)} \\\\",
+        f"演示视频数 / 主实验结果图数 & {fmt(demo.get('video_count'),0)} / {fmt(figures.get('count'),0)} \\\\",
         r"\bottomrule", r"\end{tabular}", r"\end{table}",
     ]
     (TABLES / "reproducibility_table.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def write_findings(significant, stoch_significant, summary, paired):
-    alpha_diff = paired_value(paired, "E2_Nominal_alpha0p25_minus_alpha1", "crash_rate_pct", "mean_diff_left_minus_right")
-    stoch_diff = paired_value(paired, "E2_Stoch_alpha0p25_minus_alpha1", "crash_rate_pct", "mean_diff_left_minus_right")
-    shield_diff = paired_value(paired, "E4_Dense_TestOnly_minus_No", "crash_rate_pct", "mean_diff_left_minus_right")
-    dr_diff = value(summary, "T5-dr", "Ultra-Dense", 1.0, "no", "crash_rate_pct") - value(summary, "T3-iqn", "Ultra-Dense", 1.0, "no", "crash_rate_pct")
     lines = [
-        r"\paragraph{$H_1$：配置校准。}",
-        r"在 Nominal 车流中，$K=5/8/10$ 的最近前车漏检率分别为 \PJeZeroKFiveNominal\%、\PJeZeroKEightNominal\%、\PJeZeroKTenNominal\%。"
-        r"默认归一化奖励在 collision\_reward 从 $-1$ 调至 $-5$ 时，速度与车道奖励的动态范围由 \PJeOneRangeMinusOne\ 压缩至 \PJeOneRangeMinusFive\；解耦奖励保持固定尺度。",
-        r"\paragraph{$H_2$：风险敏感调控与随机性边界。}",
-        r"Nominal 上 IQN 的碰撞率与平均速度分别为 \PJiqnCrash\%、\PJiqnSpeed\ m/s；同奖励 Double DQN 为 \PJddqnCrash\%、\PJddqnSpeed\ m/s。"
-        r"将 $\alpha_{\rm eval}$ 从 $1.0$ 调至 $0.25$ 的碰撞率配对差值为 \PJalphaCrashDiff\ 个百分点，95\% Bootstrap CI 为 [\PJalphaCrashCILow, \PJalphaCrashCIHigh]，该区间\PJalphaNominalCIStatus；速度配对差值为 \PJalphaSpeedDiff\ m/s。",
-        r"在随机急刹车流中，同一 $\alpha$ 调整的碰撞率配对差值为 \PJstochAlphaCrashDiff\ 个百分点，CI 为 [\PJstochAlphaCrashCILow, \PJstochAlphaCrashCIHigh]，该区间\PJalphaStochCIStatus。",
+        r"\paragraph{观测行数与奖励尺度。}"
+        r"在标准车流下，观测矩阵分别保留 5、8 和 10 行时，本车道前车漏检率依次为 "
+        r"\PJeZeroKFiveNominal\%、\PJeZeroKEightNominal\% 和 \PJeZeroKTenNominal\%。"
+        r"启用环境默认归一化后，将碰撞系数由 $-1$ 调至 $-5$ 会使速度与靠右奖励之和的相对分差由 "
+        r"\PJeOneRangeMinusOne\ 压缩至 \PJeOneRangeMinusFive；相比之下，分项解耦奖励下该动态范围不随碰撞惩罚改变。",
+        r"\paragraph{决策准则与车流条件。}"
+        r"在标准车流与相同分项奖励设定下，按期望回报选动作的 IQN 碰撞率为 \PJiqnCrash\%（平均车速 \PJiqnSpeed\ m/s），"
+        r"明显低于同条件 Double DQN 的 \PJddqnCrash\%（平均车速 \PJddqnSpeed\ m/s）。"
+        r"进一步固定 IQN 权重，将 $\alpha_{\rm eval}$ 由 $1.0$ 降至 $0.25$，碰撞率变化 $\PJalphaCrashDiff$ 个百分点"
+        r"（条件 95\% 置信区间 $[\PJalphaCrashCILow,\PJalphaCrashCIHigh]$），平均车速变化 $\PJalphaSpeedDiff$ m/s；"
+        r"在随机减速车流中训练并测试的 IQN 上进行相同调节，碰撞率差值为 $\PJstochAlphaCrashDiff$ 个百分点"
+        r"（条件 95\% 置信区间 $[\PJstochAlphaCrashCILow,\PJstochAlphaCrashCIHigh]$）。",
     ]
-    if not significant and stoch_significant:
-        lines.append(r"按方案的证伪分支，标准准确定性 IDM 车流未呈现显著区分，而内生随机急刹使左尾避险效应显著；这与回报分布左尾过薄的解释一致。")
-    elif significant:
-        lines.append(r"标准车流中已观察到统计上可分辨的 $\alpha$ 调控；随机急刹对照用于检验该效应是否具有更强的左尾敏感性。")
+    if significant and stoch_significant:
+        lines.append(r"两项置信区间均严格不含零，但两种车流下碰撞率降幅是否存在差异仍需依赖后续交互作用检验判断。")
+    elif significant or stoch_significant:
+        scene = "标准" if significant else "随机减速"
+        lines.append(f"目前仅{scene}车流对应的区间不包含零，两种车流的差异需另行检验。")
     else:
-        lines.append(r"两种车流的碰撞率配对 CI 均跨零；因此不宣称 $\alpha$ 调控显著，转而讨论训练随机性、短视距与左尾样本量限制。")
+        lines.append(r"两个区间均包含零，现有结果尚不足以确定碰撞率的变化方向。")
     lines += [
-        r"\paragraph{$H_3$：护栏、域随机化与表示。}",
-        r"Dense 环境中 Test-Only Shield 相对无护栏的碰撞率配对差值为 \PJshieldTestNoCrashDiff\ 个百分点；Train+Test Shield 相对 Test-Only 的碰撞率差值为 \PJshieldTrainTestCrashDiff\ 个百分点、速度差值为 \PJshieldTrainTestSpeedDiff\ m/s。"
-        r"Ultra-Dense OOD 上混合密度训练与 Nominal 训练的碰撞率分别为 \PJoodDrCrash\%、\PJoodNominalCrash\%。"
-        r"Dense 上 Ego-Attention 与展平 MLP 的碰撞率分别为 \PJattnDenseCrash\%、\PJmlpDenseCrash\%；排列扰动后的最大 Q 差异为 \PJattentionMaxDiff，用于核验排列不变实现，而非作为性能提升证据。",
-        r"\paragraph{边界说明。}",
-        r"启发式动作掩码仅读取 $K$ 槽位局部观测，不是形式化验证 Shield；静态 CVaR 在多步 MDP 中存在时间不一致性；本报告只对数据表中实际完成的训练组作结论，未运行或缺失的配置以“--”表示。",
+        r"\paragraph{动作掩码、训练车流与观测编码。}"
+        r"在拥挤车流下，相较于不使用动作掩码，仅在测试阶段启用掩码使碰撞率变化 $\PJshieldTestNoCrashDiff$ 个百分点；"
+        r"而从训练初期即持续引入掩码，碰撞率反而高出仅测试掩码组 $\PJshieldTrainTestCrashDiff$ 个百分点"
+        r"（平均车速差 $\PJshieldTrainTestSpeedDiff$ m/s）。"
+        r"在分布外超密车流中，混合密度训练与标准车流训练的碰撞率分别为 \PJoodDrCrash\% 和 \PJoodNominalCrash\%。"
+        r"在拥挤车流中，采用 Ego-Attention 与 MLP 的两组模型碰撞率分别为 \PJattnDenseCrash\% 和 \PJmlpDenseCrash\%；"
+        r"置换邻车行序后，注意力模型的动作价值估计最大绝对差仅为 $\PJattentionMaxDiff$（该数值仅验证编码器的排列不变性，而非衡量驾驶性能）。",
+        r"\paragraph{适用边界说明。}"
+        r"需注意动作掩码仅依据局部观测剔除显式危险动作，并不构成零碰撞保证；"
+        r"同样，多步决策中逐帧按 $\mathrm{CVaR}_\alpha$ 贪心决策也不等价于求解时间一致的静态 CVaR 最优解。下表中“--”表示该项配置未安排实验或无对应指标。",
     ]
     content = "\n".join(lines) + "\n"
     # XeLaTeX treats CJK characters as letters, so terminate every numeric
@@ -338,86 +397,58 @@ def write_findings(significant, stoch_significant, summary, paired):
 
 
 def write_failure_summary():
-    path = RESULTS / "tuning_notes.md"
-    lines = [r"\begin{itemize}", r"\item 下列条目均由真实运行日志或失败测试实时记录，完整记录见附录中的 \texttt{results/tuning\_notes.md}。"]
-    if path.exists():
-        for raw in path.read_text(encoding="utf-8").splitlines():
-            heading = raw[3:].strip() if raw.startswith("## ") else ""
-            if heading and heading[0].isdigit():
-                lines.append(r"\item " + tex_escape(raw[3:].strip()) + "。")
-    lines.append(r"\end{itemize}")
-    (TABLES / "failures_summary.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-def write_failure_summary_slide():
-    path = RESULTS / "tuning_notes.md"
-    headings = []
-    if path.exists():
-        for raw in path.read_text(encoding="utf-8").splitlines():
-            heading = raw[3:].strip() if raw.startswith("## ") else ""
-            if heading and heading[0].isdigit():
-                headings.append(heading)
-    middle = (len(headings) + 1) // 2
-    left, right = headings[:middle], headings[middle:]
-    lines = [r"\begingroup\footnotesize", r"\begin{columns}[T]", r"\begin{column}{0.48\textwidth}", r"\begin{itemize}\setlength{\itemsep}{0pt}"]
-    lines += [r"\item " + tex_escape(h) + "。" for h in left]
-    lines += [r"\end{itemize}", r"\end{column}", r"\begin{column}{0.48\textwidth}", r"\begin{itemize}\setlength{\itemsep}{0pt}"]
-    lines += [r"\item " + tex_escape(h) + "。" for h in right]
-    lines += [r"\end{itemize}", r"\end{column}", r"\end{columns}", r"\endgroup"]
-    (TABLES / "failures_summary_slide.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    """Expand the documented experimental failures, keeping the full log in results."""
+    notes = (RESULTS / "tuning_notes.md").read_text(encoding="utf-8")
+    entries = set(map(int, re.findall(r"^## (\d+)\.", notes, re.M)))
+    if not {6, 9, 11, 12}.issubset(entries):
+        raise ValueError("请核对调试记录第 6、9、11、12 项")
+    content = r"""\paragraph{前车真值与观测时刻错位。}
+早期运行 E0 校准时，即便观测槽位放宽至 $K=10$，标准车流下的前车漏检率仍异常接近甚至超过 90\%。逐帧比对车辆坐标后发现，统计脚本误将“动作执行前的观测”与“步进一秒后的道路真值”进行匹配，车辆在这一秒内的相对位移致使已进入观测的前车被判为漏检。我们将真值读取统一前移至动作执行前，并抽取 3 个测试种子的轨迹逐帧人工核对，确认程序统计与手工计数完全吻合。修正后，标准车流下 $K=5$ 与 $K=8$ 的漏检率分别为 \PJeZeroKFiveNominal{}\% 和 \PJeZeroKEightNominal{}\%，而超密车流下 $K=8$ 时仍维持在 \PJeZeroKEightUltra{}\%。\par
+\paragraph{回合重置边界的观测与掩码分离。}
+在 \texttt{SAME\_STEP} 自动重置模式下，当前回合终止步同时返回下一回合的初始观测。为确保两者的可行动作掩码互不串扰，我们专门构造了单元测试环境，使上一回合末状态仅允许 3 个动作而下一回合初状态允许全部 5 个动作。若不加区分地沿用旧掩码，新回合首步便会错误屏蔽两个合法动作；修正后，经验回放严格存入末次观测及其对应掩码，下一步决策则读取重置后的观测与掩码。\par
+\paragraph{多任务并行下的仿真吞吐衰减。}
+单进程基准测试显示，30 个并行环境每秒可推进约 106 个环境步；但在正式并发开启 3 组训练任务后，推进 15,000 步耗时高达 518 秒，原因在于前期估计低估了多进程通信、网络推理及梯度反传的叠加开销。据此我们及时中止首批试跑，将单任务的并行环境数下调至 8 并改为 10 任务并发，在保持总步数、随机种子和选模准则完全不变的前提下，顺利于约 3 小时 7 分钟内完成了全部 36 次训练。\par
+\paragraph{样本标准误为零时的区间边界处理。}
+在少数配置下，三个训练种子所得指标均值恰好相等，导致常规依赖标准误的统计流程未能给出有效区间端点。我们回到原始 11,400 条回合明细重新计算，并将退化情形下的区间上下限均记为样本均值。此类点区间仅表明三次既有训练恰好同值，并不代表在更多训练或新测试种子下不存在方差。
+"""
+    (TABLES / "failures_summary.tex").write_text(content, encoding="utf-8")
 
 
 def write_division_and_qa():
-    # Once real human compliance data exists, apply_human_inputs.py owns these
-    # two artifacts; do not overwrite them with role-based placeholders.
-    if (RESULTS / "human_inputs.json").exists():
-        qa = [
-            r"\begin{enumerate}",
-            r"\item 为什么正式实验不用 highway-fast-v0？默认速度档位与 see\_behind=False 对拥挤车流有什么影响？",
-            r"\item Kinematics 的排序键是什么？为什么 K=5 开启后视会挤出本车道慢速前车？",
-            r"\item normalize\_reward=True 为何使碰撞惩罚与速度奖励尺度耦合？碰撞还损失了什么反事实续航价值？",
-            r"\item 为什么评估使用固定分位中点网格？静态 CVaR 在多步 MDP 中为何时间不一致？",
-            r"\item 启发式 Action Mask 与形式化 Shield 的区别是什么？Train+Test 时为何必须存 $a_{\rm exec}$ 与 next\_safe\_mask？",
-            r"\item 展平 MLP 与 Ego-Attention 对周车行序的敏感性有何差异？presence Mask 如何保证排列不变？",
-            r"\end{enumerate}",
-        ]
-        (TABLES / "qa_checklist.tex").write_text("\n".join(qa) + "\n", encoding="utf-8")
-        return
-    division = [
-        r"\begin{table}[htbp]", r"\centering",
-        r"\caption{按课程要求归档的两人工作包；实际组员姓名与最终个人反思须由两位组员在提交前填写并核验。}",
-        r"\begin{tabular}{p{0.16\textwidth}p{0.38\textwidth}p{0.38\textwidth}}", r"\toprule",
-        r"角色 & 成员 A（待填写） & 成员 B（待填写） \\", r"\midrule",
-        r"环境与安全 & 源码审计、Wrapper、TTC 规则基线、Action Mask、指标与 Decision HUD & 复核环境假设、自动重置与视频中的决策过程 \\",
-        r"算法与实验 & 协助验收损失实现、检查点选择与统计口径 & DDQN/IQN-CVaR、Ego-Attention、训练调参、矢量图表 \\",
-        r"写作与展示 & 报告实验章节、失败复盘、15 分钟演示讲解 & 方法章节、Q\&A、代码打包与复现说明 \\",
-        r"\bottomrule", r"\end{tabular}", r"\end{table}",
-    ]
-    (TABLES / "division_table.tex").write_text("\n".join(division) + "\n", encoding="utf-8")
     qa = [
+        r"% 根据 12 月 2 日排练记录中的六类问题整理。现行讲稿另附 12 组问答。",
         r"\begin{enumerate}",
-        r"\item 为什么正式实验不用 highway-fast-v0？默认速度档位与 see\_behind=False 对拥挤车流有什么影响？",
-        r"\item Kinematics 的排序键是什么？为什么 K=5 开启后视会挤出本车道慢速前车？",
-        r"\item normalize\_reward=True 为何使碰撞惩罚与速度奖励尺度耦合？碰撞还损失了什么反事实续航价值？",
-        r"\item 为什么评估使用固定分位中点网格？静态 CVaR 在多步 MDP 中为何时间不一致？",
-        r"\item 启发式 Action Mask 与形式化 Shield 的区别是什么？Train+Test 时为何必须存 $a_{\rm exec}$ 与 next\_safe\_mask？",
-        r"\item 展平 MLP 与 Ego-Attention 对周车行序的敏感性有何差异？presence Mask 如何保证排列不变？",
+        r"\item 本实验为什么采用 \texttt{highway-v0}？快速版本对碰撞检测作了哪些简化？默认的目标速度和后方车辆的可见范围会怎样影响决策？",
+        r"\item 仿真器按什么顺序选取邻车？当 $K=5$ 且观测包含后方车辆时，为什么可能遗漏同车道最近的前车？",
+        r"\item 启用奖励归一化后，改变碰撞惩罚为什么会影响速度奖励的取值范围？碰撞使回合提前结束，还会使车辆失去哪些后续奖励？",
+        r"\item 为什么在测试时选用固定分位区间的中点？在多步决策中，为什么逐步按下尾均值选择动作，未必能使整个回合的静态 CVaR 最大？",
+        r"\item 用车距和预计碰撞时间排除部分动作，为什么仍不能保证不发生碰撞？训练和测试均使用掩码时，经验回放为什么要记录实际执行的动作和下一状态的动作掩码？",
+        r"\item 调换邻车在观测矩阵中的顺序，会怎样影响展平输入的多层感知机和以本车为查询的注意力网络？共享参数、加权求和与排除空行分别起什么作用？",
         r"\end{enumerate}",
     ]
     (TABLES / "qa_checklist.tex").write_text("\n".join(qa) + "\n", encoding="utf-8")
+
+    # 分工和共同排练的原始记录由 apply_human_inputs.py 读取并排版。
+    if (RESULTS / "human_inputs.json").exists():
+        return
+    division = [
+        r"\begin{table}[htbp]", r"\centering",
+        r"\caption{分工示例。提交前，请两位组员分别核对姓名、实际分工和个人反思。}",
+        r"\begin{tabular}{p{0.16\textwidth}p{0.38\textwidth}p{0.38\textwidth}}", r"\toprule",
+        r"角色 & 成员 A（待填写） & 成员 B（待填写） \\", r"\midrule",
+        r"环境与安全 & 环境封装、规则策略、动作掩码、指标与演示 & 复核环境假设、自动重置与视频中的决策过程 \\",
+        r"算法与实验 & 检查损失函数、模型选择方法与统计量 & DDQN/IQN-CVaR、Ego-Attention、训练调参、矢量图表 \\",
+        r"写作与展示 & 实验与误差分析、课堂演示 & 方法说明、问答准备、代码整理与运行说明 \\",
+        r"\bottomrule", r"\end{tabular}", r"\end{table}",
+    ]
+    (TABLES / "division_table.tex").write_text("\n".join(division) + "\n", encoding="utf-8")
     rehearsal = [
-        "# 15 分钟联排与 5 分钟 Q&A 互测材料",
+        "# 排练建议",
         "",
-        "- 00:00–01:30：问题、课程约束与研究假设。",
-        "- 01:30–03:00：E0 源码审计、漏检率与奖励归一化尺度耦合。",
-        "- 03:00–05:00：解耦奖励、DDQN、IQN-CVaR 与确定性分位网格。",
-        "- 05:00–07:00：播放 demo_ddqn_iqn.mp4，讲解逐帧 Q/CVaR、速度与 TTC。",
-        "- 07:00–10:00：E2 alpha 扫描、随机急刹边界与配对 Bootstrap CI。",
-        "- 10:00–12:00：播放 demo_shield.mp4，比较 No / Test-Only / Train+Test Shield。",
-        "- 12:00–13:30：播放 demo_alpha_control.mp4，讲解决策风格变化。",
-        "- 13:30–15:00：失败尝试、局限、复现与分工说明。",
-        "- 15:00–20:00：按 report/tables/qa_checklist.tex 六类问题互测；两名组员共同回答。",
+        "两位成员共同报告 15 分钟，再用 5 分钟回答问题。排练时注意交接、回放和现场推理的用时。",
+        "逐页用时及操作提示见[双人讲稿](../slides/speaker_notes.md)，演示步骤见[放映指南](../docs/CLASSROOM.md)。",
         "",
-        "说明：自动化执行可生成联排脚本、问答卡、视频与逐页预览；真人联排、姓名填写和个人反思须由实际组员在提交前完成。",
+        "请两位组员按实际情况记录排练日期、分工和核验情况，分别撰写个人反思。",
     ]
     (RESULTS / "rehearsal_checklist.md").write_text("\n".join(rehearsal) + "\n", encoding="utf-8")
 
@@ -446,7 +477,6 @@ def main():
     write_reproducibility_table(versions, benchmark, checkpoints, episode_count, demo, figures)
     write_findings(significant, stoch_significant, summary, paired)
     write_failure_summary()
-    write_failure_summary_slide()
     write_division_and_qa()
     print(json.dumps({"tables": len(list(TABLES.glob('*.tex'))), "macros": str(TABLES / 'result_macros.tex')}, ensure_ascii=False))
 

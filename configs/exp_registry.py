@@ -64,6 +64,20 @@ ENV_PRESETS = {
 SEEDS_TRAIN = [0, 1, 2]
 SEEDS_VAL = list(range(10000, 10020))
 SEEDS_TEST = list(range(20000, 20100))
+# Fixed before the replication. Never used for tuning or checkpoint selection.
+SEEDS_HOLDOUT = list(range(30000, 30100))
+
+
+def training_reset_seed(seed: int, num_envs: int, *, legacy: bool = False) -> int:
+    """Gymnasium adds worker indices to this scalar on the initial reset."""
+    if not 0 < num_envs <= 10000 or seed < 0:
+        raise ValueError("Use a nonnegative training seed and 1 to 10000 workers")
+    start = (0 if legacy else 1000000) + seed * 10000 + 1
+    reserved = set(SEEDS_VAL + SEEDS_TEST + SEEDS_HOLDOUT)
+    if not legacy and reserved.intersection(range(start, start + num_envs)):
+        raise ValueError("Training resets collide with evaluation seeds")
+    return start
+
 
 TRAIN_HYPERPARAMS = {
     "total_timesteps": 30_000,
